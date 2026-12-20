@@ -1,5 +1,12 @@
 <div class="dictionary-container">
   <app-poem-grid #poemGrid></app-poem-grid>
+
+  <header class="page-head">
+    <p class="ui-eyebrow">DICTIONARY</p>
+    <h1 class="page-title">書法字典</h1>
+    <p class="page-desc">為每個字挑選喜歡的書體與字形，點選後會依序填入右側的集字格。</p>
+  </header>
+
   <app-character-search></app-character-search>
   <app-character-row (fontSelected)="onFontSelected($event)"></app-character-row>
 </div>

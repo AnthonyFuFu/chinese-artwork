@@ -1,16 +1,20 @@
 .banner-section {
-  position: relative;
-  width: 100%;
-  overflow: hidden;
+  --hero-h: clamp(440px, 72vh, 680px);
+  padding: 0 var(--header-gap);
 }
 
-/* 輪播容器樣式 - 保留過渡效果 */
 .banner-carousel-container {
+  position: relative;
+  max-width: var(--container-max);
+  margin: 0 auto;
+  overflow: hidden;
+  border-radius: var(--radius-xl);
+  background: var(--paper-deep);
+  box-shadow: var(--shadow-lg);
+  isolation: isolate; /* 讓圓角裁切在 Safari 正常 */
   opacity: 0;
   visibility: hidden;
-  transition: opacity 0.8s ease, visibility 0.8s ease;
-  width: 100%;
-  position: relative;
+  transition: opacity 0.8s var(--ease-out), visibility 0.8s;
 }
 
 .banner-carousel-container.visible {
@@ -18,313 +22,208 @@
   visibility: visible;
 }
 
-/* 輪播幻燈片樣式 */
+/* ---------- Slide ---------- */
 .banner-slide {
+  --hero-fallback: radial-gradient(60% 80% at 80% 20%, rgba(184, 137, 59, 0.55), transparent 70%),
+    radial-gradient(70% 90% at 10% 90%, rgba(180, 65, 46, 0.6), transparent 70%),
+    linear-gradient(135deg, #2b2622, #14110f);
   position: relative;
-  width: 100%;
-  height: 600px;
+  height: var(--hero-h);
   background-size: cover;
   background-position: center;
-  background-repeat: no-repeat;
   color: #fff;
-  overflow: hidden;
 }
 
-/* 調整移動裝置上的高度 */
-@media (max-width: 768px) {
-  .banner-slide {
-    height: 450px;
-  }
-}
-
-@media (max-width: 480px) {
-  .banner-slide {
-    height: 350px;
-  }
-}
-
-/* 暗色覆蓋層，增強文字可讀性 */
 .overlay {
   position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  background: linear-gradient(to right, rgba(0, 0, 0, 0.6) 0%, rgba(0, 0, 0, 0.3) 50%, rgba(0, 0, 0, 0.1) 100%);
+  inset: 0;
   z-index: 1;
+  background:
+    linear-gradient(to top, rgba(0, 0, 0, 0.62) 0%, rgba(0, 0, 0, 0.18) 45%, rgba(0, 0, 0, 0) 70%),
+    linear-gradient(to right, rgba(0, 0, 0, 0.35), rgba(0, 0, 0, 0) 60%);
 }
 
-.container {
+.slide-inner {
   position: relative;
-  width: 90%;
-  max-width: 1400px;
-  height: 100%;
-  margin: 0 auto;
   z-index: 2;
   display: flex;
-  align-items: center;
+  align-items: flex-end;
+  height: 100%;
+  padding: clamp(1.5rem, 5vw, 4rem) clamp(1.5rem, 5vw, 4.5rem) clamp(4.5rem, 8vw, 5.5rem);
+  box-sizing: border-box;
 }
 
-/* 內容包裝器和對齊 */
 .content-wrapper {
-  width: 100%;
   display: flex;
+  width: 100%;
 }
 
-.content-wrapper.left {
-  justify-content: flex-start;
-}
+.content-wrapper.left { justify-content: flex-start; }
+.content-wrapper.center { justify-content: center; text-align: center; }
+.content-wrapper.right { justify-content: flex-end; text-align: right; }
 
-.content-wrapper.center {
-  justify-content: center;
-  text-align: center;
-}
-
-.content-wrapper.right {
-  justify-content: flex-end;
-  text-align: right;
-}
-
-/* 輪播內容樣式 */
 .slide-content {
-  max-width: 600px;
-  animation: fadeInUp 0.8s ease-out;
-}
-
-.slide-title {
-  font-size: 3.5rem;
-  font-weight: 700;
-  margin: 0 0 0.5rem;
-  line-height: 1.2;
-  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+  max-width: 620px;
+  animation: rise 0.9s var(--ease-out) both;
 }
 
 .slide-subtitle {
-  font-size: 1.5rem;
+  display: inline-flex;
+  align-items: center;
+  height: 30px;
+  margin: 0 0 1rem;
+  padding: 0 14px;
+  border-radius: var(--radius-pill);
+  background: rgba(255, 255, 255, 0.16);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  -webkit-backdrop-filter: blur(16px) saturate(160%);
+  backdrop-filter: blur(16px) saturate(160%);
+  font-size: var(--text-sm);
   font-weight: 500;
-  margin: 0 0 0.5rem;
-  color: #fff;
-  opacity: 0.9;
+  letter-spacing: 0.06em;
+}
+
+.slide-title {
+  margin: 0;
+  font-family: var(--font-brush);
+  font-size: var(--text-display);
+  font-weight: 900;
+  line-height: 1.15;
+  letter-spacing: 0.04em;
+  text-shadow: 0 2px 24px rgba(0, 0, 0, 0.25);
 }
 
 .slide-description {
-  font-size: 1.1rem;
-  line-height: 1.6;
-  margin: 1.5rem 0;
-  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+  margin: 1rem 0 0;
+  max-width: 34em;
+  font-size: clamp(0.95rem, 0.9rem + 0.3vw, 1.1rem);
+  line-height: 1.75;
+  color: rgba(255, 255, 255, 0.86);
 }
 
-/* 按鈕樣式 */
+.content-wrapper.center .slide-description { margin-inline: auto; }
+.content-wrapper.right .slide-description { margin-left: auto; }
+
 .slide-button {
   display: inline-flex;
   align-items: center;
-  padding: 0.8rem 1.5rem;
-  background: linear-gradient(135deg, #0071e3, #0a84ff);
-  color: #fff;
-  border-radius: 30px;
-  font-size: 1rem;
-  font-weight: 500;
+  gap: 0.35rem;
+  height: var(--tap-target);
+  margin-top: 1.75rem;
+  padding: 0 1.4rem;
+  border-radius: var(--radius-pill);
+  background: #fff;
+  color: #1d1d1f;
+  font-size: var(--text-md);
+  font-weight: 600;
   text-decoration: none;
-  transition: all 0.3s ease;
-  border: none;
-  cursor: pointer;
-  box-shadow: 0 4px 12px rgba(0, 113, 227, 0.3);
-  margin-top: 1rem;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+  transition: transform var(--dur) var(--ease-spring), box-shadow var(--dur) ease;
 }
 
 .slide-button mat-icon {
-  margin-left: 8px;
   font-size: 20px;
-  transition: transform 0.2s ease;
+  width: 20px;
+  height: 20px;
+  transition: transform var(--dur) var(--ease-out);
 }
 
 .slide-button:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 6px 15px rgba(0, 113, 227, 0.4);
+  transform: translateY(-2px) scale(1.02);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.28);
 }
 
-.slide-button:hover mat-icon {
-  transform: translateX(3px);
-}
+.slide-button:hover mat-icon { transform: translateX(3px); }
+.slide-button:active { transform: scale(0.97); }
 
-/* 自定義 Owl Carousel 控制元素 */
-::ng-deep .banner-carousel-container .owl-dots {
-  position: absolute;
-  bottom: 20px;
-  left: 0;
-  width: 100%;
-  text-align: center;
-  z-index: 10;
-}
-
-::ng-deep .banner-carousel-container .owl-dots .owl-dot span {
-  width: 12px;
-  height: 12px;
-  margin: 0 6px;
-  background: rgba(255, 255, 255, 0.4);
-  transition: all 0.3s ease;
-  border-radius: 50%;
-}
-
-::ng-deep .banner-carousel-container .owl-dots .owl-dot:hover span,
-::ng-deep .banner-carousel-container .owl-dots .owl-dot.active span {
-  background: #ffffff;
-}
-
-::ng-deep .banner-carousel-container .owl-nav {
-  position: absolute;
-  top: 50%;
-  transform: translateY(-50%);
-  width: 100%;
-  left: 0;
-  display: flex;
-  justify-content: space-between;
-  pointer-events: none;
-}
-
-::ng-deep .banner-carousel-container .owl-nav button {
-  pointer-events: auto;
-  width: 50px;
-  height: 50px;
-  background-color: rgba(255, 255, 255, 0.2) !important;
-  border-radius: 50% !important;
-  margin: 0 20px !important;
-  display: flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-  transition: all 0.3s ease !important;
-  backdrop-filter: blur(5px);
-  -webkit-backdrop-filter: blur(5px);
-}
-
-::ng-deep .banner-carousel-container .owl-nav button:hover {
-  background-color: rgba(255, 255, 255, 0.3) !important;
-  transform: scale(1.1);
-}
-
-::ng-deep .banner-carousel-container .owl-nav button mat-icon {
-  color: white;
-  font-size: 24px;
-}
-
-/* 確保輪播項目平滑顯示 */
-::ng-deep .owl-carousel .owl-item {
-  opacity: 0;
-  transition: opacity 0.5s ease;
-}
-
-::ng-deep .owl-carousel .owl-item.active {
-  opacity: 1;
-}
-
-/* 動畫效果 */
-@keyframes fadeInUp {
-  from {
-    opacity: 0;
-    transform: translateY(30px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-/* 自定義導航按鈕樣式 */
+/* ---------- Controls（玻璃控制層） ---------- */
 .custom-nav-buttons {
   position: absolute;
-  top: 50%;
-  transform: translateY(-50%);
-  width: 100%;
-  left: 0;
-  display: flex;
-  justify-content: space-between;
-  pointer-events: none;
+  right: clamp(1rem, 3vw, 2rem);
+  bottom: clamp(1rem, 3vw, 1.75rem);
   z-index: 10;
+  display: flex;
+  gap: 8px;
 }
 
 .custom-nav-button {
-  pointer-events: auto;
-  width: 50px;
-  height: 50px;
-  background-color: rgba(255, 255, 255, 0.2);
-  border-radius: 50%;
-  margin: 0 20px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  transition: all 0.3s ease;
-  backdrop-filter: blur(5px);
-  -webkit-backdrop-filter: blur(5px);
-  border: none;
+  display: grid;
+  place-items: center;
+  width: var(--tap-target);
+  height: var(--tap-target);
+  border-radius: var(--radius-pill);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  background: rgba(255, 255, 255, 0.16);
+  -webkit-backdrop-filter: blur(16px) saturate(160%);
+  backdrop-filter: blur(16px) saturate(160%);
+  color: #fff;
   cursor: pointer;
-  color: white;
+  transition: transform var(--dur) var(--ease-spring), background-color var(--dur) ease;
 }
 
 .custom-nav-button:hover {
-  background-color: rgba(255, 255, 255, 0.3);
-  transform: scale(1.1);
+  background: rgba(255, 255, 255, 0.3);
+  transform: scale(1.06);
 }
 
-.custom-nav-button mat-icon {
-  color: white;
-  font-size: 24px;
+.custom-nav-button:active { transform: scale(0.94); }
+
+/* 原生 owl 導航只保留給 prevSlide()/nextSlide() 程式點擊用 */
+:host ::ng-deep .owl-carousel .owl-carousel-inner :is(.owl-prev, .owl-next) {
+  display: none;
 }
 
-/* 深色模式支援 */
-@media (prefers-color-scheme: dark) {
-  .slide-button {
-    background: linear-gradient(135deg, #0a84ff, #0071e3);
-    box-shadow: 0 4px 12px rgba(10, 132, 255, 0.3);
-  }
-  
-  .slide-button:hover {
-    box-shadow: 0 6px 15px rgba(10, 132, 255, 0.4);
-  }
+/* iOS page control 樣式的指示點 */
+:host ::ng-deep .owl-dots {
+  position: absolute;
+  left: clamp(1.5rem, 5vw, 4.5rem);
+  bottom: clamp(1.4rem, 3.4vw, 2.1rem);
+  z-index: 10;
+  display: flex;
+  gap: 6px;
+  padding: 8px 10px;
+  border-radius: var(--radius-pill);
+  background: rgba(0, 0, 0, 0.22);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
 }
 
-/* 響應式調整 */
-@media (max-width: 768px) {
-  .slide-title {
-    font-size: 2.5rem;
-  }
-  
-  .slide-subtitle {
-    font-size: 1.2rem;
-  }
-  
-  .slide-description {
-    font-size: 1rem;
-  }
-  
-  .custom-nav-button,
-  ::ng-deep .banner-carousel-container .owl-nav button {
-    width: 40px;
-    height: 40px;
-    margin: 0 10px !important;
-  }
+:host ::ng-deep .owl-dot span {
+  display: block;
+  width: 7px;
+  height: 7px;
+  border-radius: var(--radius-pill);
+  background: rgba(255, 255, 255, 0.5);
+  transition: width var(--dur) var(--ease-out), background-color var(--dur) ease;
 }
 
-@media (max-width: 480px) {
-  .slide-title {
-    font-size: 2rem;
-  }
-  
-  .slide-subtitle {
-    font-size: 1rem;
-  }
-  
-  .slide-content {
-    max-width: 100%;
-  }
-  
+:host ::ng-deep .owl-dot.active span {
+  width: 22px;
+  background: #fff;
+}
+
+@keyframes rise {
+  from { opacity: 0; transform: translateY(24px); }
+  to { opacity: 1; transform: none; }
+}
+
+/* ---------- Responsive ---------- */
+@media (max-width: 640px) {
+  .banner-section { --hero-h: clamp(420px, 78vh, 560px); }
+  .banner-carousel-container { border-radius: var(--radius-lg); }
+
   .content-wrapper.left,
-  .content-wrapper.right {
-    justify-content: center;
-    text-align: center;
+  .content-wrapper.right,
+  .content-wrapper.center {
+    justify-content: flex-start;
+    text-align: left;
   }
-  
-  .custom-nav-buttons,
-  ::ng-deep .banner-carousel-container .owl-nav {
-    display: none; /* 在小屏幕上隱藏導航按鈕 */
+
+  .content-wrapper .slide-description { margin-inline: 0; }
+  .custom-nav-buttons { display: none; }
+
+  :host ::ng-deep .owl-dots {
+    left: 50%;
+    transform: translateX(-50%);
   }
 }

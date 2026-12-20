@@ -1,145 +1,131 @@
-/* 字體篩選區域美化樣式 - 主題變量版 */
+:host {
+  position: sticky;
+  top: 12px;
+  z-index: 20;
+  display: block;
+  margin-bottom: 1.25rem;
+}
+
 .character-search-container {
-  padding: 10px 30px;
-  font-family: 'Noto Serif TC', 'Microsoft JhengHei', sans-serif;
-  background: linear-gradient(to right, var(--content-area-bg), rgba(var(--content-area-bg-rgb, 255, 255, 255), 0.8));
-  box-shadow: 0 4px 20px var(--box-shadow);
+  padding: 10px 12px 10px 18px;
+  border-radius: var(--radius-pill);
 }
 
 .font-filter {
   display: flex;
   align-items: center;
-  flex-wrap: wrap;
+  gap: 1rem;
 }
 
 .filter-title {
-  margin-right: 20px;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  flex-shrink: 0;
+  color: var(--ink);
+  font-size: var(--text-sm);
   font-weight: 600;
-  font-size: 16px;
-  color: var(--text-color);
-  position: relative;
-  padding-left: 15px;
-  min-width: 80px;
 }
 
-.filter-title::before {
-  content: '';
-  position: absolute;
-  left: 0;
-  top: 50%;
-  transform: translateY(-50%);
-  width: 6px;
+.filter-title mat-icon {
+  font-size: 18px;
+  width: 18px;
   height: 18px;
-  background-color: var(--accent-color);
-  border-radius: 3px;
+  color: var(--seal);
 }
 
+/* 手機上可水平滑動，不換行擠成多排 */
 .filter-options {
   display: flex;
-  flex-wrap: wrap;
-  gap: 12px;
+  gap: 8px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
 }
 
-/* 自定義複選框容器 */
-.filter-options label {
+.filter-options::-webkit-scrollbar {
+  display: none;
+}
+
+/* ---------- Chip ---------- */
+.chip {
   position: relative;
-  padding: 8px 16px 8px 42px;
-  border-radius: 20px;
-  background-color: var(--sidebar-bg);
-  box-shadow: 0 2px 5px var(--box-shadow);
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+  gap: 4px;
+  height: 36px;
+  padding: 0 16px;
+  border-radius: var(--radius-pill);
+  background: var(--surface-sunken);
+  color: var(--ink-2);
+  font-family: var(--font-brush);
+  font-size: 15px;
+  font-weight: 500;
   cursor: pointer;
   user-select: none;
-  color: var(--text-color);
-  font-size: 15px;
-  transition: all 0.25s ease;
-  display: flex;
-  align-items: center;
+  transition: background-color var(--dur) var(--ease-out), color var(--dur) ease,
+    box-shadow var(--dur) ease, transform var(--dur) var(--ease-spring), padding var(--dur) var(--ease-out);
 }
 
-/* 隱藏原始複選框 */
-.filter-options input[type="checkbox"] {
+.chip input {
   position: absolute;
   opacity: 0;
-  height: 0;
   width: 0;
+  height: 0;
 }
 
-/* 創建自定義複選框 */
-.filter-options .checkmark {
-  position: absolute;
-  left: 15px;
-  height: 18px;
-  width: 18px;
-  background-color: var(--content-area-bg);
-  border: 1px solid var(--border-color);
-  border-radius: 4px;
-  transition: all 0.2s ease;
+.chip .check {
+  width: 0;
+  font-size: 16px;
+  height: 16px;
+  opacity: 0;
+  overflow: hidden;
+  transition: width var(--dur) var(--ease-out), opacity var(--dur) ease;
 }
 
-/* 懸停時的樣式 */
-.filter-options label:hover {
-  background-color: var(--hover-bg);
-  transform: translateY(-1px);
-  box-shadow: 0 3px 8px var(--box-shadow);
+.chip:hover {
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: var(--shadow-sm);
 }
 
-.filter-options label:hover .checkmark {
-  border-color: var(--description-color);
+.chip:active {
+  transform: scale(0.96);
 }
 
-/* 選中時的背景色變化 */
-.filter-options input:checked ~ .checkmark {
-  background-color: var(--accent-color);
-  border-color: var(--accent-color);
+.chip:focus-within {
+  box-shadow: var(--ring);
 }
 
-/* 選中時的勾號 */
-.filter-options .checkmark:after {
-  content: "";
-  position: absolute;
-  display: none;
-  left: 6px;
-  top: 2px;
-  width: 5px;
-  height: 10px;
-  border: solid var(--content-area-bg);
-  border-width: 0 2px 2px 0;
-  transform: rotate(45deg);
+.chip:has(input:checked) {
+  padding-left: 12px;
+  background: var(--seal);
+  color: var(--on-seal);
+  box-shadow: 0 4px 12px rgba(var(--seal-rgb), 0.3);
 }
 
-/* 顯示勾號 */
-.filter-options input:checked ~ .checkmark:after {
-  display: block;
+.chip:has(input:checked) .check {
+  width: 16px;
+  opacity: 1;
 }
 
-/* 選中時的標籤樣式 */
-.filter-options input:checked ~ span {
-  color: var(--accent-color);
-  font-weight: 500;
-}
+@media (max-width: 640px) {
+  .character-search-container {
+    padding: 8px;
+    border-radius: var(--radius-lg);
+  }
 
-.filter-options input:checked ~ .checkmark + span {
-  color: var(--accent-color);
-  font-weight: 500;
-}
-
-/* 選中時的標籤背景 - 使用半透明的強調色 */
-.filter-options input:checked ~ label {
-  background-color: rgba(var(--accent-color-rgb, 142, 68, 173), 0.1);
-}
-
-/* 響應式設計 */
-@media (max-width: 768px) {
   .font-filter {
-    flex-direction: column;
-    align-items: flex-start;
+    gap: 0.6rem;
   }
-  
+
   .filter-title {
-    margin-bottom: 12px;
+    padding-left: 8px;
   }
-  
-  .filter-options {
-    width: 100%;
+
+  .chip {
+    height: 34px;
+    padding: 0 13px;
   }
 }

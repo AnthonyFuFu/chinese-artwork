@@ -1,180 +1,252 @@
-/* 主容器 */
 .character-display {
-  font-family: 'Noto Serif TC', 'Microsoft JhengHei', serif;
-  padding: 10px 0;
-  color: var(--text-color);
+  display: grid;
+  gap: 1.25rem;
+  color: var(--ink);
 }
 
-/* 字元行 */
+/* ---------- 每個字一張內容卡 ---------- */
 .character-row {
-  margin-bottom: 10px;
-  background: linear-gradient(to right, var(--content-area-bg), rgba(var(--content-area-bg-rgb, 255, 255, 255), 0.5));
-  box-shadow: 0 8px 30px var(--box-shadow);
-  padding: 10px 15px;
-  position: relative;
-  overflow: hidden; /* 確保內容不會溢出 */
-}
-
-/* 字元標籤 */
-.character-label {
-  font-size: 32px;
-  font-weight: 300;
-  color: var(--text-color);
-  margin-bottom: 15px;
-  padding-bottom: 15px;
-  border-bottom: 1px solid var(--border-color);
-  display: flex;
+  display: grid;
+  grid-template-columns: 132px minmax(0, 1fr);
   align-items: center;
+  gap: 1.25rem;
+  padding: 1.25rem;
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  border: 1px solid var(--hairline);
+  box-shadow: var(--shadow-sm);
 }
 
-.character-label::before {
-  content: '';
-  display: inline-block;
-  width: 8px;
-  height: 28px;
-  background-color: var(--accent-color);
-  margin-right: 12px;
-  border-radius: 2px;
-}
-
-/* 確保 font-item 可以正確顯示相對定位的元素 */
-.font-item {
-  position: relative;
-  cursor: pointer; /* 添加指針樣式提示可點擊 */
-  padding: 0 10px;
-  border-radius: 5px;
-  background-color: var(--button-bg);
-  box-shadow: 0 4px 15px var(--box-shadow);
-  transition: all 0.3s ease;
+.character-head {
   display: flex;
   flex-direction: column;
   align-items: center;
-  margin: 5px 10px 0;
+  gap: 0.6rem;
 }
 
-.font-item:hover {
-  transform: translateY(-5px);
-  box-shadow: 0 8px 20px var(--box-shadow);
+/* 大字放在米字格中，呼應書法練字紙 */
+.character-label {
+  display: grid;
+  place-items: center;
+  width: 96px;
+  height: 96px;
+  border-radius: var(--radius-md);
+  border: 1.5px solid rgba(var(--seal-rgb), 0.55);
+  background:
+    linear-gradient(rgba(var(--seal-rgb), 0.22), rgba(var(--seal-rgb), 0.22)) center / 100% 1px no-repeat,
+    linear-gradient(rgba(var(--seal-rgb), 0.22), rgba(var(--seal-rgb), 0.22)) center / 1px 100% no-repeat,
+    var(--surface-muted);
+  font-family: var(--font-brush);
+  font-size: 60px;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--ink);
 }
 
-/* 字體名稱 */
-.font-name {
-  font-size: 15px;
-  color: var(--description-color);
-  padding-bottom: 8px;
-  width: 100%;
-  text-align: center;
-  position: relative;
-}
-
-.font-name::after {
-  content: '';
-  position: absolute;
-  bottom: 0;
-  left: 30%;
-  width: 40%;
-  height: 1px;
-  background: linear-gradient(to right, transparent, var(--border-color), transparent);
-}
-
-/* 字體樣本 */
-.font-sample {
-  width: 120px;
-  height: 120px;
+.character-meta {
   display: flex;
+  flex-direction: column;
   align-items: center;
-  justify-content: center;
-  overflow: hidden;
-  padding: 5px;
+  line-height: 1.3;
 }
 
-.font-sample img {
-  max-width: 100%;
-  max-height: 100%;
-  object-fit: contain;
-  transition: transform 0.3s ease;
-}
-
-.font-item:hover .font-sample img {
-  transform: scale(1.03);
-}
-
-/* Owl Carousel 基本樣式 - 只保留必要部分 */
-:host ::ng-deep .owl-carousel {
-  display: flex;
-  width: 100%;
-  position: relative;
-  cursor: grab; /* 顯示抓取指針以提示可拖動 */
-}
-
-:host ::ng-deep .owl-carousel:active {
-  cursor: grabbing; /* 拖動時指針變為抓取中 */
-}
-
-:host ::ng-deep .owl-carousel .owl-stage-outer {
-  overflow: hidden;
-  width: 100%;
-}
-
-:host ::ng-deep .owl-carousel .owl-stage {
-  display: flex;
-  flex-direction: row; /* 確保水平排列 */
-}
-
-:host ::ng-deep .owl-carousel .owl-item {
-  width: 150px !important; /* 設置您想要的寬度 */
-  min-width: 100px;
-  margin-right: 0 !important; /* 減少間距 */
-}
-
-/* 隱藏所有導航元素 */
-:host ::ng-deep .owl-nav,
-:host ::ng-deep .owl-dots {
-  display: none !important;
-}
-
-/* 添加水平滾動提示 */
-:host ::ng-deep .owl-carousel::after {
-  content: '';
-  position: absolute;
-  top: 0;
-  right: 0;
-  height: 100%;
-  width: 50px;
-  background: linear-gradient(to right, transparent, var(--content-area-bg));
-  pointer-events: none;
-}
-
-:host ::ng-deep .owl-carousel::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 0;
-  height: 100%;
-  width: 50px;
-  background: linear-gradient(to left, transparent, var(--content-area-bg));
-  pointer-events: none;
-  z-index: 1;
-}
-
-/* 選中狀態樣式 */
-.font-item.selected {
-  border: 2px solid var(--accent-color);
-  background-color: rgba(var(--accent-color-rgb, 30, 144, 255), 0.1);
-  transform: translateY(-5px);
-  box-shadow: 0 8px 25px rgba(var(--accent-color-rgb, 30, 144, 255), 0.25);
-}
-
-.font-item.selected .font-name {
-  color: var(--accent-color);
+.character-count {
+  color: var(--ink-3);
+  font-size: var(--text-xs);
   font-weight: 500;
 }
 
-.font-item.selected .font-name::after {
-  background: linear-gradient(to right, transparent, var(--accent-color), transparent);
+/* ---------- Carousel ---------- */
+.carousel-wrap {
+  position: relative;
+  min-width: 0;
 }
 
-/* 添加點擊反饋動畫 */
+/* 左右淡出遮罩，提示可水平滑動 */
+.carousel-wrap::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 40px;
+  z-index: 2;
+  background: linear-gradient(to right, transparent, var(--surface));
+  pointer-events: none;
+}
+
+:host ::ng-deep .owl-carousel {
+  cursor: grab;
+}
+
+:host ::ng-deep .owl-carousel:active {
+  cursor: grabbing;
+}
+
+/* 預留上下空間，讓 hover 浮起與選取光暈不被裁切 */
+:host ::ng-deep .owl-stage-outer {
+  padding: 8px 0 10px;
+  margin: -8px 0 -10px;
+}
+
+:host ::ng-deep :is(.owl-prev, .owl-next),
+:host ::ng-deep .owl-dots {
+  display: none;
+}
+
+/* ---------- 字形卡片 ---------- */
+.font-item {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  padding: 6px;
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  border: 1px solid var(--hairline);
+  box-shadow: var(--shadow-xs);
+  cursor: pointer;
+  outline: none;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform var(--dur) var(--ease-spring), box-shadow var(--dur) var(--ease-out),
+    border-color var(--dur) ease;
+}
+
+.font-sample {
+  position: relative;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border-radius: 11px;
+  /* 宣紙 + 米字格輔助線 */
+  background:
+    linear-gradient(45deg, transparent calc(50% - 0.5px), rgba(var(--seal-rgb), 0.12) 50%, transparent calc(50% + 0.5px)),
+    linear-gradient(-45deg, transparent calc(50% - 0.5px), rgba(var(--seal-rgb), 0.12) 50%, transparent calc(50% + 0.5px)),
+    linear-gradient(rgba(var(--seal-rgb), 0.16), rgba(var(--seal-rgb), 0.16)) center / 100% 1px no-repeat,
+    linear-gradient(rgba(var(--seal-rgb), 0.16), rgba(var(--seal-rgb), 0.16)) center / 1px 100% no-repeat,
+    #f7f3ea;
+}
+
+.font-sample img {
+  width: 82%;
+  height: 82%;
+  object-fit: contain;
+  mix-blend-mode: multiply; /* 字帖底色融入宣紙 */
+  pointer-events: none;
+  transition: transform var(--dur-slow) var(--ease-out);
+}
+
+.font-caption {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px;
+  padding: 8px 4px 2px;
+}
+
+.font-name {
+  overflow: hidden;
+  color: var(--ink);
+  font-family: var(--font-brush);
+  font-size: 14px;
+  font-weight: 700;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.font-category {
+  flex-shrink: 0;
+  color: var(--ink-3);
+  font-size: 11px;
+}
+
+/* 勾選徽章 */
+.check-badge {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: var(--radius-pill);
+  background: var(--seal);
+  color: #fff;
+  box-shadow: 0 2px 6px rgba(var(--seal-rgb), 0.45);
+  opacity: 0;
+  transform: scale(0.4);
+  transition: opacity var(--dur-fast) ease, transform var(--dur) var(--ease-spring);
+}
+
+.check-badge mat-icon {
+  font-size: 15px;
+  width: 15px;
+  height: 15px;
+}
+
+/* ---------- 互動狀態 ---------- */
+@media (hover: hover) {
+  .font-item:hover {
+    transform: translateY(-3px);
+    border-color: rgba(var(--seal-rgb), 0.35);
+    box-shadow: var(--shadow-md);
+  }
+
+  .font-item:hover .font-sample img {
+    transform: scale(1.06);
+  }
+}
+
 .font-item:active {
-  transform: scale(0.95);
+  transform: scale(0.97);
+  transition-duration: var(--dur-fast);
+}
+
+.font-item:focus-visible {
+  border-color: var(--seal);
+  box-shadow: inset 0 0 0 2px rgba(var(--seal-rgb), 0.35);
+}
+
+/* 選取：用外框光暈而非加粗 border，避免卡片尺寸跳動 */
+.font-item.selected {
+  border-color: var(--seal);
+  box-shadow: inset 0 0 0 1px var(--seal), 0 8px 22px rgba(var(--seal-rgb), 0.22);
+}
+
+.font-item.selected .check-badge {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.font-item.selected .font-name {
+  color: var(--seal);
+}
+
+body[data-theme="dark"] .font-sample {
+  filter: brightness(0.92);
+}
+
+/* ---------- Responsive ---------- */
+@media (max-width: 768px) {
+  .character-row {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.9rem;
+    padding: 1rem;
+  }
+
+  .character-head {
+    flex-direction: row;
+    gap: 0.8rem;
+  }
+
+  .character-label {
+    width: 64px;
+    height: 64px;
+    font-size: 40px;
+    border-radius: var(--radius-sm);
+  }
+
+  .character-meta {
+    align-items: flex-start;
+  }
 }

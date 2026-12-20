@@ -1,21 +1,17 @@
-<section class="news-section">
-  <div class="container">
-    <div class="section-header">
-      <div class="title-area">
-        <div class="icon-wrapper">
-          <mat-icon>campaign</mat-icon>
-        </div>
-        <h2>{{ sectionTitle }}</h2>
+<section class="news-section" [class.has-view-all]="!!viewAllLink">
+  <div class="ui-container">
+    <header class="ui-section-head">
+      <div>
+        <p class="ui-eyebrow">NEWS</p>
+        <h2 class="ui-section-title">{{ sectionTitle }}</h2>
       </div>
       @if (viewAllLink) {
-        <div class="view-all">
-          <a [routerLink]="viewAllLink">
-            {{ viewAllText }}
-            <mat-icon>arrow_forward</mat-icon>
-          </a>
-        </div>
+        <a [routerLink]="viewAllLink" class="ui-link view-all">
+          {{ viewAllText }}
+          <mat-icon>arrow_forward</mat-icon>
+        </a>
       }
-    </div>
+    </header>
 
     <!-- 瀏覽器環境中的動態輪播 -->
     @if (isBrowser && isCarouselReady) {
@@ -23,44 +19,20 @@
         <owl-carousel-o [options]="carouselOptions">
           @for (item of newsItems; track item.id) {
             <ng-template carouselSlide>
-              <div class="news-card" [ngClass]="item.type">
-                <div class="card-inner">
-                  <div class="card-type">{{ getTypeLabel(item.type) }}</div>
-                  
-                  <div class="card-content">
-                    @if (item.imageUrl) {
-                      <div class="card-image">
-                        <img [src]="item.imageUrl" [alt]="item.title" (error)="handleImageError($event)" />
-                      </div>
-                    }
-                    <div class="card-details">
-                      <h3 class="card-title">{{ item.title }}</h3>
-                      <div class="card-meta">
-                        <span class="date">{{ formatDate(item.date) }}</span>
-                      </div>
-                      <p class="card-text">{{ item.content }}</p>
-                      @if (item.link) {
-                        <a [routerLink]="item.link" class="card-link">
-                          {{ item.linkText || '查看詳情' }}
-                          <mat-icon>arrow_forward</mat-icon>
-                        </a>
-                      }
-                    </div>
-                  </div>
-                  
-                  <div class="card-decoration">
-                    <div class="ink-dot"></div>
-                    <div class="ink-line"></div>
-                  </div>
-                </div>
+              <div class="slide">
+                <app-article-card [item]="item"></app-article-card>
               </div>
             </ng-template>
           }
         </owl-carousel-o>
       </div>
     } @else {
-      <!-- 服務器渲染或輪播未準備好時顯示靜態卡片 -->
-
+      <!-- 服務器渲染或輪播未準備好時顯示骨架，避免版面跳動 -->
+      <div class="skeleton-row" aria-hidden="true">
+        <div class="skeleton"></div>
+        <div class="skeleton"></div>
+        <div class="skeleton"></div>
+      </div>
     }
   </div>
 </section>

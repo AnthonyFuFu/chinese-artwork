@@ -1,0 +1,114 @@
+/* =============================================================
+ * Legacy dark-mode overrides
+ * 舊頁面（側邊欄、麵包屑、搜尋）使用 Tailwind 灰階 class，這裡在深色主題下覆寫。
+ * 新元件請改用 tokens.css 的變數，不要再新增規則到這裡。
+ * ============================================================= */
+
+/* 麵包屑導航過渡 */
+nav[aria-label="breadcrumb"] a,
+nav[aria-label="breadcrumb"] svg {
+  transition: color 0.3s ease, stroke 0.3s ease;
+}
+
+[data-theme="dark"] .bg-gray-200 {
+  background-color: #282c34;
+}
+
+[data-theme="dark"] .text-gray-700 {
+  color: #e1e1e1;
+}
+
+[data-theme="dark"] .border-gray-300 {
+  border-color: #40454e;
+}
+
+[data-theme="dark"] .text-gray-500,
+[data-theme="dark"] .text-xs {
+  color: #a0a5b0;
+}
+
+[data-theme="dark"] .bg-gray-300 {
+  background-color: #3a3f4b;
+}
+
+[data-theme="dark"] .hover\:bg-gray-400:hover {
+  background-color: #474d59;
+}
+
+[data-theme="dark"] .text-blue-600,
+[data-theme="dark"] .text-blue-700 {
+  color: #4b9fe0;
+}
+/* 麵包屑導航暗色主題樣式 */
+/* 普通鏈接文本 */
+[data-theme="dark"] .text-gray-600,
+[data-theme="dark"] a.text-gray-600,
+[data-theme="dark"] nav[aria-label="breadcrumb"] a.text-gray-600 {
+  color: #a0a5b0;
+}
+
+/* 鏈接懸停狀態 */
+[data-theme="dark"] .hover\:text-blue-600:hover,
+[data-theme="dark"] a.hover\:text-blue-600:hover,
+[data-theme="dark"] nav[aria-label="breadcrumb"] a.hover\:text-blue-600:hover {
+  color: #4b9fe0;
+}
+
+/* 分隔符顏色 */
+[data-theme="dark"] .text-gray-400,
+[data-theme="dark"] li.text-gray-400,
+[data-theme="dark"] nav[aria-label="breadcrumb"] li.text-gray-400 {
+  color: #6c757d;
+}
+
+/* 當前頁面強調顏色 */
+[data-theme="dark"] .text-blue-600,
+[data-theme="dark"] span.text-blue-600,
+[data-theme="dark"] nav[aria-label="breadcrumb"] span.text-blue-600 {
+  color: #4b9fe0;
+}
+
+/* SVG 圖標顏色 */
+[data-theme="dark"] nav[aria-label="breadcrumb"] svg,
+[data-theme="dark"] ol li svg {
+  stroke: currentColor;
+}
+
+/* 專門針對首頁圖標 */
+[data-theme="dark"] nav[aria-label="breadcrumb"] a svg.h-4.w-4 {
+  stroke: #a0a5b0;
+}
+
+[data-theme="dark"] nav[aria-label="breadcrumb"] a:hover svg.h-4.w-4 {
+  stroke: #4b9fe0;
+}
+
+/* 專門針對分隔符圖標 */
+[data-theme="dark"] nav[aria-label="breadcrumb"] li.text-gray-400 svg.h-3.w-3 {
+  stroke: #6c757d;
+}
+
+/* 暗色模式樣式 */
+[data-theme="dark"] .search-container,
+[data-theme="dark"] input.bg-white {
+  background-color: #32363f;
+  border-color: #40454e;
+}
+
+[data-theme="dark"] input.text-gray-700 {
+  color: #e1e1e1;
+}
+
+[data-theme="dark"] input::placeholder {
+  color: #a0a5b0;
+  opacity: 0.7;
+}
+
+[data-theme="dark"] svg.text-gray-500 {
+  color: #a0a5b0;
+}
+
+[data-theme="dark"] button:hover svg,
+[data-theme="dark"] .hover\:text-blue-600:hover {
+  color: #4b9fe0;
+}

@@ -1,0 +1,28 @@
+.dictionary-container {
+  max-width: var(--container-max);
+  margin: 0 auto;
+  /* 右側預留集字格把手的空間 */
+  padding: clamp(1.25rem, 3vw, 2.25rem) calc(var(--gutter) + 28px) 3rem var(--gutter);
+}
+
+.page-head {
+  margin-bottom: clamp(1rem, 2.5vw, 1.75rem);
+}
+
+.page-title {
+  margin: 0;
+  color: var(--ink);
+  font-family: var(--font-brush);
+  font-size: clamp(1.75rem, 1.3rem + 1.6vw, 2.5rem);
+  font-weight: 900;
+  letter-spacing: 0.06em;
+  line-height: 1.2;
+}
+
+.page-desc {
+  margin: 0.5rem 0 0;
+  max-width: 40em;
+  color: var(--ink-3);
+  font-size: var(--text-sm);
+  line-height: 1.7;
+}

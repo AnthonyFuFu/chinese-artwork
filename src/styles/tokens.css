@@ -1,0 +1,157 @@
+/* =============================================================
+ * Design Tokens — 單一真實來源（Single Source of Truth）
+ * 設計語言：iOS Liquid Glass × 書畫（宣紙、墨、朱砂印）
+ *   - Content layer：宣紙底色、實色卡片，讓內容清楚
+ *   - Glass layer  ：導覽、控制項、浮動面板，用半透明玻璃浮在內容之上
+ * 元件只使用 token，不寫死色碼；切換主題只需改這裡。
+ * ============================================================= */
+
+:root {
+  color-scheme: light;
+
+  /* ---------- Palette ---------- */
+  --paper: #f4f1eb;            /* 宣紙底 */
+  --paper-deep: #ebe6dc;
+  --ink: #1d1d1f;              /* 主要文字（墨） */
+  --ink-2: #4a4a4f;            /* 次要文字 */
+  --ink-3: #86868b;            /* 輔助文字 */
+  --seal: #b4412e;             /* 朱砂（品牌強調色） */
+  --seal-rgb: 180, 65, 46;
+  --seal-strong: #9a3424;
+  --on-seal: #ffffff;
+  --jade: #3f7f6e;             /* 輔助色：石綠 */
+  --gold: #b8893b;             /* 輔助色：泥金 */
+
+  /* ---------- Surfaces ---------- */
+  --surface: #ffffff;                       /* 實色內容卡 */
+  --surface-muted: #f8f6f2;
+  --surface-sunken: rgba(0, 0, 0, 0.04);    /* 輸入框、凹陷區 */
+  --hairline: rgba(0, 0, 0, 0.08);
+  --hairline-strong: rgba(0, 0, 0, 0.14);
+
+  /* ---------- Glass ---------- */
+  --glass-regular: rgba(255, 255, 255, 0.66);
+  --glass-thin: rgba(255, 255, 255, 0.42);
+  --glass-thick: rgba(255, 255, 255, 0.82);
+  --glass-edge: rgba(255, 255, 255, 0.7);       /* 玻璃邊緣高光 */
+  --glass-highlight: rgba(255, 255, 255, 0.85); /* 內側頂部反光 */
+  --glass-blur-amount: 22px;
+  --glass-saturate: 180%;
+
+  /* ---------- Elevation ---------- */
+  --shadow-xs: 0 1px 2px rgba(28, 20, 10, 0.05);
+  --shadow-sm: 0 1px 2px rgba(28, 20, 10, 0.04), 0 4px 12px rgba(28, 20, 10, 0.05);
+  --shadow-md: 0 2px 6px rgba(28, 20, 10, 0.05), 0 12px 32px rgba(28, 20, 10, 0.08);
+  --shadow-lg: 0 8px 20px rgba(28, 20, 10, 0.08), 0 28px 64px rgba(28, 20, 10, 0.12);
+
+  /* ---------- Shape ---------- */
+  --radius-xs: 8px;
+  --radius-sm: 12px;
+  --radius-md: 16px;
+  --radius-lg: 22px;
+  --radius-xl: 30px;
+  --radius-pill: 999px;
+
+  /* ---------- Typography ---------- */
+  --font-ui: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang TC", "Noto Sans TC",
+    "Microsoft JhengHei", "Helvetica Neue", Arial, sans-serif;
+  --font-brush: "Noto Serif TC", "Songti TC", "PMingLiU", serif;
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-md: 1rem;
+  --text-lg: 1.125rem;
+  --text-xl: clamp(1.375rem, 1.1rem + 1vw, 1.75rem);
+  --text-display: clamp(2rem, 1.2rem + 3.6vw, 3.75rem);
+
+  /* ---------- Layout ---------- */
+  --container-max: 1280px;
+  --gutter: clamp(16px, 4vw, 40px);
+  --header-h: 60px;
+  --header-gap: 12px;
+  --tap-target: 44px; /* Apple HIG 最小觸控尺寸 */
+
+  /* ---------- Motion ---------- */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-spring: cubic-bezier(0.34, 1.4, 0.64, 1);
+  --dur-fast: 160ms;
+  --dur: 260ms;
+  --dur-slow: 420ms;
+
+  /* ---------- Legacy tokens（舊元件沿用，勿刪） ---------- */
+  --sidebar-bg: #efebe4;
+  --content-area-bg-rgb: 255, 255, 255;
+  --border-color: #e2ddd3;
+  --hover-bg: #e8e3da;
+  --active-bg: #f3e2dd;
+  --submenu-bg: #e9e4db;
+  --description-color: #6e6e73;
+  --button-bg: #ece8e0;
+  --button-hover-bg: #e1dcd2;
+  --scrollbar-thumb: #c9c3b8;
+  --box-shadow: rgba(28, 20, 10, 0.07);
+}
+
+body[data-theme="dark"] {
+  color-scheme: dark;
+
+  --paper: #111113;
+  --paper-deep: #0a0a0b;
+  --ink: #f5f5f7;
+  --ink-2: #c7c7cc;
+  --ink-3: #8e8e93;
+  --seal: #ec7a64;
+  --seal-rgb: 236, 122, 100;
+  --seal-strong: #ff8c75;
+  --on-seal: #1a0b07;
+  --jade: #6fbfa8;
+  --gold: #d9b26b;
+
+  --surface: #1c1c1e;
+  --surface-muted: #232326;
+  --surface-sunken: rgba(255, 255, 255, 0.06);
+  --hairline: rgba(255, 255, 255, 0.08);
+  --hairline-strong: rgba(255, 255, 255, 0.16);
+
+  --glass-regular: rgba(36, 36, 40, 0.6);
+  --glass-thin: rgba(36, 36, 40, 0.38);
+  --glass-thick: rgba(30, 30, 33, 0.82);
+  --glass-edge: rgba(255, 255, 255, 0.1);
+  --glass-highlight: rgba(255, 255, 255, 0.12);
+
+  --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.3);
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3), 0 4px 12px rgba(0, 0, 0, 0.25);
+  --shadow-md: 0 2px 6px rgba(0, 0, 0, 0.3), 0 12px 32px rgba(0, 0, 0, 0.35);
+  --shadow-lg: 0 8px 20px rgba(0, 0, 0, 0.35), 0 28px 64px rgba(0, 0, 0, 0.45);
+
+  --sidebar-bg: #18181b;
+  --content-area-bg-rgb: 28, 28, 30;
+  --border-color: #2e2e32;
+  --hover-bg: #2a2a2e;
+  --active-bg: #3a2621;
+  --submenu-bg: #202023;
+  --description-color: #a1a1a6;
+  --button-bg: #2a2a2e;
+  --button-hover-bg: #35353a;
+  --scrollbar-thumb: #48484d;
+  --box-shadow: rgba(0, 0, 0, 0.3);
+}
+
+/* -------------------------------------------------------------
+ * Derived tokens（引用其他 token 的變數）
+ * 必須同時宣告在 body：var() 會在「宣告的元素」上解析，
+ * 若只寫在 :root，深色主題在 body 覆寫 --ink 等值時，這些別名不會跟著更新。
+ * ------------------------------------------------------------- */
+:root,
+body {
+  --ring: 0 0 0 3px rgba(var(--seal-rgb), 0.28);
+  --text-color: var(--ink);
+  --main-content-bg: var(--paper);
+  --content-area-bg: var(--surface);
+  --icon-color: var(--ink-2);
+  --accent-color: var(--seal);
+  --accent-color-rgb: var(--seal-rgb);
+  --glass-bg-light: var(--glass-regular);
+  --glass-bg-dark: var(--glass-regular);
+  --glass-shadow: var(--shadow-sm);
+  --glass-blur: var(--glass-blur-amount);
+}

@@ -1,5 +1,6 @@
 import { Component, OnInit, Output, EventEmitter } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { MatIconModule } from '@angular/material/icon';
 import { OwlOptions } from 'ngx-owl-carousel-o';
 import { CarouselModule } from 'ngx-owl-carousel-o';
 import { CharacterItem } from '../../common/models/item';
@@ -7,7 +8,7 @@ import { CharacterItem } from '../../common/models/item';
 @Component({
   selector: 'app-character-row',
   standalone: true,
-  imports: [CommonModule, CarouselModule],
+  imports: [CommonModule, CarouselModule, MatIconModule],
   templateUrl: './character-row.html',
   styleUrl: './character-row.css',
 })
@@ -53,6 +54,9 @@ export class CharacterRow implements OnInit {
     }
   ];
 
+  /** 每個字形卡片的寬度（px），搭配 autoWidth 讓輪播依實際寬度計算拖曳範圍 */
+  readonly tileWidth = 128;
+
   // 輪播選項配置
   carouselOptions: OwlOptions = {
     loop: false,
@@ -81,8 +85,8 @@ export class CharacterRow implements OnInit {
       }
     },
     items: 4,  // 增加數量使每個項目變窄
-    margin: 10, // 減少項目間距
-    autoWidth: false,
+    margin: 12, // 卡片間距
+    autoWidth: true, // 卡片固定寬度，由 [width] 指定
     center: false,
     autoHeight: false,
     lazyLoad: true // 啟用延遲加載提高性能

@@ -1,25 +1,46 @@
-<header class="show-header">
-    <div class="glass-container">
-        <div class="header-content">
-            <div class="logo-area">
-                <a routerLink="/">
-                    <span class="logo-text">藝術殿堂</span>
-                </a>
-            </div>
-            <nav class="main-nav">
-                <ul>
-                    <li><a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{exact: true}" class="nav-link">首頁</a></li>
-                    <li><a routerLink="/artist" routerLinkActive="active" class="nav-link">藝術家</a></li>
-                    <li><a routerLink="/artwork" routerLinkActive="active" class="nav-link">藝術品</a></li>
-                    <li><a routerLink="/dictionary" routerLinkActive="active" class="nav-link">藝術詞典</a></li>
-                </ul>
-            </nav>
-            <div class="header-actions">
-                <div class="search-box">
-                    <input type="text" placeholder="搜尋藝術品或藝術家..." />
-                    <mat-icon>search</mat-icon>
-                </div>
-            </div>
-        </div>
-    </div>
+<header class="show-header" [class.is-open]="menuOpen()">
+  <div class="bar glass">
+    <a routerLink="/" class="brand" (click)="closeMenu()" aria-label="藝術殿堂 首頁">
+      <span class="brand-seal" aria-hidden="true">藝</span>
+      <span class="brand-name">藝術殿堂</span>
+    </a>
+
+    <nav class="nav" aria-label="主要導覽">
+      <ul class="nav-list">
+        <li><a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{exact: true}" class="nav-link">首頁</a></li>
+        <li><a routerLink="/artist" routerLinkActive="active" class="nav-link">藝術家</a></li>
+        <li><a routerLink="/artwork" routerLinkActive="active" class="nav-link">藝術品</a></li>
+        <li><a routerLink="/dictionary" routerLinkActive="active" class="nav-link">藝術詞典</a></li>
+      </ul>
+    </nav>
+
+    <label class="search">
+      <mat-icon aria-hidden="true">search</mat-icon>
+      <input type="search" placeholder="搜尋藝術品或藝術家" aria-label="搜尋藝術品或藝術家" />
+    </label>
+
+    <button type="button" class="menu-btn ui-icon-btn" (click)="toggleMenu()"
+            [attr.aria-expanded]="menuOpen()" aria-controls="mobile-menu"
+            [attr.aria-label]="menuOpen() ? '關閉選單' : '開啟選單'">
+      <mat-icon>{{ menuOpen() ? 'close' : 'menu' }}</mat-icon>
+    </button>
+  </div>
+
+  <!-- 行動版下拉選單 -->
+  <div id="mobile-menu" class="sheet glass glass--thick" [attr.aria-hidden]="!menuOpen()" [attr.inert]="menuOpen() ? null : ''">
+    <label class="search search--sheet">
+      <mat-icon aria-hidden="true">search</mat-icon>
+      <input type="search" placeholder="搜尋藝術品或藝術家" aria-label="搜尋藝術品或藝術家" />
+    </label>
+    <ul class="sheet-list">
+      <li><a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{exact: true}" (click)="closeMenu()">首頁<mat-icon>chevron_right</mat-icon></a></li>
+      <li><a routerLink="/artist" routerLinkActive="active" (click)="closeMenu()">藝術家<mat-icon>chevron_right</mat-icon></a></li>
+      <li><a routerLink="/artwork" routerLinkActive="active" (click)="closeMenu()">藝術品<mat-icon>chevron_right</mat-icon></a></li>
+      <li><a routerLink="/dictionary" routerLinkActive="active" (click)="closeMenu()">藝術詞典<mat-icon>chevron_right</mat-icon></a></li>
+    </ul>
+  </div>
 </header>
+
+@if (menuOpen()) {
+  <div class="scrim" (click)="closeMenu()" aria-hidden="true"></div>
+}

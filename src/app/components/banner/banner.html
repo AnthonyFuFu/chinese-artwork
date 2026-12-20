@@ -1,12 +1,13 @@
-<section class="banner-section">
+<section class="banner-section" aria-roledescription="carousel" aria-label="精選展覽">
   <!-- 只保留輪播部分，使用可見性控制而非條件渲染 -->
   <div class="banner-carousel-container" [class.visible]="isBrowser && isCarouselLoaded">
     <owl-carousel-o [options]="carouselOptions">
       @for (bannerItem of bannerItems; track bannerItem.id) {
         <ng-template carouselSlide>
-          <div class="banner-slide" [ngStyle]="{'background-image': 'url(' + bannerItem.imageUrl + ')'}">
+          <!-- 圖片載入失敗時，由 --hero-fallback 水墨漸層墊底 -->
+          <div class="banner-slide" [style.background-image]="'url(' + bannerItem.imageUrl + '), var(--hero-fallback)'">
             <div class="overlay"></div>
-            <div class="container">
+            <div class="slide-inner">
               <div class="content-wrapper" [class]="bannerItem.alignment || 'left'">
                 <div class="slide-content">
                   @if (bannerItem.subtitle) {
@@ -29,16 +30,15 @@
         </ng-template>
       }
     </owl-carousel-o>
-      
+
     <!-- 自定義導航按鈕 -->
     <div class="custom-nav-buttons">
-      <button class="custom-nav-button prev" (click)="prevSlide()">
+      <button type="button" class="custom-nav-button prev" (click)="prevSlide()" aria-label="上一張">
         <mat-icon>chevron_left</mat-icon>
       </button>
-      <button class="custom-nav-button next" (click)="nextSlide()">
+      <button type="button" class="custom-nav-button next" (click)="nextSlide()" aria-label="下一張">
         <mat-icon>chevron_right</mat-icon>
       </button>
     </div>
   </div>
-  
 </section>

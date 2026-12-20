@@ -1,40 +1,62 @@
 <app-banner [bannerItems]="bannerItems"></app-banner>
 <app-news [newsItems]="newsItems"></app-news>
-<app-card [cardItems]="cardItems"></app-card>
 
-<div class="container">
-  <h2>會員列表</h2>
-  
-  @if (loading) {
-    <div class="loading">載入中...</div>
-  }
-  
-  @if (error) {
-    <div class="error">{{ error }}</div>
-  }
-  
-  @if (!loading && !error && members.length > 0) {
-    <table>
-      <thead>
-        <tr>
-          <th>ID</th>
-          <th>姓名</th>
-          <th>帳號</th>
-        </tr>
-      </thead>
-      <tbody>
-        @for (member of members; track member.MEM_ID) {
-          <tr>
-            <td>{{ member.MEM_ID }}</td>
-            <td>{{ member.MEM_NAME }}</td>
-            <td>{{ member.MEM_ACCOUNT }}</td>
-          </tr>
-        }
-      </tbody>
-    </table>
-  }
-  
-  @if (!loading && !error && members.length === 0) {
-    <div>沒有會員資料</div>
-  }
-</div>
+<section class="home-section">
+  <div class="ui-container">
+    <header class="ui-section-head">
+      <div>
+        <p class="ui-eyebrow">FEATURED</p>
+        <h2 class="ui-section-title">精選專題</h2>
+      </div>
+    </header>
+    <app-card [cardItems]="cardItems"></app-card>
+  </div>
+</section>
+
+<section class="home-section">
+  <div class="ui-container">
+    <header class="ui-section-head">
+      <div>
+        <p class="ui-eyebrow">MEMBERS</p>
+        <h2 class="ui-section-title">會員列表</h2>
+      </div>
+    </header>
+
+    <div class="panel">
+      @if (loading) {
+        <div class="state loading">載入中...</div>
+      }
+
+      @if (error) {
+        <div class="state error">{{ error }}</div>
+      }
+
+      @if (!loading && !error && members.length > 0) {
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>姓名</th>
+                <th>帳號</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (member of members; track member.MEM_ID) {
+                <tr>
+                  <td>{{ member.MEM_ID }}</td>
+                  <td>{{ member.MEM_NAME }}</td>
+                  <td>{{ member.MEM_ACCOUNT }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+
+      @if (!loading && !error && members.length === 0) {
+        <div class="state empty">沒有會員資料</div>
+      }
+    </div>
+  </div>
+</section>

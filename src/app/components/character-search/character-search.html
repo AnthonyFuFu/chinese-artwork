@@ -1,33 +1,18 @@
-<div class="character-search-container">
+<div class="character-search-container glass">
   <!-- 字體分類篩選區 -->
-  <div class="font-filter">
-    <div class="filter-title">字體分類</div>
+  <div class="font-filter" role="group" aria-labelledby="font-filter-title">
+    <div class="filter-title" id="font-filter-title">
+      <mat-icon aria-hidden="true">tune</mat-icon>
+      字體分類
+    </div>
     <div class="filter-options">
-      <label>
-        <input type="checkbox">
-        <span class="checkmark"></span>
-        <span>篆書</span>
-      </label>
-      <label>
-        <input type="checkbox">
-        <span class="checkmark"></span>
-        <span>隸書</span>
-      </label>
-      <label>
-        <input type="checkbox">
-        <span class="checkmark"></span>
-        <span>草書</span>
-      </label>
-      <label>
-        <input type="checkbox">
-        <span class="checkmark"></span>
-        <span>楷書</span>
-      </label>
-      <label>
-        <input type="checkbox">
-        <span class="checkmark"></span>
-        <span>行書</span>
-      </label>
+      @for (style of scriptStyles; track style) {
+        <label class="chip">
+          <input type="checkbox">
+          <mat-icon class="check" aria-hidden="true">check</mat-icon>
+          <span>{{ style }}</span>
+        </label>
+      }
     </div>
   </div>
 </div>

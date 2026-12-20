@@ -5,11 +5,12 @@ import { MatIconModule } from '@angular/material/icon';
 import { OwlOptions } from 'ngx-owl-carousel-o';
 import { CarouselModule } from 'ngx-owl-carousel-o';
 import { NewsItem } from '../../common/models/item';
+import { ArticleCard } from '../article-card/article-card';
 
 @Component({
   selector: 'app-news',
   standalone: true,
-  imports: [CommonModule, RouterLink, MatIconModule, CarouselModule],
+  imports: [CommonModule, RouterLink, MatIconModule, CarouselModule, ArticleCard],
   templateUrl: './news.html',
   styleUrl: './news.css',
 })
@@ -104,25 +105,5 @@ export class News implements OnInit, AfterViewInit, OnDestroy {
     if (this.autoplayTimeout) {
       clearTimeout(this.autoplayTimeout);
     }
-  }
-
-  getTypeLabel(type: string): string {
-    switch (type) {
-      case 'event': return '活動';
-      case 'news': return '消息';
-      case 'exhibition': return '展覽';
-      case 'update': return '更新';
-      default: return '公告';
-    }
-  }
-
-  formatDate(dateString: string): string {
-    const date = new Date(dateString);
-    return date.toLocaleDateString('zh-TW', { year: 'numeric', month: 'long', day: 'numeric' });
-  }
-
-  // 處理圖片載入錯誤
-  handleImageError(event: any) {
-    event.target.src = 'assets/images/news/news1.jpg';
   }
 }

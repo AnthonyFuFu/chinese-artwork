@@ -1,18 +1,18 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
-import { Chat } from './chat';
+import { ChatRoom } from './chat';
 
-describe('Chat', () => {
-  let component: Chat;
-  let fixture: ComponentFixture<Chat>;
+describe('ChatRoom', () => {
+  let component: ChatRoom;
+  let fixture: ComponentFixture<ChatRoom>;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [Chat]
+      imports: [ChatRoom]
     })
     .compileComponents();
 
-    fixture = TestBed.createComponent(Chat);
+    fixture = TestBed.createComponent(ChatRoom);
     component = fixture.componentInstance;
     await fixture.whenStable();
   });
