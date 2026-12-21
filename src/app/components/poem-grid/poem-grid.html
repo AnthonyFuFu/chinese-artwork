@@ -1,62 +1,90 @@
-<div class="right-sidebar-container">
-  <div class="right-sidebar glass glass--thick" [ngClass]="{'collapsed': isCollapsed}" id="poem-sidebar" #poemSidebar>
-    <!-- 拖拽條（拖曳調整寬度） -->
-    <div class="resize-handle" id="resize-handle" #resizeHandle aria-hidden="true"></div>
-    <div class="right-sidebar-content">
-      <div class="panel-head">
-        <h2 class="panel-title">集字格</h2>
-        <span class="panel-hint">Ctrl + 滾輪縮放</span>
-      </div>
+<div class="right-sidebar glass glass--thick" [class.collapsed]="isCollapsed()" [class.resizing]="isResizing()"
+     [style.width.px]="panelWidth()" [attr.inert]="isCollapsed() ? '' : null" id="poem-sidebar" #poemSidebar>
+  <!-- 拖拽條（拖曳調整寬度） -->
+  <div class="resize-handle" id="resize-handle" #resizeHandle aria-hidden="true"></div>
+  <div class="right-sidebar-content">
+    <div class="panel-head">
+      <h2 class="panel-title">集字格</h2>
+      <span class="panel-hint">Ctrl + 滾輪縮放</span>
+      <button type="button" class="panel-close ui-icon-btn" (click)="toggleSidebar()" aria-label="收合集字格">
+        <mat-icon>chevron_right</mat-icon>
+      </button>
+    </div>
 
-      <!-- Grid controls area -->
-      <div class="controls">
-        <div class="control-row">
-          <div class="control-col">
-            <label for="columns">列數</label>
-            <div class="input-group">
-              <button type="button" class="btn-icon" (click)="decreaseValue('columns')" aria-label="減少列數">−</button>
-              <input type="number" id="columns" [(ngModel)]="columnsCount" min="1" max="12">
-              <button type="button" class="btn-icon" (click)="increaseValue('columns')" aria-label="增加列數">+</button>
-            </div>
-          </div>
+    @if (overflowCount > 0) {
+      <p class="overflow-hint" role="status">還有 {{ overflowCount }} 個字放不下，請增加列數或行數後重新產生格線。</p>
+    }
 
-          <div class="control-col">
-            <label for="rows">行數</label>
-            <div class="input-group">
-              <button type="button" class="btn-icon" (click)="decreaseValue('rows')" aria-label="減少行數">−</button>
-              <input type="number" id="rows" [(ngModel)]="rowsCount" min="1" max="50">
-              <button type="button" class="btn-icon" (click)="increaseValue('rows')" aria-label="增加行數">+</button>
-            </div>
-          </div>
+    <div class="grid-scroll">
+      <div class="grid-container" id="grid" #gridContainer
+           [class.guide-nine]="guideStyle === 'nine'" [style.--cell-ratio]="cellRatio"></div>
+    </div>
 
-          <div class="control-col">
-            <label for="emptyRows">空白行</label>
-            <div class="input-group">
-              <button type="button" class="btn-icon" (click)="decreaseValue('emptyRows')" aria-label="減少空白行">−</button>
-              <input type="number" id="emptyRows" [(ngModel)]="emptyRowsCount" min="0" max="50">
-              <button type="button" class="btn-icon" (click)="increaseValue('emptyRows')" aria-label="增加空白行">+</button>
-            </div>
+    <!-- Grid controls area -->
+    <div class="controls">
+      <div class="control-row">
+        <div class="control-col">
+          <label for="columns">列數</label>
+          <div class="input-group">
+            <button type="button" class="btn-icon" (click)="decreaseValue('columns')" aria-label="減少列數">−</button>
+            <input type="number" id="columns" [(ngModel)]="columnsCount" min="1" max="12">
+            <button type="button" class="btn-icon" (click)="increaseValue('columns')" aria-label="增加列數">+</button>
           </div>
         </div>
 
-        <button type="button" id="generateGrid" class="btn-generate" (click)="onGenerateClick()" title="生成網格">
-          <mat-icon>grid_on</mat-icon>
-          <span>產生格線</span>
-        </button>
+        <div class="control-col">
+          <label for="rows">行數</label>
+          <div class="input-group">
+            <button type="button" class="btn-icon" (click)="decreaseValue('rows')" aria-label="減少行數">−</button>
+            <input type="number" id="rows" [(ngModel)]="rowsCount" min="1" max="50">
+            <button type="button" class="btn-icon" (click)="increaseValue('rows')" aria-label="增加行數">+</button>
+          </div>
+        </div>
+
+        <div class="control-col">
+          <label for="emptyRows">空白行</label>
+          <div class="input-group">
+            <button type="button" class="btn-icon" (click)="decreaseValue('emptyRows')" aria-label="減少空白行">−</button>
+            <input type="number" id="emptyRows" [(ngModel)]="emptyRowsCount" min="0" max="50">
+            <button type="button" class="btn-icon" (click)="increaseValue('emptyRows')" aria-label="增加空白行">+</button>
+          </div>
+        </div>
       </div>
 
-      <div class="grid-scroll">
-        <div class="grid-container" id="grid" #gridContainer></div>
+      <div class="option-row">
+        <span class="option-label" id="guide-label">格線</span>
+        <div class="segmented" role="group" aria-labelledby="guide-label">
+          @for (option of guideOptions; track option.value) {
+            <button type="button" class="segment" [class.active]="guideStyle === option.value"
+                    [attr.aria-pressed]="guideStyle === option.value"
+                    (click)="guideStyle = option.value">{{ option.label }}</button>
+          }
+        </div>
       </div>
+
+      <div class="option-row">
+        <span class="option-label" id="ratio-label">寬高比</span>
+        <div class="segmented" role="group" aria-labelledby="ratio-label">
+          @for (option of ratioOptions; track option.value) {
+            <button type="button" class="segment" [class.active]="cellRatio === option.value"
+                    [attr.aria-pressed]="cellRatio === option.value"
+                    (click)="cellRatio = option.value">{{ option.label }}</button>
+          }
+        </div>
+      </div>
+
+      <button type="button" id="generateGrid" class="btn-generate" (click)="onGenerateClick()" title="生成網格">
+        <mat-icon>grid_on</mat-icon>
+        <span>產生格線</span>
+      </button>
     </div>
-
-    <button type="button" class="toggle-button glass glass--thick" id="toggleButton" (click)="toggleSidebar()"
-            [attr.aria-expanded]="!isCollapsed" aria-controls="poem-sidebar"
-            [attr.aria-label]="isCollapsed ? '展開集字格' : '收合集字格'">
-      <span class="arrow">
-        <mat-icon>{{isCollapsed ? 'chevron_left' : 'chevron_right'}}</mat-icon>
-      </span>
-      <span class="toggle-label">集字格</span>
-    </button>
   </div>
 </div>
+
+@if (isCollapsed()) {
+  <button type="button" class="toggle-button glass glass--thick" id="toggleButton" (click)="toggleSidebar()"
+          aria-expanded="false" aria-controls="poem-sidebar" aria-label="展開集字格">
+    <mat-icon>chevron_left</mat-icon>
+    <span class="toggle-label">集字格</span>
+  </button>
+}

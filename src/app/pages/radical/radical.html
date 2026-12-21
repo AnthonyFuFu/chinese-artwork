@@ -1,0 +1,97 @@
+<div class="radical-page">
+  <header class="ws-head">
+    <div>
+      <h1 class="ws-title">部首檢字</h1>
+      <p class="ws-desc">選部首、點字，收集好要寫的字，再一次帶到字典挑字形。</p>
+    </div>
+  </header>
+
+  <div class="toolbar glass">
+    <label class="lookup">
+      <mat-icon aria-hidden="true">search</mat-icon>
+      <input type="text" placeholder="輸入一個字，反查部首" aria-label="輸入一個字，反查部首"
+             [value]="lookup()" (input)="onLookup($event)" (compositionend)="onLookup($event)">
+    </label>
+    <div class="strokes" role="group" aria-label="依部首筆畫篩選">
+      <button type="button" class="stroke" [class.active]="strokes() === null"
+              [attr.aria-pressed]="strokes() === null" (click)="strokes.set(null)">全部</button>
+      @for (group of strokeGroups; track group.strokes) {
+        <button type="button" class="stroke" [class.active]="strokes() === group.strokes"
+                [attr.aria-pressed]="strokes() === group.strokes" [attr.aria-label]="group.label"
+                (click)="strokes.set(group.strokes)">{{ group.strokes }}</button>
+      }
+    </div>
+  </div>
+
+  @if (lookupMissed()) {
+    <p class="missed" role="status">常用字裡查不到這個字，請改用筆畫找部首。</p>
+  }
+
+  <div class="columns">
+    <div class="index">
+      @for (group of visibleGroups(); track group.strokes) {
+        <section class="stroke-group">
+          <h2 class="stroke-title">{{ group.label }}</h2>
+          <div class="tiles">
+            @for (item of group.radicals; track item.radical) {
+              <button type="button" class="tile" [class.active]="item === selected()"
+                      [attr.aria-pressed]="item === selected()" (click)="select(item)">
+                {{ item.radical }}
+                @if (item.variants) {
+                  <span class="tile-variant">{{ item.variants }}</span>
+                }
+              </button>
+            }
+          </div>
+        </section>
+      }
+    </div>
+
+    <section class="detail" #detail [attr.aria-label]="selected().radical + '部的常用字'">
+      <header class="detail-head">
+        <span class="detail-glyph" aria-hidden="true">{{ selected().radical }}</span>
+        <div>
+          <h2 class="detail-title">{{ selected().radical }}部</h2>
+          <p class="detail-meta">
+            {{ selected().strokes }} 畫・{{ selected().count }} 個常用字
+            @if (selected().variants) {
+              <br>偏旁寫作 {{ selected().variants }}
+            }
+          </p>
+        </div>
+      </header>
+
+      <div class="detail-body">
+        @for (group of selected().groups; track group.strokes) {
+          <h3 class="extra">{{ group.strokes === 0 ? '部首本字' : '加 ' + group.strokes + ' 畫' }}</h3>
+          <div class="characters">
+            @for (character of group.characters; track character) {
+              <button type="button" class="character" [class.picked]="picked().includes(character)"
+                      [attr.aria-label]="'加入 ' + character" (click)="add(character)">{{ character }}</button>
+            }
+          </div>
+        } @empty {
+          <p class="none">這個部首沒有常用字。</p>
+        }
+      </div>
+    </section>
+  </div>
+
+  <div class="tray glass glass--thick" role="region" aria-label="要寫的字">
+    <span class="tray-label">要寫的字</span>
+    <div class="tray-characters">
+      @for (character of picked(); track $index) {
+        <button type="button" class="tray-character" [attr.aria-label]="'移除 ' + character"
+                title="點一下移除" (click)="remove($index)">{{ character }}</button>
+      } @empty {
+        <span class="tray-hint">點選上方的字，就會依序排在這裡</span>
+      }
+    </div>
+    @if (picked().length > 0) {
+      <button type="button" class="tray-clear" (click)="clear()">清空</button>
+      <a class="tray-go" routerLink="/dictionary/character" [queryParams]="{ q: pickedText() }">
+        查 {{ picked().length }} 個字的字形
+      </a>
+    }
+  </div>
+</div>

@@ -1,7 +1,13 @@
-import { Component, OnInit, ElementRef, ViewChild, Renderer2, AfterViewInit, PLATFORM_ID, Inject } from '@angular/core';
-import { CommonModule, isPlatformBrowser } from '@angular/common';
+import { Component, OnInit, OnChanges, Input, ElementRef, ViewChild, Renderer2, RendererStyleFlags2, AfterViewInit, DestroyRef, PLATFORM_ID, Inject, afterNextRender, effect, inject, signal } from '@angular/core';
+import { CommonModule, DOCUMENT, isPlatformBrowser } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { MatIconModule } from '@angular/material/icon';
+import { GUIDE_OPTIONS, RATIO_OPTIONS } from '../../common/constant';
+import { FontSelection, GuideStyle } from '../../common/models/item';
+import { AccountService } from '../../services/account.service';
+
+const PANEL_MARGIN = 12;
+const MIN_PANEL_WIDTH = 280;
 
 @Component({
   selector: 'app-poem-grid',
@@ -10,20 +16,33 @@ import { MatIconModule } from '@angular/material/icon';
   templateUrl: './poem-grid.html',
   styleUrl: './poem-grid.css',
 })
-export class PoemGrid implements OnInit, AfterViewInit {
+export class PoemGrid implements OnInit, OnChanges, AfterViewInit {
+  /** 各格要顯示的字形，索引即格子順序（由右至左、由上至下） */
+  @Input() fonts: (FontSelection | null)[] = [];
+
   @ViewChild('gridContainer', { static: true }) gridContainer!: ElementRef;
   @ViewChild('poemSidebar', { static: false }) poemSidebar!: ElementRef;
   @ViewChild('resizeHandle', { static: false }) resizeHandle!: ElementRef;
 
-  isCollapsed = true;
-  columnsCount: number = 4;
-  rowsCount: number = 8;
-  emptyRowsCount: number = 4;
-  defaultSidebarWidth: number = 300; // 預設寬度
-  defaultCollapsedSidebarWidth: number = 10; // 預設寬度
+  /** 超出格子數量、放不下的字數 */
+  overflowCount = 0;
+
+  readonly isCollapsed = signal(true);
+  readonly panelWidth = signal(340); // 預設寬度，可完整顯示預設的 4 列
+  readonly isResizing = signal(false);
+
+  // 初始值取自「帳號設定」的集字格預設值，之後在面板上的調整不會改到預設值
+  private readonly defaults = inject(AccountService).gridDefaults();
+  columnsCount: number = this.defaults.columns;
+  rowsCount: number = this.defaults.rows;
+  emptyRowsCount: number = this.defaults.emptyRows;
+  guideStyle: GuideStyle = this.defaults.guide;
+  cellRatio: number = this.defaults.ratio;
+
+  readonly guideOptions = GUIDE_OPTIONS;
+  readonly ratioOptions = RATIO_OPTIONS;
 
   // 拖拽相關變量
-  private isDragging: boolean = false;
   private startX: number = 0;
   private startWidth: number = 0;
   private isBrowser: boolean = false;
@@ -36,6 +55,19 @@ export class PoemGrid implements OnInit, AfterViewInit {
     @Inject(PLATFORM_ID) private platformId: Object
   ) {
     this.isBrowser = isPlatformBrowser(this.platformId);
+
+    // 展開時以 --dock-width 告知版面（main.css、chat.css）讓出右側空間
+    const body = inject(DOCUMENT).body;
+    effect(() => {
+      const width = this.isCollapsed() ? 0 : this.panelWidth() + PANEL_MARGIN;
+      body.style.setProperty('--dock-width', `${width}px`);
+    });
+    inject(DestroyRef).onDestroy(() => body.style.removeProperty('--dock-width'));
+
+    // 寬螢幕預設展開，窄螢幕展開會蓋住內容，故維持收合
+    afterNextRender(() => {
+      if (window.innerWidth > 1100) this.isCollapsed.set(false);
+    });
   }
 
   ngOnInit(): void {
@@ -43,6 +75,10 @@ export class PoemGrid implements OnInit, AfterViewInit {
     this.validateEmptyRows();
     // Initialize grid with default values
     this.generateGrid(this.columnsCount, this.rowsCount, this.emptyRowsCount);
+  }
+
+  ngOnChanges(): void {
+    this.renderFonts();
   }
 
   ngAfterViewInit(): void {
@@ -71,32 +107,18 @@ export class PoemGrid implements OnInit, AfterViewInit {
 
     // 開始拖拽
     this.renderer.listen(resizeHandleElement, 'mousedown', (e: MouseEvent) => {
-      // 只有當側邊欄未收起時才允許調整寬度
-      if (this.isCollapsed) {
-        return;
-      }
-
-      this.renderer.setStyle(this.poemSidebar.nativeElement, 'transition', `width 0s ease`);
-      this.isDragging = true;
+      this.isResizing.set(true);
       this.startX = e.clientX;
-      this.startWidth = parseInt(getComputedStyle(sidebarElement).width, 10);
+      this.startWidth = sidebarElement.offsetWidth;
 
       const mouseMoveHandler = (moveEvent: MouseEvent) => {
-        if (!this.isDragging) return;
-
-        // 計算新的寬度 (從右向左減少)
+        // 計算新的寬度 (從右向左減少)，最大為視窗的 80%
         const newWidth = this.startWidth - (moveEvent.clientX - this.startX);
-        // 限制最小和最大寬度
-        const minWidth = 10; // 最小寬度
-        const maxWidth = window.innerWidth * 0.8; // 最大寬度為窗口的80%
-
-        if (newWidth >= minWidth && newWidth <= maxWidth) {
-          this.renderer.setStyle(sidebarElement, 'width', `${newWidth}px`);
-        }
+        this.panelWidth.set(Math.max(MIN_PANEL_WIDTH, Math.min(newWidth, window.innerWidth * 0.8)));
       };
 
       const mouseUpHandler = () => {
-        this.isDragging = false;
+        this.isResizing.set(false);
         document.removeEventListener('mousemove', mouseMoveHandler);
         document.removeEventListener('mouseup', mouseUpHandler);
       };
@@ -115,16 +137,7 @@ export class PoemGrid implements OnInit, AfterViewInit {
 
   // 切換側邊欄
   toggleSidebar(): void {
-    this.isCollapsed = !this.isCollapsed;
-    // 當展開側邊欄時，恢復為默認寬度
-    if (!this.isCollapsed && this.isBrowser && this.poemSidebar) {
-      setTimeout(() => {
-        this.renderer.setStyle(this.poemSidebar.nativeElement, 'width', `${this.defaultSidebarWidth}px`);
-      }, 0);
-    } else {
-      this.renderer.setStyle(this.poemSidebar.nativeElement, 'transition', `width 0.3s ease`);
-      this.renderer.setStyle(this.poemSidebar.nativeElement, 'width', `${this.defaultCollapsedSidebarWidth}px`);
-    }
+    this.isCollapsed.update((collapsed) => !collapsed);
   }
 
   onGenerateClick(): void {
@@ -133,8 +146,8 @@ export class PoemGrid implements OnInit, AfterViewInit {
     this.generateGrid(this.columnsCount, this.rowsCount, this.emptyRowsCount);
   }
 
-  // 新增一個變量來追踪下一個要填充的格子
-  private nextEmptyCell: HTMLElement | null = null;
+  // 可填字的格子，依書寫順序（由右至左、由上至下）
+  private cells: HTMLElement[] = [];
 
   generateGrid(columns: number, rows: number, emptyRows: number): void {
     // Clear existing grid
@@ -143,11 +156,9 @@ export class PoemGrid implements OnInit, AfterViewInit {
       this.renderer.removeChild(gridElement, gridElement.firstChild);
     }
 
-    // Calculate cell height for empty container
-    const cellHeight = 60;
-    const emptyContainerHeight = (emptyRows * (cellHeight - 2)) + (emptyRows + 1); // Account for borders
+    this.cells = [];
 
-    // Create cells
+    // Create cells（第一個 column 是最右列，故 cells 的順序即書寫順序）
     for (let col = 1; col <= columns; col++) {
       const column = this.renderer.createElement('div');
       this.renderer.addClass(column, 'column');
@@ -160,13 +171,15 @@ export class PoemGrid implements OnInit, AfterViewInit {
           const cell = this.renderer.createElement('div');
           this.renderer.addClass(cell, 'grid-item');
           this.renderer.appendChild(column, cell);
+          this.cells.push(cell);
         }
         // Only add empty container if emptyRows > 0
         if (emptyRows > 0) {
           // Add a single container for the empty area
           const emptyContainer = this.renderer.createElement('div');
           this.renderer.addClass(emptyContainer, 'empty-container');
-          this.renderer.setStyle(emptyContainer, 'height', `${emptyContainerHeight}px`);
+          // 高度由 CSS 依空白行數與格子比例計算
+          this.renderer.setStyle(emptyContainer, '--empty-rows', emptyRows, RendererStyleFlags2.DashCase);
           this.renderer.appendChild(column, emptyContainer);
         }
       } else {
@@ -175,13 +188,14 @@ export class PoemGrid implements OnInit, AfterViewInit {
           const cell = this.renderer.createElement('div');
           this.renderer.addClass(cell, 'grid-item');
           this.renderer.appendChild(column, cell);
+          this.cells.push(cell);
         }
       }
       // Prepend each new column (add it to the beginning of the grid)
       this.renderer.insertBefore(gridElement, column, gridElement.firstChild);
     }
-    // 初始化查找第一個空格子
-    this.findNextEmptyCell();
+    // 重建格線後把已選的字填回去
+    this.renderFonts();
   }
 
   increaseValue(field: string): void {
@@ -216,56 +230,32 @@ export class PoemGrid implements OnInit, AfterViewInit {
         }
         break;
       case 'emptyRows':
-        if (this.emptyRowsCount > 1) this.emptyRowsCount--;
+        if (this.emptyRowsCount > 0) this.emptyRowsCount--;
         break;
     }
   }
 
-  // 查找下一個空白格子
-  findNextEmptyCell(): void {
-    // 獲取所有列，columns 是以 prepend 方式添加的，所以需要反轉獲取正確的右至左順序
-    const columns = Array.from(
-      this.gridContainer.nativeElement.querySelectorAll('.column')
-    ) as HTMLElement[];
+  // 讓每一格的內容與 fonts 一致；內容沒變的格子不動，避免重播動畫
+  private renderFonts(): void {
+    this.overflowCount = Math.max(0, this.fonts.length - this.cells.length);
 
-    // 由右至左遍歷列（因為 columns 是從左到右的 DOM 順序）
-    for (let i = columns.length - 1; i >= 0; i--) {
-      const column = columns[i];
+    this.cells.forEach((cell, index) => {
+      const font = this.fonts[index];
+      const current = cell.firstElementChild;
+      if ((current?.getAttribute('src') ?? null) === (font?.imageUrl ?? null)) return;
 
-      // 在每列中從上到下查找空格子
-      const gridItems = column.querySelectorAll('.grid-item');
-      for (let item of gridItems) {
-        if (item.children.length === 0) {
-          this.nextEmptyCell = item as HTMLElement;
-          return; // 找到第一個空格子就返回
-        }
+      if (current) {
+        this.renderer.removeChild(cell, current);
       }
-    }
-    // 如果沒有找到空格子
-    this.nextEmptyCell = null;
+      if (font) {
+        const img = this.renderer.createElement('img');
+        this.renderer.setAttribute(img, 'src', font.imageUrl);
+        this.renderer.setAttribute(img, 'alt', `${font.character} ${font.fontName}`);
+        this.renderer.addClass(img, 'grid-font-image');
+        this.renderer.appendChild(cell, img);
+      }
+    });
   }
-
-  // 添加字體圖片到下一個空白格子
-  addFontToGrid(imageUrl: string, character: string, fontName: string): void {
-    if (!this.nextEmptyCell) {
-      console.log('沒有可用的空白格子');
-      return;
-    }
-
-    // 創建圖片元素
-    const img = this.renderer.createElement('img');
-    this.renderer.setAttribute(img, 'src', imageUrl);
-    this.renderer.setAttribute(img, 'alt', `${character} ${fontName}`);
-    this.renderer.addClass(img, 'grid-font-image');
-
-    // 添加到格子中
-    this.renderer.appendChild(this.nextEmptyCell, img);
-
-    // 找下一個空白格子
-    this.nextEmptyCell = null;
-    this.findNextEmptyCell();
-  }
-
 
   // 設置縮放功能
   private setupZoom(): void {
@@ -299,26 +289,8 @@ export class PoemGrid implements OnInit, AfterViewInit {
     });
   }
 
-  // 應用縮放到網格 - 修改後的方法
+  // 應用縮放到網格；放大後超出的部分由外層 .grid-scroll 捲動
   private applyZoom(scale: number): void {
-    if (!this.gridContainer) return;
-
-    const gridElement = this.gridContainer.nativeElement;
-
-    // 直接對整個網格容器應用縮放
-    this.renderer.setStyle(gridElement, 'transform', `scale(${scale})`);
-    this.renderer.setStyle(gridElement, 'transform-origin', 'left top');
-
-    // 調整網格容器的外部容器來適應縮放後的尺寸
-    const parentElement = gridElement.parentElement;
-    if (parentElement) {
-      // 計算縮放後的高度
-      const originalHeight = this.rowsCount * 60; // 原始格子高度總和
-      const scaledHeight = originalHeight * scale;
-
-      // 為容器設置最小高度以適應縮放內容
-      this.renderer.setStyle(parentElement, 'min-height', `${scaledHeight}px`);
-      this.renderer.setStyle(parentElement, 'padding-bottom', `${scaledHeight - originalHeight}px`);
-    }
+    this.renderer.setStyle(this.gridContainer.nativeElement, 'transform', `scale(${scale})`);
   }
 }

@@ -1,0 +1,93 @@
+<div class="settings-page">
+  <header class="ws-head">
+    <div>
+      <h1 class="ws-title">帳號設定</h1>
+      <p class="ws-desc">變更會立即套用，並記在這個瀏覽器。</p>
+    </div>
+  </header>
+
+  <div class="sheet">
+    <section class="block" aria-labelledby="tone-title">
+      <h2 class="block-title" id="tone-title">色調</h2>
+      <p class="block-desc">整個網站的紙色、光暈與印色會一起更換。</p>
+
+      <div class="tones" role="radiogroup" aria-labelledby="tone-title">
+        @for (tone of tones; track tone.id) {
+          <label class="tone">
+            <input type="radio" name="tone" [value]="tone.id" [checked]="theme.tone() === tone.id"
+                   (change)="theme.setTone(tone.id)">
+            <!-- data-theme 讓預覽直接套用該色調的設計變數，與實際畫面一致 -->
+            <span class="preview" [attr.data-theme]="tone.id" aria-hidden="true">
+              <span class="preview-hero"><span class="preview-glyph">藝</span></span>
+              <span class="preview-row">
+                <span class="preview-card"></span>
+                <span class="preview-card"></span>
+                <span class="preview-seal"></span>
+              </span>
+            </span>
+            <span class="tone-name">
+              {{ tone.name }}<small>{{ tone.pigment }}</small>
+              <mat-icon class="tone-check" aria-hidden="true">check_circle</mat-icon>
+            </span>
+          </label>
+        }
+      </div>
+    </section>
+
+    <section class="block" aria-labelledby="grid-title">
+      <h2 class="block-title" id="grid-title">集字格預設值</h2>
+      <p class="block-desc">每次進入字典時，集字格會以這些設定開始。</p>
+
+      <div class="grid-options">
+        @for (option of sizeOptions; track option.key) {
+          <div class="row">
+            <span>{{ option.label }}</span>
+            <div class="input-group" role="group" [attr.aria-label]="option.label">
+              <button type="button" class="btn-icon" [disabled]="grid()[option.key] <= option.min"
+                      [attr.aria-label]="'減少' + option.label"
+                      (click)="step(option.key, -1)">−</button>
+              <output>{{ grid()[option.key] }}</output>
+              <button type="button" class="btn-icon"
+                      [disabled]="grid()[option.key] >= (option.key === 'emptyRows' ? grid().rows : option.max)"
+                      [attr.aria-label]="'增加' + option.label"
+                      (click)="step(option.key, 1)">+</button>
+            </div>
+          </div>
+        }
+        <div class="row">
+          <span id="default-guide">格線</span>
+          <div class="segmented" role="group" aria-labelledby="default-guide">
+            @for (option of guideOptions; track option.value) {
+              <button type="button" class="segment" [class.active]="grid().guide === option.value"
+                      [attr.aria-pressed]="grid().guide === option.value"
+                      (click)="updateGrid({ guide: option.value })">{{ option.label }}</button>
+            }
+          </div>
+        </div>
+        <div class="row">
+          <span id="default-ratio">寬高比</span>
+          <div class="segmented" role="group" aria-labelledby="default-ratio">
+            @for (option of ratioOptions; track option.value) {
+              <button type="button" class="segment" [class.active]="grid().ratio === option.value"
+                      [attr.aria-pressed]="grid().ratio === option.value"
+                      (click)="updateGrid({ ratio: option.value })">{{ option.label }}</button>
+            }
+          </div>
+        </div>
+      </div>
+      <button type="button" class="reset" (click)="resetGrid()">還原預設值</button>
+    </section>
+
+    <section class="block" aria-labelledby="profile-title">
+      <h2 class="block-title" id="profile-title">個人資料</h2>
+      <a class="profile" routerLink="/profile">
+        <app-avatar [member]="member()"></app-avatar>
+        <span class="profile-text">
+          <strong>{{ member().displayName }}</strong>
+          <span>{{ member().email }}</span>
+        </span>
+        <span class="ui-link">編輯<mat-icon>arrow_forward</mat-icon></span>
+      </a>
+    </section>
+  </div>
+</div>

@@ -1,4 +1,4 @@
-import { Component, OnInit, OnDestroy, PLATFORM_ID, Inject } from '@angular/core';
+import { Component, OnInit, OnDestroy, PLATFORM_ID, Inject, signal } from '@angular/core';
 import { CommonModule, isPlatformBrowser } from '@angular/common';
 import { RouterModule } from '@angular/router';
 import { User } from '../../components/user/user';
@@ -13,10 +13,8 @@ import { MatIconModule } from '@angular/material/icon';
 	styleUrl: './left-side-bar.css'
 })
 export class LeftSideBar implements OnInit, OnDestroy {
-  isCollapsed = false;
-  isMobile = false;
+  readonly isCollapsed = signal(false);
   private mediaQueryList: MediaQueryList | null = null;
-  theme: 'dark' | 'light' = 'dark';
   private isBrowser: boolean;
   // 添加子菜單狀態管理
   expandedSubmenus: { [key: number]: boolean } = {};
@@ -31,63 +29,29 @@ export class LeftSideBar implements OnInit, OnDestroy {
   }
 
   ngOnInit(): void {
-    if (this.isBrowser) {
-      const savedState = localStorage.getItem('sidebarCollapsed');
-      if (savedState) {
-        this.isCollapsed = savedState === 'true';
-      }
-      
-      const savedTheme = localStorage.getItem('theme');
-      if (savedTheme) {
-        this.theme = savedTheme as 'dark' | 'light';
-        document.body.setAttribute('data-theme', this.theme);
-      }
-      
-      // 添加 Tailwind dark 類的初始設置
-      if (this.theme === 'dark') {
-        document.documentElement.classList.add('dark');
-      } else {
-        document.documentElement.classList.remove('dark');
-      }
+    if (!this.isBrowser) return;
 
-      this.mediaQueryList = window.matchMedia('(max-width: 768px)');
-      this.checkScreenSize(this.mediaQueryList);
-      
-      this.mediaQueryList.addEventListener('change', this.checkScreenSize.bind(this));
-    }
+    this.isCollapsed.set(localStorage.getItem('sidebarCollapsed') === 'true');
+
+    this.mediaQueryList = window.matchMedia('(max-width: 768px)');
+    this.checkScreenSize(this.mediaQueryList);
+    this.mediaQueryList.addEventListener('change', this.checkScreenSize);
   }
 
   ngOnDestroy(): void {
-    if (this.isBrowser && this.mediaQueryList) {
-      this.mediaQueryList.removeEventListener('change', this.checkScreenSize.bind(this));
-    }
+    this.mediaQueryList?.removeEventListener('change', this.checkScreenSize);
   }
-  checkScreenSize(e: MediaQueryList | MediaQueryListEvent): void {
-    this.isMobile = e.matches;
-    if (this.isMobile) {
-      this.isCollapsed = true;
+
+  // 使用箭頭函數，確保移除監聽時是同一個參考
+  private checkScreenSize = (e: MediaQueryList | MediaQueryListEvent): void => {
+    if (e.matches) {
+      this.isCollapsed.set(true);
     }
-  }
+  };
 
   toggleSidebar(): void {
-    this.isCollapsed = !this.isCollapsed;
-    if (this.isBrowser) {
-      localStorage.setItem('sidebarCollapsed', this.isCollapsed.toString());
-    }
-  }
-
-  toggleTheme(): void {
-    this.theme = this.theme === 'dark' ? 'light' : 'dark';
-    if (this.isBrowser) {
-      document.body.setAttribute('data-theme', this.theme);
-      localStorage.setItem('theme', this.theme);
-    }
-    // 添加 Tailwind dark 類的切換
-    if (this.theme === 'dark') {
-      document.documentElement.classList.add('dark');
-    } else {
-      document.documentElement.classList.remove('dark');
-    }
+    this.isCollapsed.update((collapsed) => !collapsed);
+    localStorage.setItem('sidebarCollapsed', String(this.isCollapsed()));
   }
 
   toggleSubmenu(index: number, event: Event): void {

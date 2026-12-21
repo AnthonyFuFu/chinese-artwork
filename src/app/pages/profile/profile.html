@@ -1,0 +1,66 @@
+<div class="account-page">
+  <header class="ws-head">
+    <div>
+      <h1 class="ws-title">個人資料</h1>
+      <p class="ws-desc">顯示名稱與頭像會出現在工作區左側。</p>
+    </div>
+  </header>
+
+  <form class="sheet" [formGroup]="form" (ngSubmit)="save()">
+    <div class="avatar-side">
+      <app-avatar [member]="form.getRawValue()"></app-avatar>
+      <label class="upload">
+        <input type="file" accept="image/*" (change)="onAvatarSelected($event)">
+        更換頭像
+      </label>
+      @if (form.controls.avatarUrl.value) {
+        <button type="button" class="remove" (click)="setAvatar('')">移除圖片</button>
+      }
+    </div>
+
+    <div class="fields">
+      @let name = form.controls.displayName;
+      <div class="field">
+        <label for="displayName">顯示名稱</label>
+        <input id="displayName" type="text" formControlName="displayName" autocomplete="nickname"
+               [attr.aria-invalid]="name.touched && name.invalid" aria-describedby="displayName-error">
+        <p class="error" id="displayName-error">
+          @if (name.touched && name.invalid) {
+            {{ name.hasError('maxlength') ? '最多 20 個字' : '請輸入顯示名稱' }}
+          }
+        </p>
+      </div>
+
+      @let fullName = form.controls.fullName;
+      <div class="field">
+        <label for="fullName">姓名</label>
+        <input id="fullName" type="text" formControlName="fullName" autocomplete="name"
+               [attr.aria-invalid]="fullName.touched && fullName.invalid" aria-describedby="fullName-error">
+        <p class="error" id="fullName-error">
+          @if (fullName.touched && fullName.invalid) { 最多 40 個字 }
+        </p>
+      </div>
+
+      @let email = form.controls.email;
+      <div class="field">
+        <label for="email">電子郵件</label>
+        <input id="email" type="email" formControlName="email" autocomplete="email"
+               [attr.aria-invalid]="email.touched && email.invalid" aria-describedby="email-error">
+        <p class="error" id="email-error">
+          @if (email.touched && email.invalid) { 請輸入有效的電子郵件 }
+        </p>
+      </div>
+
+      <div class="actions">
+        <button type="submit" class="ui-button">儲存</button>
+        <button type="button" class="cancel" [disabled]="!form.dirty" (click)="cancel()">取消變更</button>
+        <span role="status" class="message" [class.is-error]="message()?.isError">
+          @if (message(); as result) {
+            @if (!result.isError) { <mat-icon aria-hidden="true">check</mat-icon> }
+            {{ result.text }}
+          }
+        </span>
+      </div>
+    </div>
+  </form>
+</div>

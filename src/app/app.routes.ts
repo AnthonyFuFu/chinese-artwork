@@ -4,6 +4,7 @@ import { Main } from './layout/main/main';
 import { Show } from './layout/show/show';
 
 export const routes: Routes = [
+    // 展示頁：首頁、藝術家、作品
     {
         path: '',
         component: Show,
@@ -15,24 +16,43 @@ export const routes: Routes = [
             {
                 path: ROUTE_URL.INDEX,
                 loadComponent: () => import('./pages/index/index').then(c => c.Index)
+            },
+            {
+                path: ROUTE_URL.ARTIST,
+                loadChildren: () => import('./pages/artist/artist.routes').then(m => m.ARTIST_ROUTES), // 懶加載 Artist 模塊
+            },
+            {
+                path: ROUTE_URL.ARTWORK,
+                loadChildren: () => import('./pages/artwork/artwork.routes').then(m => m.ARTWORK_ROUTES), // 懶加載 Artwork 模塊
+            },
+            {
+                path: `${ROUTE_URL.NEWS}/:id`,
+                data: { collection: ROUTE_URL.NEWS },
+                loadComponent: () => import('./pages/article/article').then(c => c.Article)
+            },
+            {
+                path: `${ROUTE_URL.FEATURED}/:id`,
+                data: { collection: ROUTE_URL.FEATURED },
+                loadComponent: () => import('./pages/article/article').then(c => c.Article)
             }
         ]
     },
+	// 工作區：字典、部首與帳號
 	{
 	    path: '',
 	    component: Main,
 	    children: [
 	        {
-		        path: ROUTE_URL.ARTIST,
-		        loadChildren: () => import('./pages/artist/artist.routes').then(m => m.ARTIST_ROUTES), // 懶加載 Artist 模塊
-	        },
-	        {
-		        path: ROUTE_URL.ARTWORK,
-		        loadChildren: () => import('./pages/artwork/artwork.routes').then(m => m.ARTWORK_ROUTES), // 懶加載 Artwork 模塊
-	        },
-	        {
 		        path: ROUTE_URL.DICTIONARY,
 		        loadChildren: () => import('./pages/dictionary/dictionary.routes').then(m => m.DICTIONARY_ROUTES), // 懶加載 Dictionary 模塊
+	        },
+	        {
+		        path: ROUTE_URL.PROFILE,
+		        loadComponent: () => import('./pages/profile/profile').then(c => c.Profile)
+	        },
+	        {
+		        path: ROUTE_URL.SETTINGS,
+		        loadComponent: () => import('./pages/settings/settings').then(c => c.Settings)
 	        },
 	    ]
 	},

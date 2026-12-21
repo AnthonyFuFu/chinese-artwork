@@ -4,6 +4,12 @@ import { Router, NavigationEnd, Event } from '@angular/router';
 import { filter } from 'rxjs/operators';
 import { BreadcrumbItem, MenuItem } from '../common/models/item';
 
+/** 不在側邊選單、但需要麵包屑的頁面 */
+const ACCOUNT_PAGES: MenuItem[] = [
+  { icon: 'person', label: '個人資料', link: '/profile' },
+  { icon: 'settings', label: '帳號設定', link: '/settings' },
+];
+
 @Injectable({
   providedIn: 'root'
 })
@@ -15,28 +21,16 @@ export class MenuService {
   // 菜單項目定義 - 現在在服務中定義
   private _menuItems: MenuItem[] = [
     { 
-      icon: 'person', 
-      label: '藝術家', 
-      link: '/artist', 
-      description: '藝術家資料' 
-    },
-    { 
-      icon: 'palette', 
-      label: '作品', 
-      link: '/artwork', 
-      description: '瀏覽作品' 
-    },
-    { 
-      icon: 'book', 
+      icon: 'menu_book', 
       label: '字典', 
       link: '/dictionary/character', 
-      description: '查閱辭典'
+      description: '挑字形、排集字格'
     },
     { 
-      icon: 'book', 
+      icon: 'apps', 
       label: '部首', 
       link: '/dictionary/radical', 
-      description: '查閱辭典'
+      description: '依部首找字'
     },
     // { 
     //   icon: 'book', 
@@ -73,7 +67,7 @@ export class MenuService {
     let matchedMainItem = null;
     let matchedSubItem = null;
 
-    for (const item of this.menuItems) {
+    for (const item of [...this.menuItems, ...ACCOUNT_PAGES]) {
       // 檢查是否匹配主菜單
       if (url.startsWith(item.link) && item.link !== '/' && item.link !== '/index') {
         matchedMainItem = item;

@@ -4,8 +4,8 @@
     <owl-carousel-o [options]="carouselOptions">
       @for (bannerItem of bannerItems; track bannerItem.id) {
         <ng-template carouselSlide>
-          <!-- 圖片載入失敗時，由 --hero-fallback 水墨漸層墊底 -->
-          <div class="banner-slide" [style.background-image]="'url(' + bannerItem.imageUrl + '), var(--hero-fallback)'">
+          <!-- 圖片載入失敗時，由 --hero-bg 水墨漸層墊底 -->
+          <div class="banner-slide" [style.background-image]="'url(' + bannerItem.imageUrl + '), var(--hero-bg)'">
             <div class="overlay"></div>
             <div class="slide-inner">
               <div class="content-wrapper" [class]="bannerItem.alignment || 'left'">

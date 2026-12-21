@@ -4,12 +4,16 @@ import { MatIconModule } from '@angular/material/icon';
 import { CardItem, NewsItem } from '../../common/models/item';
 
 /** 文章類型對應的中文標籤 */
-const TYPE_LABELS: Record<string, string> = {
+export const TYPE_LABELS: Record<string, string> = {
   event: '活動',
   news: '消息',
   exhibition: '展覽',
   update: '更新',
 };
+
+export function formatArticleDate(date: string): string {
+  return new Date(date).toLocaleDateString('zh-TW', { year: 'numeric', month: 'long', day: 'numeric' });
+}
 
 /**
  * 共用的文章卡片（純展示元件）。
@@ -29,13 +33,7 @@ export class ArticleCard {
 
   readonly typeLabel = computed(() => TYPE_LABELS[this.item().type] ?? '公告');
 
-  readonly formattedDate = computed(() =>
-    new Date(this.item().date).toLocaleDateString('zh-TW', {
-      year: 'numeric',
-      month: 'long',
-      day: 'numeric',
-    }),
-  );
+  readonly formattedDate = computed(() => formatArticleDate(this.item().date));
 
   handleImageError(event: Event): void {
     const img = event.target as HTMLImageElement;

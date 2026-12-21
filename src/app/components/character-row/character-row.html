@@ -1,10 +1,11 @@
 <div class="character-display">
   <!-- 動態生成字符展示區 -->
-  @for (charData of characterFonts; track charData.character) {
-    <section class="character-row" [attr.aria-label]="charData.character + ' 的字形'">
+  @for (charData of characters(); track $index + charData.character; let row = $index) {
+    <section class="character-row" [attr.aria-label]="'第 ' + (row + 1) + ' 格：' + charData.character + ' 的字形'">
       <header class="character-head">
         <div class="character-label" aria-hidden="true">{{charData.character}}</div>
         <div class="character-meta">
+          <span class="character-index">第 {{row + 1}} 格</span>
           <span class="character-count">{{charData.fonts.length}} 種字形</span>
         </div>
       </header>
@@ -16,13 +17,14 @@
               <div class="font-item"
                    role="button"
                    tabindex="0"
-                   [class.selected]="isSelected(charData.character, font.fontName)"
-                   [attr.aria-pressed]="isSelected(charData.character, font.fontName)"
+                   [class.selected]="isSelected(row, font.fontName)"
+                   [attr.aria-pressed]="isSelected(row, font.fontName)"
                    [attr.aria-label]="charData.character + ' ' + font.category + ' ' + font.fontName"
                    [attr.data-category]="font.category"
-                   (click)="selectFont(charData.character, font.fontName, font.imageUrl)"
-                   (keydown.enter)="selectFont(charData.character, font.fontName, font.imageUrl)"
-                   (keydown.space)="$event.preventDefault(); selectFont(charData.character, font.fontName, font.imageUrl)">
+                   (pointerdown)="pressX = $event.clientX"
+                   (click)="onTileClick($event, row, charData.character, font)"
+                   (keydown.enter)="selectFont(row, charData.character, font)"
+                   (keydown.space)="$event.preventDefault(); selectFont(row, charData.character, font)">
                 <div class="font-sample">
                   <img [src]="font.imageUrl" [alt]="charData.character + ' in ' + font.fontName" draggable="false">
                   <span class="check-badge" aria-hidden="true">

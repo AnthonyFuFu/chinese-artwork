@@ -1,158 +1,100 @@
-/* 正常的用戶容器 */
 .user-container {
   position: relative;
-  padding: 5px;
-  transition: all 0.3s ease;
-  width: auto; /* 自動適應內容寬度 */
-}
-
-/* 收合狀態的用戶容器 */
-.user-container.collapsed {
-  width: 50px; /* 收合時固定寬度為50px */
-  display: flex;
-  justify-content: center;
+  padding-top: 8px;
+  border-top: 1px solid var(--hairline);
 }
 
 .user-avatar {
   display: flex;
+  flex-direction: column;
   align-items: center;
+  gap: 4px;
+  width: 100%;
+  padding: 6px 2px;
+  border-radius: var(--radius-md);
   cursor: pointer;
 }
 
-.user-avatar img {
-  width: 36px;
-  height: 36px;
-  border-radius: 50%;
-  object-fit: cover;
-  border: 2px solid var(--border-color);
-  background-color: var(--content-area-bg);
+.user-avatar:hover {
+  background: var(--surface-sunken);
 }
 
-.user-avatar .user-name {
-  margin-left: 12px;
-  font-size: 0.9rem;
-  font-weight: 500;
-  color: var(--text-color);
-  white-space: nowrap;
+.user-name {
+  max-width: 100%;
   overflow: hidden;
+  color: var(--ink);
+  font-size: var(--text-xs);
+  font-weight: 500;
   text-overflow: ellipsis;
-  max-width: 140px;
+  white-space: nowrap;
 }
 
-/* 用戶菜單的基本樣式 */
+/* 選單向上展開；側邊欄收合時寬度不變，文字仍可閱讀 */
 .user-menu {
   position: absolute;
-  top: calc(100%);
+  bottom: calc(100% + 8px);
   left: 0;
-  width: 200px;
-  background-color: var(--content-area-bg);
-  box-shadow: 0 4px 15px var(--box-shadow);
-  padding: 12px;
   z-index: 100;
-  border: 1px solid var(--border-color);
-  border-radius: 0 0 8px 8px;
-  
-  /* 添加過渡動畫 */
-  animation: slideDown 0.2s ease-out forwards;
-  transform-origin: top center;
+  width: 220px;
+  padding: 8px;
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  box-shadow: var(--shadow-lg);
 }
 
-@keyframes slideDown {
-  from {
-    opacity: 0;
-    transform: translateY(-10px) scaleY(0.8);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0) scaleY(1);
-  }
-}
-
-/* 收合狀態下的菜單 */
-.user-menu.collapsed-menu {
-  width: 50px;
-  padding: 8px 0;
-}
-
-.user-menu .user-info {
+.user-info {
   display: flex;
   flex-direction: column;
-  padding-bottom: 10px;
-  border-bottom: 1px solid var(--border-color);
+  padding: 8px 10px 12px;
 }
 
-.user-menu .user-info .full-name {
+.full-name {
+  color: var(--ink);
   font-weight: 600;
-  font-size: 1rem;
-  color: var(--text-color);
 }
 
-.user-menu .user-info .email {
-  font-size: 0.8rem;
-  color: var(--description-color);
-  margin-top: 4px;
+.email {
+  color: var(--ink-3);
+  font-size: var(--text-xs);
 }
 
-.user-menu .menu-options {
-  margin-top: 8px;
-}
-
-/* 收合狀態下的菜單選項容器 */
-.collapsed-menu .menu-options {
-  margin-top: 0;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-}
-
-.user-menu .menu-options .menu-item {
+.menu-item {
   display: flex;
   align-items: center;
-  padding: 8px 6px;
-  border-radius: 4px;
-  cursor: pointer;
-  color: var(--text-color);
-  transition: background-color 0.2s;
-}
-
-/* 收合狀態下的菜單項 */
-.collapsed-menu .menu-options .menu-item {
-  justify-content: center;
-  padding: 8px 0;
+  gap: 10px;
   width: 100%;
+  min-height: 42px;
+  padding: 0 10px;
+  border-radius: 10px;
+  color: var(--ink);
+  font-size: var(--text-sm);
+  cursor: pointer;
 }
 
-.user-menu .menu-options .menu-item:hover {
-  background-color: var(--hover-bg);
+.menu-item:hover {
+  background: var(--surface-sunken);
 }
 
-.user-menu .menu-options .menu-item i {
+.menu-item i {
+  color: var(--ink-3);
   font-size: 18px;
-  margin-right: 10px;
-  color: var(--icon-color);
 }
 
-/* 收合狀態下的圖標 */
-.collapsed-menu .menu-options .menu-item i {
-  margin-right: 0;
+.menu-item.logout,
+.menu-item.logout i {
+  color: var(--seal);
 }
 
-.user-menu .menu-options .menu-item.logout {
-  color: #dc3545;
-}
+@media (max-width: 768px) {
+  .user-container {
+    padding: 0;
+    border: 0;
+  }
 
-.user-menu .menu-options .menu-item.logout i {
-  color: #dc3545;
-}
-
-.user-menu .menu-options hr {
-  margin: 8px 0;
-  border: none;
-  border-top: 1px solid var(--border-color);
-}
-
-/* 收合狀態下的分隔線 */
-.collapsed-menu .menu-options hr {
-  width: 80%;
-  margin: 4px auto;
+  .user-menu {
+    right: 0;
+    bottom: calc(100% + 16px);
+    left: auto;
+  }
 }

@@ -1,4 +1,4 @@
-/* 右側浮動玻璃面板（材質來自全域 .glass）；寬度由元件程式以 inline style 控制（拖曳 / 收合） */
+/* 右側停靠面板（材質來自全域 .glass）；宣紙在上，設定在下 */
 .right-sidebar {
   --cell-line: rgba(var(--seal-rgb), 0.55);
   --cell-guide: rgba(var(--seal-rgb), 0.16);
@@ -7,27 +7,14 @@
   right: 12px;
   bottom: 12px;
   z-index: 1000;
-  display: flex;
-  width: 320px;
-  max-width: calc(100vw - 72px);
+  max-width: calc(100vw - 24px);
   border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-lg), inset 0 1px 0 var(--glass-highlight);
-  transition: width 0.35s var(--ease-out), background-color var(--dur) ease, box-shadow var(--dur) ease;
+  transition: transform 0.35s var(--ease-out), visibility 0.35s;
 }
 
-/* 收合時面板本身隱形，只留下把手 */
 .right-sidebar.collapsed {
-  width: 10px;
-  background-color: transparent;
-  border-color: transparent;
-  box-shadow: none;
-  -webkit-backdrop-filter: none;
-  backdrop-filter: none;
-}
-
-.right-sidebar.collapsed .right-sidebar-content,
-.right-sidebar.collapsed .resize-handle {
-  display: none;
+  visibility: hidden;
+  transform: translateX(calc(100% + 24px));
 }
 
 .resize-handle {
@@ -54,27 +41,28 @@
   transition: opacity var(--dur) ease;
 }
 
+.resizing .resize-handle::after,
 .right-sidebar:hover .resize-handle::after {
   opacity: 1;
 }
 
 .right-sidebar-content {
   display: flex;
-  flex: 1;
   flex-direction: column;
-  min-width: 0;
-  padding: 18px 16px 16px 20px;
-  overflow-x: hidden;
-  overflow-y: auto; /* 縮放後由這層捲動 */
+  height: 100%;
+  padding: 10px 16px 16px;
 }
 
 /* ---------- Header ---------- */
 .panel-head {
   display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 8px;
-  margin-bottom: 14px;
+  align-items: center;
+  gap: 10px;
+}
+
+.panel-close {
+  margin: 0 -8px 0 auto;
+  color: var(--ink-3);
 }
 
 .panel-title {
@@ -94,7 +82,8 @@
 
 /* ---------- Controls ---------- */
 .controls {
-  margin-bottom: 14px;
+  flex-shrink: 0;
+  padding-top: 14px;
 }
 
 .control-row {
@@ -111,61 +100,20 @@
   font-weight: 500;
 }
 
-/* iOS stepper */
-.input-group {
+/* 分段按鈕（格線樣式 / 寬高比） */
+.option-row {
   display: flex;
   align-items: center;
-  height: 34px;
-  padding: 3px;
-  border-radius: var(--radius-pill);
-  background: var(--surface-sunken);
+  gap: 10px;
+  margin-top: 10px;
 }
 
-.input-group input {
-  width: 100%;
-  min-width: 0;
-  height: 100%;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  color: var(--ink);
-  font-size: 14px;
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-  text-align: center;
-  outline: none;
-  -moz-appearance: textfield;
-  appearance: textfield;
-}
-
-.input-group input::-webkit-inner-spin-button,
-.input-group input::-webkit-outer-spin-button {
-  -webkit-appearance: none;
-  margin: 0;
-}
-
-.btn-icon {
-  display: grid;
+.option-label {
   flex-shrink: 0;
-  place-items: center;
-  width: 28px;
-  height: 28px;
-  border-radius: var(--radius-pill);
-  color: var(--ink-2);
-  font-size: 16px;
-  line-height: 1;
-  cursor: pointer;
-  transition: background-color var(--dur-fast) ease, transform var(--dur-fast) ease;
-}
-
-.btn-icon:hover {
-  background: var(--surface);
-  color: var(--ink);
-  box-shadow: var(--shadow-xs);
-}
-
-.btn-icon:active {
-  transform: scale(0.9);
+  width: 3em;
+  color: var(--ink-3);
+  font-size: 12px;
+  font-weight: 500;
 }
 
 .btn-generate {
@@ -201,21 +149,30 @@
   height: 18px;
 }
 
+.overflow-hint {
+  margin: 0 0 12px;
+  color: var(--seal);
+  font-size: 12px;
+  line-height: 1.6;
+}
+
 /* ---------- 集字格（宣紙 + 朱絲欄） ---------- */
 .grid-scroll {
-  flex: 1 0 auto;
-  overflow-x: auto;
+  flex: 1;
+  min-height: 120px;
+  overflow: auto;
   border-radius: var(--radius-md);
   background: var(--surface-sunken);
 }
 
 .grid-container {
+  --cell-width: 60px;
+  --cell-height: calc(var(--cell-width) * var(--cell-ratio, 1));
   display: flex;
-  flex-direction: row;
-  min-width: fit-content;
-  margin: 16px;
+  width: max-content;
+  margin: 16px auto;
   padding: 12px;
-  border-radius: 6px;
+  border-radius: 3px;
   background: #fbf8f1;
   box-shadow: var(--shadow-md);
   transform-origin: left top;
@@ -228,7 +185,7 @@
 
 .grid-item,
 .empty-container {
-  width: 60px;
+  width: var(--cell-width);
   margin: -1px 0 0 -1px;
   border: 1px solid var(--cell-line);
 }
@@ -237,10 +194,24 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  height: 60px;
+  height: var(--cell-height);
   background:
     linear-gradient(var(--cell-guide), var(--cell-guide)) center / 100% 1px no-repeat,
     linear-gradient(var(--cell-guide), var(--cell-guide)) center / 1px 100% no-repeat;
+}
+
+/* 九宮格：橫、直各兩條線，三等分 */
+.guide-nine .grid-item {
+  background:
+    linear-gradient(var(--cell-guide), var(--cell-guide)) 0 33.333% / 100% 1px no-repeat,
+    linear-gradient(var(--cell-guide), var(--cell-guide)) 0 66.667% / 100% 1px no-repeat,
+    linear-gradient(var(--cell-guide), var(--cell-guide)) 33.333% 0 / 1px 100% no-repeat,
+    linear-gradient(var(--cell-guide), var(--cell-guide)) 66.667% 0 / 1px 100% no-repeat;
+}
+
+/* 相鄰格子共用 1px 邊框，故每格實佔高度為 --cell-height - 1px */
+.empty-container {
+  height: calc(var(--empty-rows) * (var(--cell-height) - 1px) + 1px);
 }
 
 .grid-font-image {
@@ -256,11 +227,12 @@
   to { opacity: 1; transform: none; filter: none; }
 }
 
-/* ---------- 把手 ---------- */
+/* ---------- 收合時的把手 ---------- */
 .toggle-button {
-  position: absolute;
+  position: fixed;
   top: 50%;
-  left: -44px;
+  right: 10px;
+  z-index: 1000;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -268,25 +240,13 @@
   width: 36px;
   padding: 10px 0 12px;
   border-radius: var(--radius-pill);
-  box-shadow: var(--shadow-md), inset 0 1px 0 var(--glass-highlight);
   color: var(--ink);
   cursor: pointer;
   transform: translateY(-50%);
-  transition: transform var(--dur) var(--ease-spring), color var(--dur) ease;
 }
 
 .toggle-button:hover {
   color: var(--seal);
-  transform: translateY(-50%) translateX(-2px);
-}
-
-.arrow,
-.arrow mat-icon {
-  display: grid;
-  place-items: center;
-  width: 20px;
-  height: 20px;
-  font-size: 20px;
 }
 
 .toggle-label {

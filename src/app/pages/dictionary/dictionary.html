@@ -1,12 +1,33 @@
 <div class="dictionary-container">
-  <app-poem-grid #poemGrid></app-poem-grid>
+  <app-poem-grid [fonts]="selections()"></app-poem-grid>
 
-  <header class="page-head">
-    <p class="ui-eyebrow">DICTIONARY</p>
-    <h1 class="page-title">書法字典</h1>
-    <p class="page-desc">為每個字挑選喜歡的書體與字形，點選後會依序填入右側的集字格。</p>
+  <header class="ws-head">
+    <div>
+      <h1 class="ws-title">書法字典</h1>
+      <p class="ws-desc">輸入想寫的字，為每一列挑一個字形，就會填進右側集字格的同一格。</p>
+    </div>
+    @if (characters().length > 0) {
+      <p class="progress" role="status"><strong>{{ selectedCount() }}</strong> / {{ characters().length }} 字已選</p>
+    }
   </header>
 
-  <app-character-search></app-character-search>
-  <app-character-row (fontSelected)="onFontSelected($event)"></app-character-row>
+  <app-character-search [(selected)]="categories"></app-character-search>
+
+  @if (characters().length > 0) {
+    <app-character-row
+      [characters]="rows()"
+      [selections]="selections()"
+      (fontSelected)="onFontSelected($event)"></app-character-row>
+  } @else {
+    <div class="empty">
+      <p class="empty-title">{{ query() ? '「' + query() + '」裡沒有可查詢的漢字' : '想寫哪些字？' }}</p>
+      <p class="empty-desc">在上方輸入一句話，或從這些例子開始</p>
+      <div class="examples">
+        @for (example of examples; track example) {
+          <a class="example" routerLink="." [queryParams]="{ q: example }">{{ example }}</a>
+        }
+      </div>
+      <a class="ui-link" routerLink="/dictionary/radical">不會打的字，從部首找<mat-icon>arrow_forward</mat-icon></a>
+    </div>
+  }
 </div>

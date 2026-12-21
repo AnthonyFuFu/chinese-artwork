@@ -6,5 +6,10 @@ export enum ROUTE_URL {
   DICTIONARY = 'dictionary',
   DETAILS = 'details',
   GALLERY = 'gallery',
-  CHARACTER = 'character'
+  CHARACTER = 'character',
+  RADICAL = 'radical',
+  NEWS = 'news',
+  FEATURED = 'featured',
+  PROFILE = 'profile',
+  SETTINGS = 'settings'
 }

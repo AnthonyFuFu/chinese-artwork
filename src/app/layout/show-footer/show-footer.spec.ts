@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
 
 import { ShowFooter } from './show-footer';
 
@@ -8,7 +9,8 @@ describe('ShowFooter', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [ShowFooter]
+      imports: [ShowFooter],
+      providers: [provideRouter([])]
     })
     .compileComponents();
 

@@ -29,26 +29,30 @@
 
 | | 功能 | 說明 |
 |:---:|---|---|
-| 🏠 | **首頁** | Owl Carousel 輪播橫幅、最新消息與活動卡片（活動 / 消息 / 展覽 / 更新分類），圖片載入失敗自動替換預設圖 |
-| ✍️ | **書法集字** | 為每個字挑選不同書體（篆書、隸書、草書…）與書家的字形，點選後自動填入集字格的下一個空格 |
-| 🔲 | **集字格產生器** | 自訂列數、行數與空白行，一鍵產生格線；側邊設定面板可拖曳調整寬度、收合 |
+| 🏠 | **首頁** | Owl Carousel 輪播橫幅、最新消息與精選專題（活動 / 消息 / 展覽 / 更新分類），每篇都有詳細頁（`/news/:id`、`/featured/:id`），圖片載入失敗自動替換預設圖 |
+| ✍️ | **書法集字** | 在搜尋框輸入文字，每個字依序往下列出；為每列挑選書體（篆書、隸書、草書…），第幾列就填入集字格的第幾格，重複的字也能各自選擇 |
+| 🔍 | **部首檢字** | 依筆畫瀏覽 214 部首或輸入一個字反查，收集要寫的字後一次帶到字典 |
+| 🔲 | **集字格產生器** | 自訂列數、行數與空白行，可選十字格 / 九宮格與 1:1、1:1.5、1:2 寬高比；寬螢幕時停靠在右側不遮住內容，可拖曳調整寬度、收合、Ctrl + 滾輪縮放 |
+| 🖼️ | **藝術家 / 作品** | 與首頁同風格的展示頁，可依時期（`?period=`）或類別（`?category=`）篩選 |
 | 💬 | **浮動客服視窗** | 可拖曳移動、自動捲到最新訊息、Enter 送出（目前為模擬回覆） |
-| 🌗 | **深色 / 淺色主題** | 切換後記在 `localStorage`，重新整理後保留 |
+| 🎨 | **七種色調** | 橘、白、藍、紫、粉、石青石綠、暗色，於帳號設定點選即套用全站，記在 `localStorage` 且首次繪製前就套用 |
 | 📑 | **可收合側邊選單** | 依螢幕寬度自動收合，收合狀態一併保存；麵包屑隨路由自動更新 |
-| 🧑 | **使用者選單** | 頭像、編輯資料、設定、登出 |
+| 🧑 | **帳號** | 編輯個人資料與頭像（`/profile`）、色調與集字格預設值（`/settings`），目前存在瀏覽器 |
 
-> 🚧 藝術家（`/artist`）與作品（`/artwork`）頁面仍在開發中；目前資料以前端假資料為主，之後改接 [chineseArtwork](https://github.com/AnthonyFuFu/chineseArtwork) 的 Web API。
+> 部首與筆畫資料取自 [Unicode Unihan Database](https://www.unicode.org/charts/unihan.html)，常用字範圍為 Big5 第一級常用字。
+>
+> 🚧 目前資料（字形、藝術家、作品）以前端資料為主，之後改接 [chineseArtwork](https://github.com/AnthonyFuFu/chineseArtwork) 的 Web API。
 
 ## 🧠 技術亮點
 
 | 主題 | 做法 |
 |------|------|
 | **Standalone Components** | 不使用 NgModule，元件各自宣告相依 |
-| **路由懶載入** | `loadComponent` / `loadChildren` 依頁面拆分程式碼；`Show`（首頁）與 `Main`（內頁）兩種版面 |
+| **路由懶載入** | `loadComponent` / `loadChildren` 依頁面拆分程式碼；`Show`（展示頁：首頁、藝術家、作品）與 `Main`（工作區：字典）兩種版面 |
 | **混合渲染（SSR）** | `app.routes.server.ts` 逐頁設定：首頁、藝術家、字典用 **Prerender**，作品畫廊用 **Client** 渲染 |
 | **SSR 相容** | 存取 `localStorage`、`window` 前以 `isPlatformBrowser` 判斷，避免伺服器端渲染時出錯 |
 | **狀態管理** | `MenuService` 以 RxJS `BehaviorSubject` 推送麵包屑，元件訂閱並在銷毀時取消 |
-| **元件通訊** | `@Input` / `@Output` + `@ViewChild`：字形選擇元件發出事件，字典頁再呼叫集字格元件填字 |
+| **元件通訊** | `input` / `output`：字形選擇元件發出事件，字典頁以 Signals 保存每列選擇，再傳入集字格顯示 |
 | **API 封裝** | `ApiService` 統一管理 `baseUrl`，各 Service 繼承後使用 `HttpClient` |
 
 ## 🛠 技術棧
@@ -70,7 +74,7 @@ src/
 │   ├── app.routes.ts            # 前端路由（懶載入）
 │   ├── app.routes.server.ts     # 每個路由的渲染模式（Prerender / Client）
 │   ├── common/                  # 路由常數、型別定義
-│   ├── layout/                  # 版面：show（首頁）、main（內頁）、header、footer、left-side-bar
+│   ├── layout/                  # 版面：show（展示頁）、main（工作區）、header、footer、left-side-bar
 │   ├── pages/                   # 頁面：index、artist、artwork、dictionary
 │   ├── components/              # banner、card、news、character-row、poem-grid、chat、search、user、breadcrumb
 │   └── services/                # api、member、menu、search

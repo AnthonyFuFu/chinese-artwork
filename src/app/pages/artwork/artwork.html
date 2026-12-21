@@ -1,13 +1,38 @@
-<section class="bg-white p-6 shadow rounded">
-    <h1 class="text-3xl font-bold mb-4">Artwork Page</h1>
-    <p class="mb-8">This is the artwork page. Let's test with a taller content area.</p>
+<app-page-hero
+  subtitle="藝術品收藏"
+  title="傳世之作"
+  description="山水、法帖、窯火與刀痕，走近那些跨越千年仍在說話的作品。"
+  glyph="藝"></app-page-hero>
 
-    <!-- 測試高度用的內容 -->
-    <div class="h-96 bg-gray-300 flex items-center justify-center">
-        <p class="text-gray-600">This is a tall content box to test the footer behavior.</p>
+<section class="list-section">
+  <div class="ui-container">
+    <header class="ui-section-head">
+      <div>
+        <p class="ui-eyebrow">COLLECTION</p>
+        <h2 class="ui-section-title">作品</h2>
+      </div>
+      <app-filter-tabs label="依類別篩選" param="category" [options]="categoryOptions" [active]="category()"></app-filter-tabs>
+    </header>
+
+    <div class="artworks">
+      @for (artwork of artworks(); track artwork.id) {
+        <article class="artwork-card">
+          <div class="cover" [class]="'cover--' + artwork.category">
+            @if (artwork.imageUrl) {
+              <img [src]="artwork.imageUrl" [alt]="artwork.title" loading="lazy" />
+            } @else {
+              <span class="slip" aria-hidden="true">{{ artwork.title }}</span>
+            }
+            <span class="type ui-tag">{{ categoryLabel(artwork.category) }}</span>
+          </div>
+          <div class="body">
+            <p class="meta">{{ artwork.era }}</p>
+            <h3 class="title">{{ artwork.title }}</h3>
+            <p class="creator">{{ artwork.creator }}</p>
+            <p class="detail">{{ artwork.medium }}<br>{{ artwork.collection }}藏</p>
+          </div>
+        </article>
+      }
     </div>
-    <!-- 測試高度用的內容 -->
-    <div class="h-96 bg-gray-300 flex items-center justify-center">
-        <p class="text-gray-600">This is a tall content box to test the footer behavior.</p>
-    </div>
+  </div>
 </section>

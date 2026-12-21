@@ -1,0 +1,47 @@
+<div class="ui-container page">
+  @if (article(); as article) {
+    <article>
+      <a routerLink="/" class="back"><mat-icon aria-hidden="true">arrow_back</mat-icon>首頁・{{ collectionLabel }}</a>
+
+      <header class="head">
+        <div>
+          <p class="meta">
+            <span class="ui-tag" [class]="'ui-tag--' + article.type">{{ typeLabel() }}</span>
+            <time [attr.datetime]="article.date">{{ formattedDate() }}</time>
+          </p>
+          <h1 class="title">{{ article.title }}</h1>
+          <p class="lead">{{ article.content }}</p>
+        </div>
+        @if (article.imageUrl) {
+          <img class="photo" [src]="article.imageUrl" alt="" />
+        }
+      </header>
+
+      <div class="body">
+        @for (paragraph of article.body; track $index) {
+          <p>{{ paragraph }}</p>
+        }
+      </div>
+    </article>
+  } @else {
+    <div class="missing">
+      <h1 class="title">找不到這篇文章</h1>
+      <p>它可能已經下架，或網址有誤。</p>
+      <a routerLink="/" class="ui-link">回首頁<mat-icon>arrow_forward</mat-icon></a>
+    </div>
+  }
+
+  <section class="others">
+    <header class="ui-section-head">
+      <div>
+        <p class="ui-eyebrow">MORE</p>
+        <h2 class="ui-section-title">其他{{ collectionLabel }}</h2>
+      </div>
+    </header>
+    <div class="cards">
+      @for (item of others(); track item.id) {
+        <app-article-card [item]="item"></app-article-card>
+      }
+    </div>
+  </section>
+</div>

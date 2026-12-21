@@ -1,23 +1,28 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
+import { RouterTestingHarness } from '@angular/router/testing';
 
 import { Artwork } from './artwork';
 
 describe('Artwork', () => {
-  let component: Artwork;
-  let fixture: ComponentFixture<Artwork>;
+  const render = async (url: string) => {
+    TestBed.configureTestingModule({
+      providers: [provideRouter([{ path: 'artwork', component: Artwork }])],
+    });
+    const harness = await RouterTestingHarness.create();
+    await harness.navigateByUrl(url, Artwork);
+    return harness.routeNativeElement!;
+  };
 
-  beforeEach(async () => {
-    await TestBed.configureTestingModule({
-      imports: [Artwork]
-    })
-    .compileComponents();
-
-    fixture = TestBed.createComponent(Artwork);
-    component = fixture.componentInstance;
-    await fixture.whenStable();
+  it('should list everything by default and for an unknown filter', async () => {
+    const el = await render('/artwork?category=unknown');
+    expect(el.querySelectorAll('.artwork-card').length).toBe(12);
+    expect(el.querySelector('.tab.active')?.textContent).toBe('全部');
   });
 
-  it('should create', () => {
-    expect(component).toBeTruthy();
+  it('should filter by category from the url', async () => {
+    const el = await render('/artwork?category=ceramics');
+    expect(el.textContent).toContain('鬥彩雞缸杯');
+    expect(el.textContent).not.toContain('祭姪文稿');
   });
 });

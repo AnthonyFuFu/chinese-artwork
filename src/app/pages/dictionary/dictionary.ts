@@ -1,23 +1,60 @@
-import { Component, ViewChild } from '@angular/core';
-import { CommonModule } from '@angular/common';
-import { ReactiveFormsModule } from '@angular/forms';
+import { Component, computed, inject } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { ActivatedRoute, RouterLink } from '@angular/router';
+import { MatIconModule } from '@angular/material/icon';
+import { map } from 'rxjs';
 import { CharacterSearch } from './../../components/character-search/character-search';
 import { CharacterRow } from './../../components/character-row/character-row';
 import { PoemGrid } from '../../components/poem-grid/poem-grid';
+import { FontSelection } from '../../common/models/item';
+import { CharacterService } from '../../services/character.service';
 
 @Component({
   selector: 'app-dictionary',
   standalone: true, // 如果使用獨立組件
-  imports: [CommonModule, ReactiveFormsModule, CharacterSearch, CharacterRow, PoemGrid],
+  imports: [RouterLink, MatIconModule, CharacterSearch, CharacterRow, PoemGrid],
   templateUrl: './dictionary.html',
   styleUrl: './dictionary.css',
 })
 export class Dictionary {
+  private readonly characterService = inject(CharacterService);
 
-  @ViewChild('poemGrid') poemGrid!: PoemGrid;
-  
-  onFontSelected(fontInfo: {character: string, fontName: string, imageUrl: string}): void {
-    // 調用 PoemGrid 的方法將選中的字體添加到網格中
-    this.poemGrid.addFontToGrid(fontInfo.imageUrl, fontInfo.character, fontInfo.fontName);
+  readonly examples = ['永字八法', '天地玄黃', '上善若水'];
+
+  /** 搜尋框輸入的文字，來自網址 ?q= */
+  readonly query = toSignal(
+    inject(ActivatedRoute).queryParamMap.pipe(map((params) => params.get('q') ?? '')),
+    { initialValue: '' },
+  );
+
+  readonly characters = computed(() => this.characterService.search(this.query()));
+
+  readonly categories = this.characterService.categories;
+
+  /** 依字體分類篩選後要列出的字形；只影響清單，不影響已填進集字格的字 */
+  readonly rows = computed(() => {
+    const categories = this.categories();
+    if (categories.length === 0) return this.characters();
+    return this.characters().map((item) => ({
+      ...item,
+      fonts: item.fonts.filter(({ category }) => categories.includes(category)),
+    }));
+  });
+
+  /**
+   * 每一列選到的字形；第 N 列固定對應集字格的第 N 格。
+   * 改變搜尋文字後，只有同位置且同一個字的選擇仍然有效。
+   */
+  readonly selections = computed(() => {
+    const saved = this.characterService.selections();
+    return this.characters().map(({ character }, index) =>
+      saved[index]?.character === character ? saved[index] : null,
+    );
+  });
+
+  readonly selectedCount = computed(() => this.selections().filter(Boolean).length);
+
+  onFontSelected({ index, font }: { index: number; font: FontSelection }): void {
+    this.characterService.selections.set(this.selections().map((s, i) => (i === index ? font : s)));
   }
 }

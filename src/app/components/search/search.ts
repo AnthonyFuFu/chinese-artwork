@@ -1,7 +1,9 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { ActivatedRoute, Router } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { MatIconModule } from '@angular/material/icon';
-import { SearchService } from '../../services/search.service';
+import { ROUTE_URL } from '../../common/routes-url';
 
 @Component({
   selector: 'app-search',
@@ -10,18 +12,28 @@ import { SearchService } from '../../services/search.service';
   templateUrl: './search.html',
   styleUrl: './search.css',
 })
-export class Search implements OnInit {
-  searchTerm: string = '';
+export class Search {
+  private readonly router = inject(Router);
 
-  constructor() { }
+  readonly searchTerm = signal('');
 
-  ngOnInit(): void {
+  constructor() {
+    // 與網址的 ?q= 同步，重新整理或上一頁時搜尋框內容保持一致
+    inject(ActivatedRoute)
+      .queryParamMap.pipe(takeUntilDestroyed())
+      .subscribe((params) => this.searchTerm.set(params.get('q') ?? ''));
+  }
+
+  onEnter(event: Event): void {
+    const { isComposing, keyCode } = event as KeyboardEvent;
+    // 注音 / 拼音選字時的 Enter 只是確認選字，不觸發搜尋（Safari 以 keyCode 229 表示）
+    if (isComposing || keyCode === 229) return;
+    this.onSearch();
   }
 
   onSearch(): void {
-    if (this.searchTerm && this.searchTerm.trim()) {
-      console.log('搜尋:', this.searchTerm);
-      // 執行搜尋邏輯
-    }
+    this.router.navigate([`/${ROUTE_URL.DICTIONARY}/${ROUTE_URL.CHARACTER}`], {
+      queryParams: { q: this.searchTerm().trim() || null },
+    });
   }
 }

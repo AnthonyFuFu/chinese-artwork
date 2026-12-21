@@ -24,9 +24,6 @@
 
 /* ---------- Slide ---------- */
 .banner-slide {
-  --hero-fallback: radial-gradient(60% 80% at 80% 20%, rgba(184, 137, 59, 0.55), transparent 70%),
-    radial-gradient(70% 90% at 10% 90%, rgba(180, 65, 46, 0.6), transparent 70%),
-    linear-gradient(135deg, #2b2622, #14110f);
   position: relative;
   height: var(--hero-h);
   background-size: cover;

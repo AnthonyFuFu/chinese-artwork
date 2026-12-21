@@ -1,47 +1,48 @@
-import { Component, Input, OnInit } from '@angular/core';
+import { Component, ElementRef, HostListener, Input, inject } from '@angular/core';
 import { Router } from '@angular/router';
-import { MemberItem } from '../../common/models/item';
+import { ROUTE_URL } from '../../common/routes-url';
+import { AccountService } from '../../services/account.service';
+import { Avatar } from '../avatar/avatar';
 
 @Component({
   selector: 'app-user',
-  imports: [],
+  imports: [Avatar],
   templateUrl: './user.html',
   styleUrl: './user.css',
 })
-
-export class User implements OnInit {
+export class User {
   @Input() isCollapsed: boolean = false;
-  
-  member: MemberItem | null = null;
+
+  private readonly router = inject(Router);
+  readonly member = inject(AccountService).member;
   isUserMenuOpen: boolean = false;
-  
-  constructor(private router: Router) {}
-  
-  ngOnInit(): void {
-    // 這裡應該從你的驗證服務獲取用戶資料
-    // 暫時使用模擬數據
-    this.member = {
-      displayName: '李小明',
-      fullName: '李小明',
-      email: 'xiaoming.li@example.com',
-      avatarUrl: 'https://ui-avatars.com/api/?name=Guest&background=0D8ABC&color=fff'
-    };
+
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+
+  @HostListener('document:click', ['$event'])
+  onDocumentClick(event: Event): void {
+    if (!this.host.contains(event.target as Node)) this.isUserMenuOpen = false;
   }
-  
+
+  @HostListener('document:keydown.escape')
+  onEscape(): void {
+    this.isUserMenuOpen = false;
+  }
+
   toggleUserMenu(): void {
     this.isUserMenuOpen = !this.isUserMenuOpen;
   }
-  
+
   editProfile(): void {
-    this.router.navigate(['/profile/edit']);
+    this.router.navigate([`/${ROUTE_URL.PROFILE}`]);
     this.isUserMenuOpen = false;
   }
-  
+
   settings(): void {
-    this.router.navigate(['/settings']);
+    this.router.navigate([`/${ROUTE_URL.SETTINGS}`]);
     this.isUserMenuOpen = false;
   }
-  
+
   logout(): void {
     // 實現登出邏輯，例如呼叫認證服務
     console.log('logged out');

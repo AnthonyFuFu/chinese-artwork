@@ -1,15 +1,8 @@
-<div class="search-container">
-  <!-- 輸入框 -->
-  <input type="text" placeholder="搜尋..." 
-    class="search-input" 
-    [(ngModel)]="searchTerm" 
-    (keyup.enter)="onSearch()">
-  
-  <!-- 搜索按鈕 -->
-  <button type="button" 
-    class="search-button" 
-    aria-label="搜尋" 
-    (click)="onSearch()">
-    <mat-icon class="search-icon">search</mat-icon>
-  </button>
+<div class="search-box">
+  <mat-icon aria-hidden="true">search</mat-icon>
+  <input type="text" placeholder="輸入文字查字形" aria-label="輸入文字查字形"
+    class="search-input"
+    [(ngModel)]="searchTerm"
+    (keydown.enter)="onEnter($event)">
+  <button type="button" class="search-button" (click)="onSearch()">查字</button>
 </div>

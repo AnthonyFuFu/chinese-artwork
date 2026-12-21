@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
 
 import { CharacterSearch } from './character-search';
 
@@ -8,7 +9,8 @@ describe('CharacterSearch', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [CharacterSearch]
+      imports: [CharacterSearch],
+      providers: [provideRouter([])]
     })
     .compileComponents();
 

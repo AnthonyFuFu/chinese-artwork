@@ -1,60 +1,48 @@
-<div class="sidebar-container" [class.collapsed]="isCollapsed">
-    
-    <!-- 用戶資料區域 - 添加這個部分 -->
-    <app-user [isCollapsed]="isCollapsed"></app-user>
-    
-    <!-- 收縮/展開按鈕 -->
-    <div class="sidebar-top">
-        <button class="toggle-button" (click)="toggleSidebar()" [class.collapsed]="isCollapsed">
-            <mat-icon>{{ isCollapsed ? 'chevron_right' : 'chevron_left' }}</mat-icon>
-            @if (!isCollapsed) {
-                <span></span>
-            }
-        </button>
-    </div>
-    <!-- 導航菜單 -->
-    <nav class="sidebar-nav">
-        <ul>
-            @for (item of menuItems; track $index) {
-                <li [routerLink]="item.submenu ? null : item.link" routerLinkActive="active" [title]="isCollapsed ? item.label : ''" (click)="item.submenu ? $event.preventDefault() : null">
-                    <!-- 圖標 -->
-                    <div class="icon"><mat-icon>{{ item.icon }}</mat-icon></div>
+<div class="sidebar glass" [class.collapsed]="isCollapsed()">
+    <a routerLink="/" class="brand" aria-label="藝術殿堂 首頁" title="回首頁">
+        <span class="brand-seal" aria-hidden="true">藝</span>
+    </a>
 
-                    <!-- 標籤和描述（僅在展開狀態顯示） -->
-                    @if (!isCollapsed) {
-                    <div class="item-content">
-                        <span class="label">{{ item.label }}</span> @if (!item.submenu) {
-                        <small class="description">{{ item.description }}</small> }
-                    </div>
-                    }
-
-                    <!-- 子菜單展開圖標 -->
-                    @if (!isCollapsed && item.submenu) {
-                    <div class="submenu-toggle" (click)="toggleSubmenu($index, $event)">
+    <!-- 導航菜單：字典與部首共用網址 ?q=，切換時保留正在查的字 -->
+    <nav class="sidebar-nav" aria-label="工作區導覽">
+        @for (item of menuItems; track item.link) {
+            @if (item.submenu) {
+                <button type="button" class="nav-item" [title]="isCollapsed() ? item.label : ''"
+                        [attr.aria-expanded]="!!expandedSubmenus[$index]" (click)="toggleSubmenu($index, $event)">
+                    <mat-icon>{{ item.icon }}</mat-icon>
+                    @if (!isCollapsed()) {
+                        <span class="label">{{ item.label }}</span>
                         <mat-icon>{{ expandedSubmenus[$index] ? 'expand_less' : 'expand_more' }}</mat-icon>
-                    </div>
                     }
-                </li>
-                <!-- 子菜單項目 - 根據收合狀態顯示 -->
-                @if (!isCollapsed && item.submenu && expandedSubmenus[$index]) {
-                    @for (subItem of item.submenu; track subItem) {
-                    <li [routerLink]="subItem.link" routerLinkActive="active" class="submenu-item">
-                        <div class="submenu-icon"></div>
-                        <div class="item-content">
+                </button>
+                @if (!isCollapsed() && expandedSubmenus[$index]) {
+                    @for (subItem of item.submenu; track subItem.link) {
+                        <a class="nav-item nav-item--sub" [routerLink]="subItem.link" queryParamsHandling="preserve" routerLinkActive="active">
                             <span class="label">{{ subItem.label }}</span>
-                        </div>
-                    </li>
+                        </a>
                     }
                 }
+            } @else {
+                <a class="nav-item" [routerLink]="item.link" queryParamsHandling="preserve" routerLinkActive="active"
+                   ariaCurrentWhenActive="page" [title]="item.label + '：' + item.description" [attr.aria-label]="item.label">
+                    <mat-icon>{{ item.icon }}</mat-icon>
+                    @if (!isCollapsed()) {
+                        <span class="label">{{ item.label }}</span>
+                    }
+                </a>
             }
-        </ul>
+        }
     </nav>
 
-    <!-- 側邊欄底部 -->
-    <div class="sidebar-footer">
-        <!-- 主題切換按鈕 -->
-        <button class="theme-toggle-button" (click)="toggleTheme()" [title]="isCollapsed ? (theme === 'dark' ? '切換至亮色模式' : '切換至暗色模式') : ''">
-            <mat-icon>{{ theme === 'dark' ? 'light_mode' : 'dark_mode' }}</mat-icon>
+    <div class="sidebar-tools">
+        <a class="ui-icon-btn" routerLink="/settings" routerLinkActive="active" title="更換色調" aria-label="更換色調">
+            <mat-icon>palette</mat-icon>
+        </a>
+        <button type="button" class="ui-icon-btn collapse-button" (click)="toggleSidebar()"
+                [attr.aria-expanded]="!isCollapsed()" [attr.aria-label]="isCollapsed() ? '展開選單' : '收合選單'">
+            <mat-icon>{{ isCollapsed() ? 'chevron_right' : 'chevron_left' }}</mat-icon>
         </button>
     </div>
+
+    <app-user [isCollapsed]="isCollapsed()"></app-user>
 </div>

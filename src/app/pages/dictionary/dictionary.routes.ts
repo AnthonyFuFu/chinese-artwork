@@ -3,6 +3,7 @@ import { Dictionary } from './dictionary';
 import { ROUTE_URL } from '../../common/routes-url';
 
 export const DICTIONARY_ROUTES: Routes = [
-  { path: '', component: Dictionary }, // 根路徑顯示 Dictionary
-  { path: ROUTE_URL.CHARACTER, component: Dictionary }, // 示例：子路徑 /dictionary/character
+  { path: '', pathMatch: 'full', redirectTo: ROUTE_URL.CHARACTER },
+  { path: ROUTE_URL.CHARACTER, component: Dictionary }, // 字典 /dictionary/character
+  { path: ROUTE_URL.RADICAL, loadComponent: () => import('../radical/radical').then(c => c.Radical) }, // 部首 /dictionary/radical
 ];

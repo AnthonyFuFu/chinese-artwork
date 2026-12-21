@@ -1,0 +1,7 @@
+<nav class="tabs" [attr.aria-label]="label()">
+  @for (option of options(); track option.value) {
+    <a class="tab" routerLink="." [queryParams]="paramsFor(option)" [info]="keepScroll"
+       [class.active]="option.value === active()"
+       [attr.aria-current]="option.value === active() ? 'true' : null">{{ option.label }}</a>
+  }
+</nav>

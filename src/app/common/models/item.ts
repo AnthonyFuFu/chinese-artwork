@@ -25,6 +25,13 @@ export interface FontItem {
   imageUrl: string;
 }
 
+/** 使用者為某一格選定的字形 */
+export interface FontSelection {
+  character: string;
+  fontName: string;
+  imageUrl: string;
+}
+
 export interface CharacterItem {
   character: string;
   fonts: FontItem[];
@@ -83,4 +90,66 @@ export interface BannerItem {
   buttonText?: string;
   buttonLink?: string;
   alignment?: 'left' | 'center' | 'right';
+}
+
+/** 篩選分頁；value 為 null 代表「全部」 */
+export interface FilterOption {
+  value: string | null;
+  label: string;
+}
+
+export type ArtistPeriod = 'ancient' | 'modern' | 'contemporary';
+
+export interface ArtistItem {
+  id: string;
+  name: string;
+  period: ArtistPeriod;
+  /** 朝代與生卒年 */
+  era: string;
+  field: string;
+  bio: string;
+  works: string[];
+  imageUrl?: string;
+}
+
+export type ArtworkCategory = 'painting' | 'calligraphy' | 'ceramics' | 'sculpture';
+
+export interface ArtworkItem {
+  id: string;
+  title: string;
+  category: ArtworkCategory;
+  /** 作者或窯口 */
+  creator: string;
+  era: string;
+  medium: string;
+  collection: string;
+  imageUrl?: string;
+}
+
+/** 有詳細頁的文章（最新消息、精選專題） */
+export interface ArticleItem extends NewsItem {
+  /** 內文段落 */
+  body: string[];
+}
+
+export interface RadicalItem {
+  radical: string;
+  /** 作偏旁時的變形，例如 水 → 氵；沒有則為空字串 */
+  variants: string;
+  strokes: number;
+  /** 所屬常用字，依部首外筆畫分組 */
+  groups: { strokes: number; characters: string[] }[];
+  count: number;
+}
+
+export type GuideStyle = 'cross' | 'nine';
+
+/** 集字格的預設設定 */
+export interface GridDefaults {
+  columns: number;
+  rows: number;
+  emptyRows: number;
+  guide: GuideStyle;
+  /** 格子高度相對於寬度的倍數 */
+  ratio: number;
 }

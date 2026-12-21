@@ -1,0 +1,29 @@
+import { Component, computed, inject } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { ActivatedRoute, RouterLink } from '@angular/router';
+import { MatIconModule } from '@angular/material/icon';
+import { FEATURED, NEWS } from '../../common/data/articles';
+import { ROUTE_URL } from '../../common/routes-url';
+import { ArticleCard, TYPE_LABELS, formatArticleDate } from '../../components/article-card/article-card';
+
+/** 文章詳細頁，最新消息（/news/:id）與精選專題（/featured/:id）共用 */
+@Component({
+  selector: 'app-article',
+  imports: [RouterLink, MatIconModule, ArticleCard],
+  templateUrl: './article.html',
+  styleUrl: './article.css',
+})
+export class Article {
+  private readonly route = inject(ActivatedRoute);
+  private readonly params = toSignal(this.route.paramMap);
+
+  private readonly isNews = this.route.snapshot.data['collection'] === ROUTE_URL.NEWS;
+  private readonly articles = this.isNews ? NEWS : FEATURED;
+  readonly collectionLabel = this.isNews ? '最新消息' : '精選專題';
+
+  readonly article = computed(() => this.articles.find(({ id }) => id === this.params()?.get('id')));
+  readonly others = computed(() => this.articles.filter((article) => article !== this.article()).slice(0, 3));
+
+  readonly typeLabel = computed(() => TYPE_LABELS[this.article()?.type ?? ''] ?? '公告');
+  readonly formattedDate = computed(() => formatArticleDate(this.article()?.date ?? ''));
+}

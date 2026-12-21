@@ -6,7 +6,9 @@
  * 元件只使用 token，不寫死色碼；切換主題只需改這裡。
  * ============================================================= */
 
-:root {
+/* [data-theme] 也套用整組基底，色調預覽（帳號設定）才不會繼承到外層的色調 */
+:root,
+[data-theme] {
   color-scheme: light;
 
   /* ---------- Palette ---------- */
@@ -21,6 +23,16 @@
   --on-seal: #ffffff;
   --jade: #3f7f6e;             /* 輔助色：石綠 */
   --gold: #b8893b;             /* 輔助色：泥金 */
+  --danger: #c0312b;           /* 錯誤訊息，不隨色調改變 */
+
+  /* ---------- 光暈與橫幅（隨色調改變） ---------- */
+  --glow-2-rgb: 184, 137, 59;
+  --glow-3-rgb: 63, 127, 110;
+  --hero-from: #2b2622;
+  --hero-to: #14110f;
+  --hero-glow-1: 184, 137, 59;  /* 右上 */
+  --hero-glow-2: 180, 65, 46;   /* 左下 */
+  --shadow-rgb: 28, 20, 10;
 
   /* ---------- Surfaces ---------- */
   --surface: #ffffff;                       /* 實色內容卡 */
@@ -39,10 +51,10 @@
   --glass-saturate: 180%;
 
   /* ---------- Elevation ---------- */
-  --shadow-xs: 0 1px 2px rgba(28, 20, 10, 0.05);
-  --shadow-sm: 0 1px 2px rgba(28, 20, 10, 0.04), 0 4px 12px rgba(28, 20, 10, 0.05);
-  --shadow-md: 0 2px 6px rgba(28, 20, 10, 0.05), 0 12px 32px rgba(28, 20, 10, 0.08);
-  --shadow-lg: 0 8px 20px rgba(28, 20, 10, 0.08), 0 28px 64px rgba(28, 20, 10, 0.12);
+  --shadow-xs: 0 1px 2px rgba(var(--shadow-rgb), 0.05);
+  --shadow-sm: 0 1px 2px rgba(var(--shadow-rgb), 0.04), 0 4px 12px rgba(var(--shadow-rgb), 0.05);
+  --shadow-md: 0 2px 6px rgba(var(--shadow-rgb), 0.05), 0 12px 32px rgba(var(--shadow-rgb), 0.08);
+  --shadow-lg: 0 8px 20px rgba(var(--shadow-rgb), 0.08), 0 28px 64px rgba(var(--shadow-rgb), 0.12);
 
   /* ---------- Shape ---------- */
   --radius-xs: 8px;
@@ -88,10 +100,105 @@
   --button-bg: #ece8e0;
   --button-hover-bg: #e1dcd2;
   --scrollbar-thumb: #c9c3b8;
-  --box-shadow: rgba(28, 20, 10, 0.07);
+  --box-shadow: rgba(var(--shadow-rgb), 0.07);
 }
 
-body[data-theme="dark"] {
+/* -------------------------------------------------------------
+ * 色調：只覆寫顏色，版面、玻璃與圓角維持不變。
+ * 新增色調時，另需加入 theme.service.ts 的 TONES。
+ * ------------------------------------------------------------- */
+[data-theme="white"] {
+  --paper: #f6f6f7;
+  --paper-deep: #ececee;
+  --surface-muted: #f7f7f8;
+  --seal: #3d3d42;
+  --seal-rgb: 61, 61, 66;
+  --seal-strong: #1f1f23;
+  --glow-2-rgb: 150, 152, 160;
+  --glow-3-rgb: 170, 172, 180;
+  --hero-from: #36363b;
+  --hero-to: #17171a;
+  --hero-glow-1: 150, 152, 162;
+  --hero-glow-2: 96, 98, 108;
+  --shadow-rgb: 20, 20, 24;
+  --active-bg: #e6e6e9;
+  --scrollbar-thumb: #c4c4c9;
+}
+
+[data-theme="blue"] {
+  --paper: #edf2f8;
+  --paper-deep: #dfe8f2;
+  --surface-muted: #f3f7fb;
+  --seal: #2b5f9e;
+  --seal-rgb: 43, 95, 158;
+  --seal-strong: #204a7e;
+  --glow-2-rgb: 86, 156, 204;
+  --glow-3-rgb: 96, 108, 190;
+  --hero-from: #1d2a3c;
+  --hero-to: #0d131c;
+  --hero-glow-1: 84, 150, 200;
+  --hero-glow-2: 43, 95, 170;
+  --shadow-rgb: 12, 26, 48;
+  --active-bg: #d9e5f3;
+  --scrollbar-thumb: #b5c5d8;
+}
+
+[data-theme="purple"] {
+  --paper: #f3f0f9;
+  --paper-deep: #e8e2f3;
+  --surface-muted: #f8f6fc;
+  --seal: #6f4fa8;
+  --seal-rgb: 111, 79, 168;
+  --seal-strong: #573b89;
+  --glow-2-rgb: 186, 120, 190;
+  --glow-3-rgb: 96, 112, 196;
+  --hero-from: #2a2338;
+  --hero-to: #130f1b;
+  --hero-glow-1: 178, 116, 186;
+  --hero-glow-2: 104, 72, 172;
+  --shadow-rgb: 28, 16, 48;
+  --active-bg: #e6def4;
+  --scrollbar-thumb: #c8bddb;
+}
+
+[data-theme="pink"] {
+  --paper: #fbf0f3;
+  --paper-deep: #f5e2e8;
+  --surface-muted: #fdf6f8;
+  --seal: #b83b66;
+  --seal-rgb: 184, 59, 102;
+  --seal-strong: #982c52;
+  --glow-2-rgb: 232, 156, 128;
+  --glow-3-rgb: 176, 128, 200;
+  --hero-from: #38232b;
+  --hero-to: #1a0f14;
+  --hero-glow-1: 226, 146, 132;
+  --hero-glow-2: 184, 59, 102;
+  --shadow-rgb: 48, 14, 26;
+  --active-bg: #f6dbe4;
+  --scrollbar-thumb: #dfbecb;
+}
+
+/* 青綠山水：主色石綠，漸層與光暈帶入石青 */
+[data-theme="mineral"] {
+  --paper: #ebf3f0;
+  --paper-deep: #dbe9e4;
+  --surface-muted: #f3f8f6;
+  --seal: #1f7a68;
+  --seal-rgb: 31, 122, 104;
+  --seal-strong: #1d5c86;
+  --glow-2-rgb: 42, 111, 158;
+  --glow-3-rgb: 184, 150, 74;
+  --hero-from: #17302f;
+  --hero-to: #0b1719;
+  --hero-glow-1: 38, 108, 160;
+  --hero-glow-2: 31, 128, 104;
+  --shadow-rgb: 8, 36, 34;
+  --active-bg: #d3e8e1;
+  --scrollbar-thumb: #afc9c1;
+}
+
+[data-theme="dark"] {
   color-scheme: dark;
 
   --paper: #111113;
@@ -105,6 +212,7 @@ body[data-theme="dark"] {
   --on-seal: #1a0b07;
   --jade: #6fbfa8;
   --gold: #d9b26b;
+  --danger: #ff8a80;
 
   --surface: #1c1c1e;
   --surface-muted: #232326;
@@ -142,7 +250,12 @@ body[data-theme="dark"] {
  * 若只寫在 :root，深色主題在 body 覆寫 --ink 等值時，這些別名不會跟著更新。
  * ------------------------------------------------------------- */
 :root,
-body {
+body,
+[data-theme] {
+  --hero-bg:
+    radial-gradient(60% 80% at 80% 20%, rgba(var(--hero-glow-1), 0.55), transparent 70%),
+    radial-gradient(70% 90% at 10% 90%, rgba(var(--hero-glow-2), 0.6), transparent 70%),
+    linear-gradient(135deg, var(--hero-from), var(--hero-to));
   --ring: 0 0 0 3px rgba(var(--seal-rgb), 0.28);
   --text-color: var(--ink);
   --main-content-bg: var(--paper);

@@ -16,6 +16,8 @@
 </head>
 
 <body>
+    <!-- 在首次繪製前套用儲存的色調，避免先閃過預設色 -->
+    <script>try { document.body.dataset.theme = localStorage.getItem('theme') || 'light'; } catch (e) {}</script>
     <app-root></app-root>
 </body>
 

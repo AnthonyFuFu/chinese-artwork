@@ -1,43 +1,27 @@
-<div class="user-container" [class.collapsed]="isCollapsed">
-  <div class="user-avatar" (click)="toggleUserMenu()">
-    <img [src]="member?.avatarUrl || 'https://ui-avatars.com/api/?name=Guest&background=0D8ABC&color=fff'" alt="User Avatar">
+<div class="user-container">
+  <button type="button" class="user-avatar" (click)="toggleUserMenu()" [attr.aria-expanded]="isUserMenuOpen"
+          [attr.aria-label]="'帳號選單：' + member().displayName">
+    <app-avatar [member]="member()"></app-avatar>
     @if (!isCollapsed) {
-      <span class="user-name">{{ member?.displayName || '未登入' }}</span>
+      <span class="user-name">{{ member().displayName }}</span>
     }
-  </div>
-  
-  <!-- 用戶菜單 - 點擊頭像後顯示，不管側邊欄狀態 -->
+  </button>
+
   @if (isUserMenuOpen) {
-    <div class="user-menu" [class.collapsed-menu]="isCollapsed">
-      <!-- 只在展開狀態顯示用戶信息 -->
-      @if (!isCollapsed) {
-        <div class="user-info">
-          <span class="full-name">{{ member?.fullName || '訪客' }}</span>
-          <span class="email">{{ member?.email || '' }}</span>
-        </div>
-      }
-      <div class="menu-options">
-        <a class="menu-item" (click)="editProfile()">
-          <i class="material-icons">edit</i>
-          <!-- 只在展開狀態顯示文字 -->
-          @if (!isCollapsed) {
-            <span>編輯個人資料</span>
-          }
-        </a>
-        <a class="menu-item" (click)="settings()">
-          <i class="material-icons">settings</i>
-          @if (!isCollapsed) {
-            <span>帳號設定</span>
-          }
-        </a>
-        <hr>
-        <a class="menu-item logout" (click)="logout()">
-          <i class="material-icons">exit_to_app</i>
-          @if (!isCollapsed) {
-            <span>登出</span>
-          }
-        </a>
+    <div class="user-menu">
+      <div class="user-info">
+        <span class="full-name">{{ member().fullName || member().displayName }}</span>
+        <span class="email">{{ member().email }}</span>
       </div>
+      <button type="button" class="menu-item" (click)="editProfile()">
+        <i class="material-icons" aria-hidden="true">edit</i>編輯個人資料
+      </button>
+      <button type="button" class="menu-item" (click)="settings()">
+        <i class="material-icons" aria-hidden="true">settings</i>帳號設定
+      </button>
+      <button type="button" class="menu-item logout" (click)="logout()">
+        <i class="material-icons" aria-hidden="true">exit_to_app</i>登出
+      </button>
     </div>
   }
 </div>

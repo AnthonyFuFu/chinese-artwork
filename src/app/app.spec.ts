@@ -14,10 +14,15 @@ describe('App', () => {
     expect(app).toBeTruthy();
   });
 
-  it('should render title', async () => {
-    const fixture = TestBed.createComponent(App);
-    await fixture.whenStable();
-    const compiled = fixture.nativeElement as HTMLElement;
-    expect(compiled.querySelector('h1')?.textContent).toContain('Hello, chinese_artwork');
+  it('should apply the saved tone and fall back when it is unknown', () => {
+    localStorage.setItem('theme', 'blue');
+    TestBed.createComponent(App);
+    expect(document.body.dataset['theme']).toBe('blue');
+
+    TestBed.resetTestingModule();
+    localStorage.setItem('theme', 'nope');
+    TestBed.createComponent(App);
+    expect(document.body.dataset['theme']).toBe('light');
+    localStorage.removeItem('theme');
   });
 });

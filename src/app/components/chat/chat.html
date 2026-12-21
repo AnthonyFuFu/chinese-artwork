@@ -28,12 +28,12 @@
           }
         </div>
         <div class="chat-input">
-          <input [(ngModel)]="msgContent" type="text" placeholder="Type your message...">
-          <button id="sendMessage" class="send-message" (click)="sendMessage()">Send</button>
+          <input [(ngModel)]="msgContent" type="text" placeholder="輸入訊息" aria-label="輸入訊息">
+          <button id="sendMessage" class="send-message" (click)="sendMessage()">送出</button>
         </div>
       </div>
     } @else {
-      <a class="btn-msg" (click)="openChatRoom()" href="javascript:void(0);">
+      <a class="btn-msg" aria-label="開啟客服對話" (click)="openChatRoom()" href="javascript:void(0);">
         <i class="material-icons">sms</i>
       </a>
     }

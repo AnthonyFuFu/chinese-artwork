@@ -1,20 +1,14 @@
-<div class="min-h-screen flex flex-col">
-    <!-- 主內容區域 -->
-    <div class="flex flex-1">
-        <!-- 左側邊欄 -->
-        <aside class="sidebar-wrapper">
-            <app-left-side-bar></app-left-side-bar>
-        </aside>
-        <!-- 主內容插槽 -->
-        <main class="flex-grow main-content">
-            <!-- Header -->
-            <app-header></app-header>
-            <div class="flex-grow content-wrapper">
-                <router-outlet></router-outlet>
-            </div>
-            <!-- Footer -->
-            <app-footer></app-footer>
-        </main>
-    </div>
+<!-- 工作區版面：左側浮動導覽、中間內容；字典頁的集字格會停靠在右側（見 --dock-width） -->
+<div class="workspace">
+    <aside class="workspace-nav">
+        <app-left-side-bar></app-left-side-bar>
+    </aside>
+    <main class="main-content">
+        <app-header></app-header>
+        <div class="content-wrapper">
+            <router-outlet></router-outlet>
+        </div>
+        <app-footer></app-footer>
+    </main>
     <app-chat></app-chat>
 </div>

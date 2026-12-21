@@ -1,9 +1,9 @@
-import { Component, OnInit, Output, EventEmitter } from '@angular/core';
+import { Component, DestroyRef, ElementRef, afterNextRender, inject, input, output } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { MatIconModule } from '@angular/material/icon';
 import { OwlOptions } from 'ngx-owl-carousel-o';
 import { CarouselModule } from 'ngx-owl-carousel-o';
-import { CharacterItem } from '../../common/models/item';
+import { CharacterItem, FontItem, FontSelection } from '../../common/models/item';
 
 @Component({
   selector: 'app-character-row',
@@ -12,50 +12,17 @@ import { CharacterItem } from '../../common/models/item';
   templateUrl: './character-row.html',
   styleUrl: './character-row.css',
 })
-export class CharacterRow implements OnInit {
-  // 新增 Output 事件，發出選中的字體信息
-  @Output() fontSelected = new EventEmitter<{character: string, fontName: string, imageUrl: string}>();
+export class CharacterRow {
+  /** 依搜尋文字順序排列，同一個字可重複出現 */
+  readonly characters = input.required<CharacterItem[]>();
+  /** 各列目前選到的字形，索引與 characters 對應 */
+  readonly selections = input<(FontSelection | null)[]>([]);
 
-  // 保存選中狀態的對象
-  selectedFonts: { [key: string]: string } = {};
-  // 將所有字符和字體整合到單一數據結構
-  characterFonts: CharacterItem[] = [
-    {
-      character: '永',
-      fonts: [
-        { category: '篆書', fontName: '小篆', imageUrl: 'https://dummyimage.com/100x100/f0f0f0/000000&text=永+小篆' },
-        { category: '篆書', fontName: '大篆', imageUrl: 'https://dummyimage.com/100x100/f0f0f0/000000&text=永+大篆' },
-        { category: '隸書', fontName: '漢隸', imageUrl: 'https://dummyimage.com/100x100/f0f0f0/000000&text=永+漢隸' },
-        { category: '隸書', fontName: '曹魏隸', imageUrl: 'https://dummyimage.com/100x100/f0f0f0/000000&text=永+曹魏隸' },
-        { category: '草書', fontName: '章草', imageUrl: 'https://dummyimage.com/100x100/f0f0f0/000000&text=永+章草' },
-        { category: '草書', fontName: '今草', imageUrl: 'https://dummyimage.com/100x100/f0f0f0/000000&text=永+今草' },
-        { category: '草書', fontName: '章草(2)', imageUrl: 'https://dummyimage.com/100x100/f0f0f0/000000&text=永+章草2' },
-        { category: '草書', fontName: '今草(2)', imageUrl: 'https://dummyimage.com/100x100/f0f0f0/000000&text=永+今草2' },
-        { category: '草書', fontName: '章草(3)', imageUrl: 'https://dummyimage.com/100x100/f0f0f0/000000&text=永+章草3' },
-        { category: '草書', fontName: '今草(3)', imageUrl: 'https://dummyimage.com/100x100/f0f0f0/000000&text=永+今草3' },
-        { category: '草書', fontName: '章草(4)', imageUrl: 'https://dummyimage.com/100x100/f0f0f0/000000&text=永+章草4' },
-        { category: '草書', fontName: '今草(4)', imageUrl: 'https://dummyimage.com/100x100/f0f0f0/000000&text=永+今草4' }
-      ]
-    },
-    {
-      character: '字',
-      fonts: [
-        { category: '篆書', fontName: '小篆', imageUrl: 'https://dummyimage.com/100x100/f0f0f0/000000&text=字+小篆' },
-        { category: '篆書', fontName: '大篆', imageUrl: 'https://dummyimage.com/100x100/f0f0f0/000000&text=字+大篆' },
-        { category: '隸書', fontName: '漢隸', imageUrl: 'https://dummyimage.com/100x100/f0f0f0/000000&text=字+漢隸' },
-        { category: '隸書', fontName: '曹魏隸', imageUrl: 'https://dummyimage.com/100x100/f0f0f0/000000&text=字+曹魏隸' },
-        { category: '草書', fontName: '章草', imageUrl: 'https://dummyimage.com/100x100/f0f0f0/000000&text=字+章草' },
-        { category: '草書', fontName: '今草', imageUrl: 'https://dummyimage.com/100x100/f0f0f0/000000&text=字+今草' },
-        { category: '草書', fontName: '章草(2)', imageUrl: 'https://dummyimage.com/100x100/f0f0f0/000000&text=字+章草2' },
-        { category: '草書', fontName: '今草(2)', imageUrl: 'https://dummyimage.com/100x100/f0f0f0/000000&text=字+今草2' },
-        { category: '草書', fontName: '章草(3)', imageUrl: 'https://dummyimage.com/100x100/f0f0f0/000000&text=字+章草3' },
-        { category: '草書', fontName: '今草(3)', imageUrl: 'https://dummyimage.com/100x100/f0f0f0/000000&text=字+今草3' }
-      ]
-    }
-  ];
+  /** 以列的索引（而非文字）識別，重複的字才能各自選擇 */
+  readonly fontSelected = output<{ index: number; font: FontSelection }>();
 
   /** 每個字形卡片的寬度（px），搭配 autoWidth 讓輪播依實際寬度計算拖曳範圍 */
-  readonly tileWidth = 128;
+  readonly tileWidth = 116;
 
   // 輪播選項配置
   carouselOptions: OwlOptions = {
@@ -92,29 +59,42 @@ export class CharacterRow implements OnInit {
     lazyLoad: true // 啟用延遲加載提高性能
   };
 
-  ngOnInit(): void {
-    // 初始化邏輯如果需要
+  constructor() {
+    const host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+    const destroyRef = inject(DestroyRef);
+
+    // 輪播只在視窗縮放時重算可拖曳範圍；側邊欄或集字格展開 / 收合改變寬度時也要通知它
+    afterNextRender(() => {
+      let width = host.offsetWidth;
+      let timer: ReturnType<typeof setTimeout>;
+      const observer = new ResizeObserver(() => {
+        if (host.offsetWidth === width) return;
+        width = host.offsetWidth;
+        clearTimeout(timer);
+        timer = setTimeout(() => window.dispatchEvent(new Event('resize')), 150);
+      });
+      observer.observe(host);
+      destroyRef.onDestroy(() => {
+        clearTimeout(timer);
+        observer.disconnect();
+      });
+    });
   }
 
-  // 選擇字體
-  selectFont(character: string, fontName: string, imageUrl: string): void {
-    // 更新選中狀態
-    this.selectedFonts[character] = fontName;
+  /** 按下時的水平位置，用來分辨點選與拖曳輪播 */
+  protected pressX = 0;
 
-    // 發出選中事件
-    this.fontSelected.emit({ character, fontName, imageUrl });
-    
-    // 可以在此處添加額外處理邏輯，例如發出事件通知父組件等
-    console.log(`Selected font for ${character}: ${fontName}`);
+  onTileClick(event: MouseEvent, index: number, character: string, font: FontItem): void {
+    // 拖曳放開時瀏覽器仍會送出 click，不應視為選字；detail 為 0 是鍵盤或輔助工具觸發，沒有座標
+    if (event.detail > 0 && Math.abs(event.clientX - this.pressX) > 6) return;
+    this.selectFont(index, character, font);
   }
 
-  // 檢查是否選中
-  isSelected(character: string, fontName: string): boolean {
-    return this.selectedFonts[character] === fontName;
+  selectFont(index: number, character: string, { fontName, imageUrl }: FontItem): void {
+    this.fontSelected.emit({ index, font: { character, fontName, imageUrl } });
   }
 
-  // 獲取當前選中的所有字體
-  getSelectedFonts(): { [key: string]: string } {
-    return this.selectedFonts;
+  isSelected(index: number, fontName: string): boolean {
+    return this.selections()[index]?.fontName === fontName;
   }
 }

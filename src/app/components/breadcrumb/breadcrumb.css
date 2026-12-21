@@ -43,7 +43,7 @@
 }
 
 .breadcrumb-separator {
-  color: var(--border-color); /* 使用主題變量替代 text-gray-400 */
+  color: var(--ink-3);
 }
 
 /* 修復圖標大小 - 分隔符圖標 */

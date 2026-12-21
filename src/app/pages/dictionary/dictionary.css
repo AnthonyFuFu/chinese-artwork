@@ -1,28 +1,71 @@
 .dictionary-container {
-  max-width: var(--container-max);
+  max-width: 1240px;
   margin: 0 auto;
-  /* 右側預留集字格把手的空間 */
-  padding: clamp(1.25rem, 3vw, 2.25rem) calc(var(--gutter) + 28px) 3rem var(--gutter);
+  padding: 0 var(--gutter);
 }
 
-.page-head {
-  margin-bottom: clamp(1rem, 2.5vw, 1.75rem);
+.progress {
+  flex-shrink: 0;
+  margin: 0;
+  color: var(--ink-3);
+  font-size: var(--text-sm);
+  font-variant-numeric: tabular-nums;
 }
 
-.page-title {
+.progress strong {
+  color: var(--seal);
+  font-size: 1.5rem;
+  font-weight: 700;
+}
+
+app-character-row {
+  display: block;
+  margin-top: 16px;
+}
+
+/* ---------- 尚未搜尋 / 查無漢字 ---------- */
+.empty {
+  padding: clamp(4rem, 16vh, 9rem) 1.5rem 2rem;
+  text-align: center;
+}
+
+.empty-title {
   margin: 0;
   color: var(--ink);
   font-family: var(--font-brush);
-  font-size: clamp(1.75rem, 1.3rem + 1.6vw, 2.5rem);
-  font-weight: 900;
-  letter-spacing: 0.06em;
-  line-height: 1.2;
+  font-size: var(--text-xl);
+  font-weight: 700;
 }
 
-.page-desc {
-  margin: 0.5rem 0 0;
-  max-width: 40em;
+.empty-desc {
+  margin: 0.5rem 0 1.25rem;
   color: var(--ink-3);
   font-size: var(--text-sm);
-  line-height: 1.7;
+}
+
+.examples {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin-bottom: 2rem;
+}
+
+.example {
+  display: inline-flex;
+  align-items: center;
+  height: 40px;
+  padding: 0 18px;
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+  box-shadow: var(--shadow-sm);
+  color: var(--ink);
+  font-family: var(--font-brush);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-decoration: none;
+}
+
+.example:hover {
+  color: var(--seal);
 }
