@@ -7,7 +7,7 @@
     "build": "ng build",
     "watch": "ng build --watch --configuration development",
     "test": "ng test",
-    "serve:ssr:chinese_artwork": "node dist/chinese_artwork/server/server.mjs"
+    "serve:ssr:chinese-artwork": "node dist/chinese-artwork/server/server.mjs"
   },
   "prettier": {
     "printWidth": 100,

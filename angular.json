@@ -7,7 +7,7 @@
   },
   "newProjectRoot": "projects",
   "projects": {
-    "chinese_artwork": {
+    "chinese-artwork": {
       "projectType": "application",
       "schematics": {},
       "root": "",
@@ -68,10 +68,10 @@
           "builder": "@angular/build:dev-server",
           "configurations": {
             "production": {
-              "buildTarget": "chinese_artwork:build:production"
+              "buildTarget": "chinese-artwork:build:production"
             },
             "development": {
-              "buildTarget": "chinese_artwork:build:development"
+              "buildTarget": "chinese-artwork:build:development"
             }
           },
           "defaultConfiguration": "development"

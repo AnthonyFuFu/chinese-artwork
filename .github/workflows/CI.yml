@@ -30,13 +30,13 @@ jobs:
         run: npm ci
 
       - name: Build Angular site
-        run: npm run build -- --output-mode=static --base-href=/chinese_artwork_angular/
+        run: npm run build -- --output-mode=static --base-href=/chinese-artwork/
 
       - name: Prepare and check site
         run: |
           set -eux
 
-          SITE_DIR="dist/chinese_artwork/browser"
+          SITE_DIR="dist/chinese-artwork/browser"
 
           # 列出建置產物，方便確認 Angular 實際輸出的路徑
           find "$SITE_DIR" -maxdepth 3 -type f | sort
@@ -54,7 +54,7 @@ jobs:
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v5
         with:
-          path: dist/chinese_artwork/browser
+          path: dist/chinese-artwork/browser
 
   deploy:
     needs: build
@@ -75,7 +75,7 @@ jobs:
         id: deployment
         uses: actions/deploy-pages@v5
 
-  # 部署成功後打上自定義版本 Git tag，規則與 holidayDessert 相同（master → 1.0.N）
+  # 部署成功後打上自定義版本 Git tag，規則與 HolidayDessert 相同（master → 1.0.N）
   # 前端部署到 GitHub Pages，不建置 Docker image
   release:
     needs: deploy

@@ -1,10 +1,10 @@
 <div align="center">
 
-# 🅰️ chinese_artwork_angular（中華書畫藝術網・前台）
+# 🅰️ chinese-artwork（中華書畫藝術網・前台）
 
 **以 Angular 21 打造的書畫藝術網站前台：書法集字、最新消息、深淺色主題，支援 SSR 預渲染**
 
-[![CI](https://github.com/AnthonyFuFu/chinese_artwork_angular/actions/workflows/CI.yml/badge.svg)](https://github.com/AnthonyFuFu/chinese_artwork_angular/actions/workflows/CI.yml)
+[![CI](https://github.com/AnthonyFuFu/chinese-artwork/actions/workflows/CI.yml/badge.svg)](https://github.com/AnthonyFuFu/chinese-artwork/actions/workflows/CI.yml)
 [![Angular](https://img.shields.io/badge/Angular-21-DD0031?logo=angular&logoColor=white)](https://angular.dev/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
 [![Angular Material](https://img.shields.io/badge/Angular_Material-21-757575?logo=materialdesign&logoColor=white)](https://material.angular.dev/)
@@ -12,8 +12,8 @@
 [![RxJS](https://img.shields.io/badge/RxJS-7-B7178C?logo=reactivex&logoColor=white)](https://rxjs.dev/)
 [![Vitest](https://img.shields.io/badge/Vitest-測試-6E9F18?logo=vitest&logoColor=white)](https://vitest.dev/)
 
-🌐 線上預覽：[anthonyfufu.github.io/chinese_artwork_angular](https://anthonyfufu.github.io/chinese_artwork_angular/) ・
-🔗 後端專案：[chineseArtwork](https://github.com/AnthonyFuFu/chineseArtwork)
+🌐 線上預覽：[anthonyfufu.github.io/chinese-artwork](https://anthonyfufu.github.io/chinese-artwork/) ・
+🔗 後端專案：[ChineseArtwork](https://github.com/AnthonyFuFu/ChineseArtwork)
 
 [功能特色](#-功能特色) ・
 [技術亮點](#-技術亮點) ・
@@ -41,7 +41,7 @@
 
 > 部首與筆畫資料取自 [Unicode Unihan Database](https://www.unicode.org/charts/unihan.html)，常用字範圍為 Big5 第一級常用字。
 >
-> 🚧 目前資料（字形、藝術家、作品）以前端資料為主，之後改接 [chineseArtwork](https://github.com/AnthonyFuFu/chineseArtwork) 的 Web API。
+> 🚧 目前資料（字形、藝術家、作品）以前端資料為主，之後改接 [ChineseArtwork](https://github.com/AnthonyFuFu/ChineseArtwork) 的 Web API。
 
 ## 🧠 技術亮點
 
@@ -109,8 +109,8 @@ Set-ExecutionPolicy -Scope CurrentUser -ExecutionPolicy RemoteSigned
 | 指令 | 說明 |
 |------|------|
 | `npm start` | 啟動開發伺服器（熱重載） |
-| `npm run build` | 正式建置，輸出到 `dist/chinese_artwork/` |
-| `npm run serve:ssr:chinese_artwork` | 以 Node 啟動 SSR 伺服器 |
+| `npm run build` | 正式建置，輸出到 `dist/chinese-artwork/` |
+| `npm run serve:ssr:chinese-artwork` | 以 Node 啟動 SSR 伺服器 |
 | `npm test` | 以 Vitest 執行單元測試 |
 | `npx ng generate component <name>` | 產生新元件 |
 
@@ -130,6 +130,6 @@ export const environment = {
 push 到 `master` 時，[`.github/workflows/CI.yml`](.github/workflows/CI.yml) 會自動：
 
 1. `npm ci` 安裝套件
-2. 以 `--output-mode=static --base-href=/chinese_artwork_angular/` 建置成純靜態網站
+2. 以 `--output-mode=static --base-href=/chinese-artwork/` 建置成純靜態網站
 3. 複製 `index.html` 為 `404.html`，讓重新整理內頁時仍能回到 Angular 路由
 4. 上傳並部署到 GitHub Pages
