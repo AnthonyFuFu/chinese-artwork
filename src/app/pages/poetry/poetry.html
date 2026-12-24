@@ -1,0 +1,59 @@
+<div class="poetry-page">
+  <header class="ws-head">
+    <div>
+      <h1 class="ws-title">詩詞選字</h1>
+      <p class="ws-desc">選朝代、選作者，點一首詩，整首的字就會帶到字典。</p>
+    </div>
+  </header>
+
+  <app-load-state [data]="data"></app-load-state>
+
+  @if (dynasty(); as current) {
+    <nav class="dynasties glass" aria-label="朝代">
+      @for (item of dynasties(); track item.id) {
+        <a class="dynasty" routerLink="." [queryParams]="{ dynasty: item.id, author: null }" queryParamsHandling="merge"
+           [class.active]="item === current" [attr.aria-current]="item === current ? 'true' : null">{{ item.name }}</a>
+      }
+    </nav>
+    <p class="dynasty-desc">{{ current.description }}</p>
+
+    <div class="columns">
+      <nav class="authors" [attr.aria-label]="current.name + '的作者'">
+        @for (item of current.authors; track item.id) {
+          <a class="author" routerLink="." [queryParams]="{ dynasty: current.id, author: item.id }" queryParamsHandling="merge"
+             [class.active]="item === author()" [attr.aria-current]="item === author() ? 'true' : null">
+            <span>{{ item.name }}</span>
+            <span class="author-count" [attr.aria-label]="item.poems.length + ' 首'">{{ item.poems.length }}</span>
+          </a>
+        }
+      </nav>
+
+      @if (author(); as poet) {
+        <section class="works" [attr.aria-label]="poet.name + '的詩詞'">
+          <header class="poet">
+            <h2 class="poet-name">{{ poet.name }}</h2>
+            @if (aliases()) {
+              <p class="poet-alias">{{ aliases() }}</p>
+            }
+            <p class="poet-desc">{{ poet.description }}</p>
+          </header>
+
+          <div class="poems">
+            @for (poem of poet.poems; track poem.id) {
+              <a class="poem" routerLink="/dictionary/character" [queryParams]="{ q: textOf(poem) }" queryParamsHandling="merge">
+                <span class="poem-head">
+                  <strong class="poem-title">{{ poem.title }}</strong>
+                  @if (poem.category) {
+                    <span class="poem-category">{{ poem.category }}</span>
+                  }
+                </span>
+                <span class="poem-text">{{ poem.content }}</span>
+                <span class="ui-link">帶到查字<mat-icon aria-hidden="true">arrow_forward</mat-icon></span>
+              </a>
+            }
+          </div>
+        </section>
+      }
+    </div>
+  }
+</div>

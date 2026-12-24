@@ -5,8 +5,9 @@ import { RouterTestingHarness } from '@angular/router/testing';
 
 import { Dictionary } from './dictionary';
 
-// jsdom 沒有 ResizeObserver
+// jsdom 沒有 ResizeObserver 與 IntersectionObserver
 globalThis.ResizeObserver ??= class { observe() {} unobserve() {} disconnect() {} } as never;
+globalThis.IntersectionObserver ??= class { observe() {} unobserve() {} disconnect() {} } as never;
 
 describe('Dictionary', () => {
   let harness: RouterTestingHarness;

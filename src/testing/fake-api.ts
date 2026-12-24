@@ -27,6 +27,13 @@ const RESPONSES: Record<string, (params: URLSearchParams) => unknown> = {
     { id: 1, title: '祭姪文稿', category: 'calligraphy', categoryName: '字畫', creator: '顏真卿', era: '唐', medium: '紙本行書', dimension: null, collection: '故宮', imageUrl: null },
     { id: 2, title: '鬥彩雞缸杯', category: 'ceramics', categoryName: '陶瓷', creator: '景德鎮窯', era: '明', medium: '瓷', dimension: null, collection: null, imageUrl: null },
   ],
+  '/api/poetry': () => [
+    { id: 1, name: '周', description: null, authors: [{ id: 5, name: '詩經', courtesyName: null, pseudonymName: null, description: null, poems: [{ id: 5, title: '關雎', content: '關關雎鳩，在河之洲。', category: null }] }] },
+    { id: 4, name: '唐', description: '詩', authors: [
+      { id: 1, name: '李白', courtesyName: '太白', pseudonymName: '青蓮居士', description: '詩仙', poems: [{ id: 1, title: '靜夜思', content: '床前明月光，疑是地上霜。\n舉頭望明月，低頭思故鄉。', category: '思鄉' }] },
+      { id: 2, name: '杜甫', courtesyName: '子美', pseudonymName: null, description: '詩聖', poems: [{ id: 2, title: '春望', content: '國破山河在', category: null }, { id: 3, title: '登高', content: '風急天高猿嘯哀', category: null }] },
+    ] },
+  ],
   '/api/dictionary/styles': () => ['甲骨', '小篆'],
   '/api/dictionary/characters': (params) =>
     [...(params.get('q') ?? '')]

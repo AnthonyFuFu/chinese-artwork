@@ -6,4 +6,5 @@ export const DICTIONARY_ROUTES: Routes = [
   { path: '', pathMatch: 'full', redirectTo: ROUTE_URL.CHARACTER },
   { path: ROUTE_URL.CHARACTER, component: Dictionary }, // 字典 /dictionary/character
   { path: ROUTE_URL.RADICAL, loadComponent: () => import('../radical/radical').then(c => c.Radical) }, // 部首 /dictionary/radical
+  { path: ROUTE_URL.POETRY, loadComponent: () => import('../poetry/poetry').then(c => c.Poetry) }, // 詩詞 /dictionary/poetry
 ];

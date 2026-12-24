@@ -1,0 +1,23 @@
+<article class="artist-card">
+  <div class="portrait" [class]="'portrait--' + artist().period">
+    @if (artist().imageUrl && !imageFailed()) {
+      <img [src]="artist().imageUrl" [alt]="artist().name" loading="lazy" (error)="imageFailed.set(true)" />
+    } @else {
+      <span class="surname" aria-hidden="true">{{ artist().name.charAt(0) }}</span>
+    }
+  </div>
+  <div class="body">
+    <p class="meta">{{ artist().era }}</p>
+    <h3 class="name">{{ artist().name }}</h3>
+    <p class="field">{{ artist().field }}</p>
+    <p class="bio">{{ artist().bio }}</p>
+    @if (artist().works.length > 0) {
+      <p class="works">
+        <span class="works-label">代表作</span>
+        @for (work of artist().works; track work) {
+          <span>《{{ work }}》</span>
+        }
+      </p>
+    }
+  </div>
+</article>

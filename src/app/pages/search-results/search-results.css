@@ -1,0 +1,25 @@
+.list-section {
+  padding-top: clamp(2.5rem, 6vw, 4.5rem);
+}
+
+.artists {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr));
+  gap: clamp(16px, 2vw, 24px);
+}
+
+.artworks {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr));
+  gap: clamp(16px, 2vw, 24px);
+}
+
+.none {
+  padding-top: clamp(2.5rem, 6vw, 4.5rem);
+  color: var(--ink-2);
+  text-align: center;
+}
+
+.none .ui-link {
+  margin: 0 12px;
+}

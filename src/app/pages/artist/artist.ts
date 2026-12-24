@@ -1,8 +1,9 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, computed, inject } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute } from '@angular/router';
 import { map } from 'rxjs';
 import { FilterOption } from '../../common/models/item';
+import { ArtistCard } from '../../components/artist-card/artist-card';
 import { FilterTabs } from '../../components/filter-tabs/filter-tabs';
 import { LoadState } from '../../components/load-state/load-state';
 import { PageHero } from '../../components/page-hero/page-hero';
@@ -10,7 +11,7 @@ import { ContentService } from '../../services/content.service';
 
 @Component({
   selector: 'app-artist',
-  imports: [PageHero, FilterTabs, LoadState],
+  imports: [PageHero, ArtistCard, FilterTabs, LoadState],
   templateUrl: './artist.html',
   styleUrl: './artist.css',
 })
@@ -35,11 +36,4 @@ export class Artist {
   readonly artists = computed(() =>
     this.data.value().filter((item) => !this.period() || item.period === this.period()),
   );
-
-  /** 圖片載入失敗的項目，改顯示姓氏大字 */
-  readonly brokenImages = signal<string[]>([]);
-
-  onImageError(id: string): void {
-    this.brokenImages.update((ids) => [...ids, id]);
-  }
 }

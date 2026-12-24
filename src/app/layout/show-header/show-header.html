@@ -14,10 +14,11 @@
       </ul>
     </nav>
 
-    <label class="search">
+    <form class="search" role="search" action="search" (submit)="onSearch($event, box)">
       <mat-icon aria-hidden="true">search</mat-icon>
-      <input type="search" placeholder="搜尋藝術品或藝術家" aria-label="搜尋藝術品或藝術家" />
-    </label>
+      <input #box type="search" name="q" enterkeyhint="search" autocomplete="off" [value]="keyword()"
+             placeholder="搜尋藝術品或藝術家" aria-label="搜尋藝術品或藝術家" />
+    </form>
 
     <button type="button" class="menu-btn ui-icon-btn" (click)="toggleMenu()"
             [attr.aria-expanded]="menuOpen()" aria-controls="mobile-menu"
@@ -28,10 +29,11 @@
 
   <!-- 行動版下拉選單 -->
   <div id="mobile-menu" class="sheet glass glass--thick" [attr.aria-hidden]="!menuOpen()" [attr.inert]="menuOpen() ? null : ''">
-    <label class="search search--sheet">
+    <form class="search search--sheet" role="search" action="search" (submit)="onSearch($event, sheetBox)">
       <mat-icon aria-hidden="true">search</mat-icon>
-      <input type="search" placeholder="搜尋藝術品或藝術家" aria-label="搜尋藝術品或藝術家" />
-    </label>
+      <input #sheetBox type="search" name="q" enterkeyhint="search" autocomplete="off" [value]="keyword()"
+             placeholder="搜尋藝術品或藝術家" aria-label="搜尋藝術品或藝術家" />
+    </form>
     <ul class="sheet-list">
       <li><a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{exact: true}" (click)="closeMenu()">首頁<mat-icon>chevron_right</mat-icon></a></li>
       <li><a routerLink="/artist" routerLinkActive="active" (click)="closeMenu()">藝術家<mat-icon>chevron_right</mat-icon></a></li>

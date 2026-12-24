@@ -4,7 +4,7 @@ import { Main } from './layout/main/main';
 import { Show } from './layout/show/show';
 
 export const routes: Routes = [
-    // 展示頁：首頁、藝術家、作品
+    // 展示頁：首頁、藝術家、作品、搜尋
     {
         path: '',
         component: Show,
@@ -26,6 +26,10 @@ export const routes: Routes = [
                 loadChildren: () => import('./pages/artwork/artwork.routes').then(m => m.ARTWORK_ROUTES), // 懶加載 Artwork 模塊
             },
             {
+                path: ROUTE_URL.SEARCH,
+                loadComponent: () => import('./pages/search-results/search-results').then(c => c.SearchResults)
+            },
+            {
                 path: `${ROUTE_URL.NEWS}/:id`,
                 data: { collection: ROUTE_URL.NEWS },
                 loadComponent: () => import('./pages/article/article').then(c => c.Article)
@@ -37,7 +41,7 @@ export const routes: Routes = [
             }
         ]
     },
-	// 工作區：字典、部首與帳號
+	// 工作區：字典、部首、詩詞與帳號
 	{
 	    path: '',
 	    component: Main,

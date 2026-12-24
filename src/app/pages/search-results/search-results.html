@@ -1,0 +1,57 @@
+<app-page-hero
+  subtitle="搜尋"
+  [title]="query() ? '「' + query() + '」' : '想找什麼？'"
+  [description]="summary()"
+  glyph="尋"></app-page-hero>
+
+@if (query()) {
+  @if (artistData.loading() || artistData.failed()) {
+    <app-load-state [data]="artistData"></app-load-state>
+  }
+  @if (artworkData.loading() || artworkData.failed()) {
+    <app-load-state [data]="artworkData"></app-load-state>
+  }
+
+  @if (artists().length > 0) {
+    <section class="list-section">
+      <div class="ui-container">
+        <header class="ui-section-head">
+          <div>
+            <p class="ui-eyebrow">ARTISTS</p>
+            <h2 class="ui-section-title">藝術家</h2>
+          </div>
+        </header>
+        <div class="artists">
+          @for (artist of artists(); track artist.id) {
+            <app-artist-card [artist]="artist"></app-artist-card>
+          }
+        </div>
+      </div>
+    </section>
+  }
+
+  @if (artworks().length > 0) {
+    <section class="list-section">
+      <div class="ui-container">
+        <header class="ui-section-head">
+          <div>
+            <p class="ui-eyebrow">COLLECTION</p>
+            <h2 class="ui-section-title">作品</h2>
+          </div>
+        </header>
+        <div class="artworks">
+          @for (artwork of artworks(); track artwork.id) {
+            <app-artwork-card [artwork]="artwork"></app-artwork-card>
+          }
+        </div>
+      </div>
+    </section>
+  }
+
+  @if (ready() && artists().length === 0 && artworks().length === 0) {
+    <div class="ui-container none">
+      <p>沒有符合的藝術家或作品，換個關鍵字試試，或直接瀏覽：</p>
+      <p><a class="ui-link" routerLink="/artist">全部藝術家</a><a class="ui-link" routerLink="/artwork">全部作品</a></p>
+    </div>
+  }
+}

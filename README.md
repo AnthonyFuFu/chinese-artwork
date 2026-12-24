@@ -32,14 +32,16 @@
 | 🏠 | **首頁** | Owl Carousel 輪播橫幅、最新消息與精選專題（活動 / 消息 / 展覽 / 更新分類），每篇都有詳細頁（`/news/:id`、`/featured/:id`），圖片載入失敗自動替換預設圖 |
 | ✍️ | **書法集字** | 在搜尋框輸入文字，每個字依序往下列出；為每列挑選書體（甲骨、金文、小篆…），第幾列就填入集字格的第幾格，重複的字也能各自選擇 |
 | 🔍 | **部首檢字** | 依筆畫瀏覽 214 部首或輸入一個字反查，收集要寫的字後一次帶到字典 |
+| 📜 | **詩詞選字** | 依朝代 → 作者瀏覽從《詩經》到清代的名詩（`/dictionary/poetry`），點一首就把整首的字帶到字典 |
 | 🔲 | **集字格產生器** | 自訂列數、行數與空白行，可選十字格 / 九宮格與 1:1、1:1.5、1:2 寬高比；寬螢幕時停靠在右側不遮住內容，可拖曳調整寬度、收合、Ctrl + 滾輪縮放 |
 | 🖼️ | **藝術家 / 作品** | 與首頁同風格的展示頁，可依時期（`?period=`）或類別（`?category=`）篩選 |
+| 🔎 | **站內搜尋** | 頁首搜尋框可用姓名、作品、朝代、典藏地等關鍵字找藝術家與作品（`/search?q=`），以空白分隔多個關鍵字 |
 | 💬 | **浮動客服視窗** | 可拖曳移動、自動捲到最新訊息、Enter 送出（目前為模擬回覆） |
 | 🎨 | **七種色調** | 橘、白、藍、紫、粉、石青石綠、暗色，於帳號設定點選即套用全站，記在 `localStorage` 且首次繪製前就套用 |
 | 📑 | **可收合側邊選單** | 依螢幕寬度自動收合，收合狀態一併保存；麵包屑隨路由自動更新 |
 | 🧑 | **帳號** | 編輯個人資料與頭像（`/profile`）、色調與集字格預設值（`/settings`），目前存在瀏覽器 |
 
-> 字形圖片、部首、藝術家、作品、最新消息與橫幅都來自 [ChineseArtwork](https://github.com/AnthonyFuFu/ChineseArtwork) 的 Web API；個人資料與偏好設定存在瀏覽器，客服視窗為模擬回覆。
+> 字形圖片、部首、詩詞、藝術家、作品、最新消息與橫幅都來自 [ChineseArtwork](https://github.com/AnthonyFuFu/ChineseArtwork) 的 Web API；個人資料與偏好設定存在瀏覽器，客服視窗為模擬回覆。
 
 ## 🧠 技術亮點
 
@@ -73,9 +75,9 @@ src/
 │   ├── app.routes.server.ts     # 每個路由的渲染模式（Prerender / Client）
 │   ├── common/                  # 路由常數、型別定義
 │   ├── layout/                  # 版面：show（展示頁）、main（工作區）、header、footer、left-side-bar
-│   ├── pages/                   # 頁面：index、artist、artwork、dictionary
+│   ├── pages/                   # 頁面：index、artist、artwork、search-results、dictionary、radical、poetry
 │   ├── components/              # banner、card、news、character-row、poem-grid、chat、search、user、breadcrumb
-│   └── services/                # api、member、menu、search
+│   └── services/                # api、character、content、poetry、account、menu、theme
 ├── environments/                # 後端 API 位址
 ├── main.ts / main.server.ts     # 瀏覽器 / 伺服器進入點
 ├── server.ts                    # SSR Express 伺服器

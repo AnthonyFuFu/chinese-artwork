@@ -8,6 +8,8 @@ export enum ROUTE_URL {
   GALLERY = 'gallery',
   CHARACTER = 'character',
   RADICAL = 'radical',
+  POETRY = 'poetry',
+  SEARCH = 'search',
   NEWS = 'news',
   FEATURED = 'featured',
   PROFILE = 'profile',

@@ -32,6 +32,12 @@ export class MenuService {
       link: '/dictionary/radical', 
       description: '依部首找字'
     },
+    { 
+      icon: 'history_edu', 
+      label: '詩詞', 
+      link: '/dictionary/poetry', 
+      description: '依朝代與作者選一首詩'
+    },
     // { 
     //   icon: 'book', 
     //   label: '辭典', 

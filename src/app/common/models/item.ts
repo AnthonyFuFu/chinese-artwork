@@ -74,13 +74,6 @@ export interface MemberItem {
     avatarUrl: string;
 }
 
-export interface Member {
-  MEM_ID: number;
-  MEM_NAME: string;
-  MEM_ACCOUNT: string;
-  MEM_PASSWORD: string;
-}
-
 export interface BannerItem {
   id: string;
   title: string;
@@ -131,6 +124,30 @@ export interface ArtworkItem {
 export interface ArticleItem extends NewsItem {
   /** 內文段落 */
   body: string[];
+}
+
+export interface PoemItem {
+  id: number;
+  title: string;
+  /** 一行一聯，詞曲以段落分行 */
+  content: string;
+  category: string | null;
+}
+
+export interface PoetItem {
+  id: number;
+  name: string;
+  courtesyName: string | null;
+  pseudonymName: string | null;
+  description: string | null;
+  poems: PoemItem[];
+}
+
+export interface DynastyItem {
+  id: number;
+  name: string;
+  description: string | null;
+  authors: PoetItem[];
 }
 
 export interface RadicalItem {

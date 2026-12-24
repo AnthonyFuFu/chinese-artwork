@@ -1,0 +1,21 @@
+<article class="artwork-card">
+  <div class="cover" [class]="'cover--' + artwork().category">
+    @if (artwork().imageUrl && !imageFailed()) {
+      <img [src]="artwork().imageUrl" [alt]="artwork().title" loading="lazy" (error)="imageFailed.set(true)" />
+    } @else {
+      <span class="slip" aria-hidden="true">{{ artwork().title }}</span>
+    }
+    <span class="type ui-tag">{{ artwork().categoryName }}</span>
+  </div>
+  <div class="body">
+    <p class="meta">{{ artwork().era }}</p>
+    <h3 class="title">{{ artwork().title }}</h3>
+    <p class="creator">{{ artwork().creator }}</p>
+    <p class="detail">
+      {{ artwork().medium ?? artwork().dimension }}
+      @if (artwork().collection) {
+        <br>{{ artwork().collection }}藏
+      }
+    </p>
+  </div>
+</article>
