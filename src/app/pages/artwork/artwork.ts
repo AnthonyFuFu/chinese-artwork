@@ -1,39 +1,46 @@
-import { Component, computed, inject } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute } from '@angular/router';
-import { map } from 'rxjs';
-import { ARTWORKS } from '../../common/data/artworks';
 import { FilterOption } from '../../common/models/item';
 import { FilterTabs } from '../../components/filter-tabs/filter-tabs';
+import { LoadState } from '../../components/load-state/load-state';
 import { PageHero } from '../../components/page-hero/page-hero';
+import { ContentService } from '../../services/content.service';
 
 @Component({
   selector: 'app-artwork',
-  imports: [PageHero, FilterTabs],
+  imports: [PageHero, FilterTabs, LoadState],
   templateUrl: './artwork.html',
   styleUrl: './artwork.css',
 })
 export class Artwork {
-  readonly categoryOptions: FilterOption[] = [
+  readonly data = inject(ContentService).artworks;
+
+  /** 有作品的分類，順序依作品出現的先後 */
+  readonly categoryOptions = computed<FilterOption[]>(() => [
     { value: null, label: '全部' },
-    { value: 'painting', label: '繪畫' },
-    { value: 'calligraphy', label: '書法' },
-    { value: 'ceramics', label: '陶瓷' },
-    { value: 'sculpture', label: '雕塑' },
-  ];
+    ...Array.from(
+      new Map(this.data.value().map(({ category, categoryName }) => [category, categoryName])),
+      ([value, label]) => ({ value, label }),
+    ),
+  ]);
+
+  private readonly params = toSignal(inject(ActivatedRoute).queryParamMap);
 
   /** 目前的篩選條件，來自網址 ?category=；無法辨識時視為「全部」 */
-  readonly category = toSignal(
-    inject(ActivatedRoute).queryParamMap.pipe(
-      map((params) => params.get('category')),
-      map((value) => (this.categoryOptions.some((option) => option.value === value) ? value : null)),
-    ),
-    { initialValue: null },
+  readonly category = computed(() => {
+    const value = this.params()?.get('category') ?? null;
+    return this.categoryOptions().some((option) => option.value === value) ? value : null;
+  });
+
+  readonly artworks = computed(() =>
+    this.data.value().filter((item) => !this.category() || item.category === this.category()),
   );
 
-  readonly artworks = computed(() => ARTWORKS.filter((item) => !this.category() || item.category === this.category()));
+  /** 圖片載入失敗的項目，改顯示題簽封面 */
+  readonly brokenImages = signal<string[]>([]);
 
-  categoryLabel(category: string): string {
-    return this.categoryOptions.find((option) => option.value === category)?.label ?? '';
+  onImageError(id: string): void {
+    this.brokenImages.update((ids) => [...ids, id]);
   }
 }

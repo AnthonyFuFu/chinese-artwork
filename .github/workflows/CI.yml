@@ -45,7 +45,8 @@ jobs:
           test -f "$SITE_DIR/index.html"
 
           # 提供 GitHub Pages 的路由 fallback
-          cp "$SITE_DIR/index.html" "$SITE_DIR/404.html"
+          # 用沒有預渲染內容的外殼，直接開啟其他網址時才不會先閃過首頁
+          cp "$SITE_DIR/index.csr.html" "$SITE_DIR/404.html"
 
           # 顯示部署資料夾大小
           du -sh "$SITE_DIR"

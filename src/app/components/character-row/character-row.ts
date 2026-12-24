@@ -17,6 +17,8 @@ export class CharacterRow {
   readonly characters = input.required<CharacterItem[]>();
   /** 各列目前選到的字形，索引與 characters 對應 */
   readonly selections = input<(FontSelection | null)[]>([]);
+  /** 某一列沒有字形時顯示的說明 */
+  readonly emptyText = input('字典還沒有收錄這個字');
 
   /** 以列的索引（而非文字）識別，重複的字才能各自選擇 */
   readonly fontSelected = output<{ index: number; font: FontSelection }>();

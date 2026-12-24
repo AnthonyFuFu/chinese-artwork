@@ -13,10 +13,13 @@
 
   <app-character-search [(selected)]="categories"></app-character-search>
 
-  @if (characters().length > 0) {
+  @if (characters().length > 0 && (data.loading() || data.failed())) {
+    <app-load-state [data]="data"></app-load-state>
+  } @else if (characters().length > 0) {
     <app-character-row
       [characters]="rows()"
       [selections]="selections()"
+      [emptyText]="categories().length > 0 ? '沒有符合書體篩選的字形' : '字典還沒有收錄這個字'"
       (fontSelected)="onFontSelected($event)"></app-character-row>
   } @else {
     <div class="empty">

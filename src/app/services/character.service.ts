@@ -1,25 +1,6 @@
-import { Injectable, signal } from '@angular/core';
-import { CharacterItem, FontSelection } from '../common/models/item';
-
-/** 每個字可選的字形（假資料，之後改由 API 提供） */
-const FONT_STYLES: { category: string; fontName: string }[] = [
-  { category: '篆書', fontName: '小篆' },
-  { category: '篆書', fontName: '大篆' },
-  { category: '隸書', fontName: '漢隸' },
-  { category: '隸書', fontName: '曹魏隸' },
-  { category: '草書', fontName: '章草' },
-  { category: '草書', fontName: '今草' },
-  { category: '草書', fontName: '章草(2)' },
-  { category: '草書', fontName: '今草(2)' },
-  { category: '草書', fontName: '章草(3)' },
-  { category: '草書', fontName: '今草(3)' },
-  { category: '草書', fontName: '章草(4)' },
-  { category: '草書', fontName: '今草(4)' },
-  { category: '楷書', fontName: '魏碑' },
-  { category: '楷書', fontName: '唐楷' },
-  { category: '行書', fontName: '行楷' },
-  { category: '行書', fontName: '行草' },
-];
+import { Injectable, Signal, computed, signal } from '@angular/core';
+import { CharacterItem, FontItem, FontSelection, RadicalItem } from '../common/models/item';
+import { ApiData, ApiService } from './api.service';
 
 /** 取出文字中的漢字，保留順序與重複；標點、空白與其他文字略過 */
 export function splitHan(text: string): string[] {
@@ -29,24 +10,41 @@ export function splitHan(text: string): string[] {
 @Injectable({
   providedIn: 'root'
 })
-export class CharacterService {
+export class CharacterService extends ApiService {
   /** 勾選的字體分類，空陣列代表全部；放在 service 的理由同下 */
   readonly categories = signal<string[]>([]);
 
   /** 每一列選到的字形；放在 service 以便在字典與部首頁之間往返時保留 */
   readonly selections = signal<(FontSelection | null)[]>([]);
 
+  /** 字典收錄的書體，用於篩選 */
+  readonly styles = this.load<string[]>(() => 'api/dictionary/styles', []);
+
+  /** 214 部首與所屬的字 */
+  readonly radicals = this.load<RadicalItem[]>(() => 'api/dictionary/radicals', []);
+
   /**
-   * 將搜尋文字拆成逐字的查詢結果。
-   * 依輸入順序排列、重複的字各自保留一筆。
+   * 將搜尋文字拆成逐字的查詢結果，文字改變時自動重新查詢；須在 injection context 呼叫。
+   * 依輸入順序排列、重複的字各自保留一筆；字典沒有收錄的字，fonts 為空陣列。
    */
-  search(text: string): CharacterItem[] {
-    return splitHan(text).map((character) => ({
-      character,
-      fonts: FONT_STYLES.map((style) => ({
-        ...style,
-        imageUrl: `https://dummyimage.com/100x100/f0f0f0/000000&text=${encodeURIComponent(character)}+${encodeURIComponent(style.fontName)}`,
-      })),
-    }));
+  search(text: Signal<string>): ApiData<CharacterItem[]> {
+    const characters = computed(() => splitHan(text()));
+    const data = this.load<CharacterItem[]>(() => {
+      const unique = [...new Set(characters())].join('');
+      return unique ? `api/dictionary/characters?q=${encodeURIComponent(unique)}` : null;
+    }, []);
+    const fonts = computed(
+      () =>
+        new Map(
+          data.value().map((item) => [
+            item.character,
+            item.fonts.map((font): FontItem => ({ ...font, imageUrl: this.imageUrl(font.imageUrl)! })),
+          ]),
+        ),
+    );
+    return {
+      ...data,
+      value: computed(() => characters().map((character) => ({ character, fonts: fonts().get(character) ?? [] }))),
+    };
   }
 }

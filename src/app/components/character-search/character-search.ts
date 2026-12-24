@@ -1,5 +1,6 @@
-import { Component, model } from '@angular/core';
+import { Component, inject, model } from '@angular/core';
 import { MatIconModule } from '@angular/material/icon';
+import { CharacterService } from '../../services/character.service';
 import { Search } from '../search/search';
 
 @Component({
@@ -10,7 +11,8 @@ import { Search } from '../search/search';
   styleUrl: './character-search.css',
 })
 export class CharacterSearch {
-  readonly scriptStyles = ['篆書', '隸書', '草書', '楷書', '行書'];
+  /** 字典收錄的書體，由 API 提供 */
+  readonly scriptStyles = inject(CharacterService).styles.value;
 
   /** 勾選的書體，可複選；空陣列代表全部 */
   readonly selected = model<string[]>([]);

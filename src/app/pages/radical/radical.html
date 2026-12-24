@@ -15,7 +15,7 @@
     <div class="strokes" role="group" aria-label="依部首筆畫篩選">
       <button type="button" class="stroke" [class.active]="strokes() === null"
               [attr.aria-pressed]="strokes() === null" (click)="strokes.set(null)">全部</button>
-      @for (group of strokeGroups; track group.strokes) {
+      @for (group of strokeGroups(); track group.strokes) {
         <button type="button" class="stroke" [class.active]="strokes() === group.strokes"
                 [attr.aria-pressed]="strokes() === group.strokes" [attr.aria-label]="group.label"
                 (click)="strokes.set(group.strokes)">{{ group.strokes }}</button>
@@ -24,9 +24,12 @@
   </div>
 
   @if (lookupMissed()) {
-    <p class="missed" role="status">常用字裡查不到這個字，請改用筆畫找部首。</p>
+    <p class="missed" role="status">字典裡查不到這個字，請改用筆畫找部首。</p>
   }
 
+  <app-load-state [data]="data"></app-load-state>
+
+  @if (selected(); as current) {
   <div class="columns">
     <div class="index">
       @for (group of visibleGroups(); track group.strokes) {
@@ -34,8 +37,8 @@
           <h2 class="stroke-title">{{ group.label }}</h2>
           <div class="tiles">
             @for (item of group.radicals; track item.radical) {
-              <button type="button" class="tile" [class.active]="item === selected()"
-                      [attr.aria-pressed]="item === selected()" (click)="select(item)">
+              <button type="button" class="tile" [class.active]="item === current"
+                      [attr.aria-pressed]="item === current" (click)="select(item)">
                 {{ item.radical }}
                 @if (item.variants) {
                   <span class="tile-variant">{{ item.variants }}</span>
@@ -47,22 +50,22 @@
       }
     </div>
 
-    <section class="detail" #detail [attr.aria-label]="selected().radical + '部的常用字'">
+    <section class="detail" #detail [attr.aria-label]="current.radical + '部的字'">
       <header class="detail-head">
-        <span class="detail-glyph" aria-hidden="true">{{ selected().radical }}</span>
+        <span class="detail-glyph" aria-hidden="true">{{ current.radical }}</span>
         <div>
-          <h2 class="detail-title">{{ selected().radical }}部</h2>
+          <h2 class="detail-title">{{ current.radical }}部</h2>
           <p class="detail-meta">
-            {{ selected().strokes }} 畫・{{ selected().count }} 個常用字
-            @if (selected().variants) {
-              <br>偏旁寫作 {{ selected().variants }}
+            {{ current.strokes }} 畫・{{ current.count }} 個字
+            @if (current.variants) {
+              <br>偏旁寫作 {{ current.variants }}
             }
           </p>
         </div>
       </header>
 
       <div class="detail-body">
-        @for (group of selected().groups; track group.strokes) {
+        @for (group of current.groups; track group.strokes) {
           <h3 class="extra">{{ group.strokes === 0 ? '部首本字' : '加 ' + group.strokes + ' 畫' }}</h3>
           <div class="characters">
             @for (character of group.characters; track character) {
@@ -71,11 +74,12 @@
             }
           </div>
         } @empty {
-          <p class="none">這個部首沒有常用字。</p>
+          <p class="none">字典還沒有收錄這個部首的字。</p>
         }
       </div>
     </section>
   </div>
+  }
 
   <div class="tray glass glass--thick" role="region" aria-label="要寫的字">
     <span class="tray-label">要寫的字</span>

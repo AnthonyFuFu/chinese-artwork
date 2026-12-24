@@ -3,53 +3,42 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { MatIconModule } from '@angular/material/icon';
 import { map } from 'rxjs';
-import { RADICALS_PER_STROKE, RADICAL_ROWS } from '../../common/data/radicals';
 import { RadicalItem } from '../../common/models/item';
-import { splitHan } from '../../services/character.service';
+import { LoadState } from '../../components/load-state/load-state';
+import { CharacterService, splitHan } from '../../services/character.service';
 
 const NUMERALS = ['一', '二', '三', '四', '五', '六', '七', '八', '九', '十', '十一', '十二', '十三', '十四', '十五', '十六', '十七'];
 
-/** 依筆畫分組的部首；RADICAL_ROWS 本身已按康熙部首（即筆畫）順序排列 */
-const STROKE_GROUPS = RADICALS_PER_STROKE.map((size, index) => {
-  const start = RADICALS_PER_STROKE.slice(0, index).reduce((sum, n) => sum + n, 0);
-  const radicals = RADICAL_ROWS.slice(start, start + size).map(([radical, variants, data]): RadicalItem => {
-    const groups = data
-      .split(' ')
-      .filter(Boolean)
-      .map((group) => ({ strokes: parseInt(group, 10), characters: splitHan(group) }));
-    return {
-      radical,
-      variants,
-      strokes: index + 1,
-      groups,
-      count: groups.reduce((sum, { characters }) => sum + characters.length, 0),
-    };
-  });
-  return { strokes: index + 1, label: `${NUMERALS[index]}畫`, radicals };
-});
-
-const RADICALS = STROKE_GROUPS.flatMap(({ radicals }) => radicals);
-
 @Component({
   selector: 'app-radical',
-  imports: [RouterLink, MatIconModule],
+  imports: [RouterLink, MatIconModule, LoadState],
   templateUrl: './radical.html',
   styleUrl: './radical.css',
 })
 export class Radical {
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
-  private readonly detail = viewChild.required<ElementRef<HTMLElement>>('detail');
+  private readonly detail = viewChild<ElementRef<HTMLElement>>('detail');
 
-  readonly strokeGroups = STROKE_GROUPS;
+  readonly data = inject(CharacterService).radicals;
+
+  /** 依筆畫分組的部首；API 已按康熙部首（即筆畫）順序排列 */
+  readonly strokeGroups = computed(() =>
+    NUMERALS.map((numeral, index) => ({
+      strokes: index + 1,
+      label: `${numeral}畫`,
+      radicals: this.data.value().filter(({ strokes }) => strokes === index + 1),
+    })),
+  );
 
   /** 篩選的筆畫數，null 為全部 */
   readonly strokes = signal<number | null>(null);
   readonly visibleGroups = computed(() =>
-    STROKE_GROUPS.filter((group) => this.strokes() === null || group.strokes === this.strokes()),
+    this.strokeGroups().filter((group) => this.strokes() === null || group.strokes === this.strokes()),
   );
 
-  readonly selected = signal<RadicalItem>(RADICALS.find(({ radical }) => radical === '水')!);
+  private readonly selectedRadical = signal('水');
+  readonly selected = computed(() => this.data.value().find(({ radical }) => radical === this.selectedRadical()));
 
   /** 反查：輸入一個字，找出它的部首 */
   readonly lookup = signal('');
@@ -61,11 +50,11 @@ export class Radical {
   });
   readonly pickedText = computed(() => this.picked().join(''));
 
-  select(radical: RadicalItem): void {
-    this.selected.set(radical);
+  select({ radical }: RadicalItem): void {
+    this.selectedRadical.set(radical);
     // 窄螢幕時字表排在部首表上方，捲過去才看得到結果
     if (window.matchMedia('(max-width: 1000px)').matches) {
-      this.detail().nativeElement.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      this.detail()?.nativeElement.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
   }
 
@@ -78,7 +67,7 @@ export class Radical {
     const character = splitHan(text).at(-1);
     const found =
       character &&
-      RADICALS.find(
+      this.data.value().find(
         ({ radical, variants, groups }) =>
           radical === character ||
           variants.includes(character) ||

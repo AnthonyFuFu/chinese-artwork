@@ -136,6 +136,8 @@
 }
 
 .font-sample img {
+  position: absolute; /* 高度以卡片為準，直長的字形才不會被裁掉 */
+  inset: 9%;
   width: 82%;
   height: 82%;
   object-fit: contain;
@@ -162,10 +164,11 @@
   text-overflow: ellipsis;
 }
 
-.font-category {
-  flex-shrink: 0;
+.no-fonts {
+  margin: 0;
+  padding: 2rem 0;
   color: var(--ink-3);
-  font-size: 11px;
+  font-size: var(--text-sm);
 }
 
 /* 勾選徽章 */

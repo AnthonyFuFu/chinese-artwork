@@ -1,6 +1,15 @@
-<app-banner [bannerItems]="bannerItems"></app-banner>
-<app-news [newsItems]="newsItems"></app-news>
+<!-- 輪播在建立時就要有資料，等 API 回來再顯示 -->
+@if (banners.value().length > 0) {
+  <app-banner [bannerItems]="banners.value()"></app-banner>
+} @else if (banners.loading()) {
+  <div class="hero-placeholder" aria-hidden="true"></div>
+}
+@if (newsItems().length > 0) {
+  <app-news [newsItems]="newsItems()"></app-news>
+}
+<app-load-state [data]="news"></app-load-state>
 
+@if (cardItems().length > 0) {
 <section class="home-section">
   <div class="ui-container">
     <header class="ui-section-head">
@@ -9,9 +18,10 @@
         <h2 class="ui-section-title">精選專題</h2>
       </div>
     </header>
-    <app-card [cardItems]="cardItems"></app-card>
+    <app-card [cardItems]="cardItems()"></app-card>
   </div>
 </section>
+}
 
 <section class="home-section">
   <div class="ui-container">

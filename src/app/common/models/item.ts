@@ -86,7 +86,7 @@ export interface BannerItem {
   title: string;
   subtitle?: string;
   description?: string;
-  imageUrl: string;
+  imageUrl?: string;
   buttonText?: string;
   buttonLink?: string;
   alignment?: 'left' | 'center' | 'right';
@@ -105,24 +105,25 @@ export interface ArtistItem {
   name: string;
   period: ArtistPeriod;
   /** 朝代與生卒年 */
-  era: string;
-  field: string;
-  bio: string;
+  era: string | null;
+  field: string | null;
+  bio: string | null;
   works: string[];
   imageUrl?: string;
 }
 
-export type ArtworkCategory = 'painting' | 'calligraphy' | 'ceramics' | 'sculpture';
-
 export interface ArtworkItem {
   id: string;
   title: string;
-  category: ArtworkCategory;
+  /** 分類代碼，用於篩選與封面配色 */
+  category: string;
+  categoryName: string;
   /** 作者或窯口 */
   creator: string;
-  era: string;
-  medium: string;
-  collection: string;
+  era: string | null;
+  medium: string | null;
+  dimension: string | null;
+  collection: string | null;
   imageUrl?: string;
 }
 
@@ -137,7 +138,7 @@ export interface RadicalItem {
   /** 作偏旁時的變形，例如 水 → 氵；沒有則為空字串 */
   variants: string;
   strokes: number;
-  /** 所屬常用字，依部首外筆畫分組 */
+  /** 字典收錄的所屬字，依部首外筆畫分組 */
   groups: { strokes: number; characters: string[] }[];
   count: number;
 }

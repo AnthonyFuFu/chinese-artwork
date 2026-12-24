@@ -58,10 +58,11 @@ export class Banner implements OnInit, AfterViewInit, OnDestroy {
   ngAfterViewInit() {
     if (this.isBrowser) {
       // 使用預載入圖片的方式避免閃爍
-      const preloadImages = this.bannerItems.map(bannerItem => {
+      const preloadImages = this.bannerItems.map(({ imageUrl }) => {
         return new Promise<void>((resolve) => {
+          if (!imageUrl) return resolve();
           const img = new Image();
-          img.src = bannerItem.imageUrl;
+          img.src = imageUrl;
           img.onload = () => resolve();
           img.onerror = () => resolve();
         });
@@ -101,6 +102,10 @@ export class Banner implements OnInit, AfterViewInit, OnDestroy {
     if (this.autoplayTimeout) {
       clearTimeout(this.autoplayTimeout);
     }
+  }
+
+  background({ imageUrl }: BannerItem): string {
+    return imageUrl ? `url("${imageUrl}"), var(--hero-bg)` : 'var(--hero-bg)';
   }
 
   // 導航方法

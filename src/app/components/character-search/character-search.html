@@ -2,7 +2,7 @@
   <app-search class="search"></app-search>
   <!-- 字體分類篩選區 -->
   <div class="font-filter" role="group" aria-label="字體分類">
-    @for (style of scriptStyles; track style) {
+    @for (style of scriptStyles(); track style) {
       <label class="chip">
         <input type="checkbox" [checked]="selected().includes(style)" (change)="toggle(style)">
         <mat-icon class="check" aria-hidden="true">check</mat-icon>

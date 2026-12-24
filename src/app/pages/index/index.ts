@@ -1,16 +1,21 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, computed, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { MemberService } from '../../services/member.service';
 import { News } from '../../components/news/news';
 import { Banner } from '../../components/banner/banner';
 import { Card } from '../../components/card/card';
-import { BannerItem, Member } from '../../common/models/item';
-import { FEATURED, NEWS } from '../../common/data/articles';
+import { LoadState } from '../../components/load-state/load-state';
+import { ArticleItem, Member } from '../../common/models/item';
+import { ROUTE_URL } from '../../common/routes-url';
+import { ContentService } from '../../services/content.service';
+
+const withLinks = (articles: ArticleItem[], base: string): ArticleItem[] =>
+  articles.map((article) => ({ ...article, link: `/${base}/${article.id}` }));
 
 @Component({
   selector: 'app-index',
   standalone: true,
-  imports: [CommonModule, News, Banner, Card],
+  imports: [CommonModule, News, Banner, Card, LoadState],
   templateUrl: './index.html',
   styleUrl: './index.css',
 })
@@ -20,41 +25,11 @@ export class Index implements OnInit {
   error: string = '';
   loading: boolean = false;
   
-  bannerItems: BannerItem[] = [
-    {
-      id: '1',
-      title: '探索藝術的奧秘',
-      subtitle: '2024 年春季特展',
-      description: '來自世界各地的藝術珍品，帶您穿越時空，體驗不同文化的藝術魅力。',
-      imageUrl: 'assets/images/banner/banner1.jpg',
-      buttonText: '立即探索',
-      buttonLink: '/exhibition/spring-2024',
-      alignment: 'left'
-    },
-    {
-      id: '2',
-      title: '藝術教育新視野',
-      subtitle: '為下一代創造更多可能',
-      description: '我們提供多樣化的藝術課程，啟發創造力，培養藝術思維。',
-      imageUrl: 'assets/images/banner/banner2.jpg',
-      buttonText: '了解更多',
-      buttonLink: '/education',
-      alignment: 'center'
-    },
-    {
-      id: '3',
-      title: '數字藝術展',
-      subtitle: '科技與藝術的完美融合',
-      description: '探索當代藝術家如何運用先進技術創造令人驚嘆的數字藝術作品。',
-      imageUrl: 'assets/images/banner/banner3.jpg',
-      buttonText: '預約參觀',
-      buttonLink: '/exhibition/digital-art',
-      alignment: 'right'
-    }
-  ];
-
-  readonly newsItems = NEWS;
-  readonly cardItems = FEATURED;
+  private readonly content = inject(ContentService);
+  readonly banners = this.content.banners;
+  readonly news = this.content.news;
+  readonly newsItems = computed(() => withLinks(this.news.value(), ROUTE_URL.NEWS));
+  readonly cardItems = computed(() => withLinks(this.news.value(), ROUTE_URL.FEATURED));
 
   constructor(
     private memberService: MemberService

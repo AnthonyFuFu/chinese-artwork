@@ -30,7 +30,7 @@
 | | 功能 | 說明 |
 |:---:|---|---|
 | 🏠 | **首頁** | Owl Carousel 輪播橫幅、最新消息與精選專題（活動 / 消息 / 展覽 / 更新分類），每篇都有詳細頁（`/news/:id`、`/featured/:id`），圖片載入失敗自動替換預設圖 |
-| ✍️ | **書法集字** | 在搜尋框輸入文字，每個字依序往下列出；為每列挑選書體（篆書、隸書、草書…），第幾列就填入集字格的第幾格，重複的字也能各自選擇 |
+| ✍️ | **書法集字** | 在搜尋框輸入文字，每個字依序往下列出；為每列挑選書體（甲骨、金文、小篆…），第幾列就填入集字格的第幾格，重複的字也能各自選擇 |
 | 🔍 | **部首檢字** | 依筆畫瀏覽 214 部首或輸入一個字反查，收集要寫的字後一次帶到字典 |
 | 🔲 | **集字格產生器** | 自訂列數、行數與空白行，可選十字格 / 九宮格與 1:1、1:1.5、1:2 寬高比；寬螢幕時停靠在右側不遮住內容，可拖曳調整寬度、收合、Ctrl + 滾輪縮放 |
 | 🖼️ | **藝術家 / 作品** | 與首頁同風格的展示頁，可依時期（`?period=`）或類別（`?category=`）篩選 |
@@ -39,9 +39,7 @@
 | 📑 | **可收合側邊選單** | 依螢幕寬度自動收合，收合狀態一併保存；麵包屑隨路由自動更新 |
 | 🧑 | **帳號** | 編輯個人資料與頭像（`/profile`）、色調與集字格預設值（`/settings`），目前存在瀏覽器 |
 
-> 部首與筆畫資料取自 [Unicode Unihan Database](https://www.unicode.org/charts/unihan.html)，常用字範圍為 Big5 第一級常用字。
->
-> 🚧 目前資料（字形、藝術家、作品）以前端資料為主，之後改接 [ChineseArtwork](https://github.com/AnthonyFuFu/ChineseArtwork) 的 Web API。
+> 字形圖片、部首、藝術家、作品、最新消息與橫幅都來自 [ChineseArtwork](https://github.com/AnthonyFuFu/ChineseArtwork) 的 Web API；個人資料與偏好設定存在瀏覽器，客服視窗為模擬回覆。
 
 ## 🧠 技術亮點
 
@@ -53,7 +51,7 @@
 | **SSR 相容** | 存取 `localStorage`、`window` 前以 `isPlatformBrowser` 判斷，避免伺服器端渲染時出錯 |
 | **狀態管理** | `MenuService` 以 RxJS `BehaviorSubject` 推送麵包屑，元件訂閱並在銷毀時取消 |
 | **元件通訊** | `input` / `output`：字形選擇元件發出事件，字典頁以 Signals 保存每列選擇，再傳入集字格顯示 |
-| **API 封裝** | `ApiService` 統一管理 `baseUrl`，各 Service 繼承後使用 `HttpClient` |
+| **API 封裝** | `ApiService` 統一管理 `baseUrl` 與載入 / 失敗狀態（`httpResource`），`CharacterService`、`ContentService` 繼承使用；只在瀏覽器查詢，建置不依賴後端 |
 
 ## 🛠 技術棧
 
@@ -78,7 +76,7 @@ src/
 │   ├── pages/                   # 頁面：index、artist、artwork、dictionary
 │   ├── components/              # banner、card、news、character-row、poem-grid、chat、search、user、breadcrumb
 │   └── services/                # api、member、menu、search
-├── environments/environment.ts  # 後端 API 位址
+├── environments/                # 後端 API 位址
 ├── main.ts / main.server.ts     # 瀏覽器 / 伺服器進入點
 ├── server.ts                    # SSR Express 伺服器
 └── material-theme.scss          # Angular Material 主題
@@ -116,14 +114,8 @@ Set-ExecutionPolicy -Scope CurrentUser -ExecutionPolicy RemoteSigned
 
 ### 設定後端位址
 
-`src/environments/environment.ts`：
-
-```ts
-export const environment = {
-  production: false,
-  baseUrl: "http://localhost:8080",
-};
-```
+- **正式建置**：`src/environments/environment.ts` 的 `baseUrl`，預設為正式站。
+- **本機開發**（`npm start`）：`proxy.conf.json` 把 `/api` 與 `/upload` 轉送到正式站；要改接本機後端時，把 `target` 換成本機網址。
 
 ## 🚢 部署（GitHub Pages）
 
@@ -131,5 +123,5 @@ push 到 `master` 時，[`.github/workflows/CI.yml`](.github/workflows/CI.yml) �
 
 1. `npm ci` 安裝套件
 2. 以 `--output-mode=static --base-href=/chinese-artwork/` 建置成純靜態網站
-3. 複製 `index.html` 為 `404.html`，讓重新整理內頁時仍能回到 Angular 路由
+3. 複製 `index.csr.html` 為 `404.html`，讓重新整理內頁時仍能回到 Angular 路由
 4. 上傳並部署到 GitHub Pages

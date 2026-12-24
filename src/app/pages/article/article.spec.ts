@@ -1,3 +1,4 @@
+import { provideFakeApi } from '../../../testing/fake-api';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
@@ -8,6 +9,7 @@ describe('Article', () => {
   const render = async (url: string) => {
     TestBed.configureTestingModule({
       providers: [
+        provideFakeApi(),
         provideRouter([
           { path: 'news/:id', component: Article, data: { collection: 'news' } },
           { path: 'featured/:id', component: Article, data: { collection: 'featured' } },
@@ -16,6 +18,7 @@ describe('Article', () => {
     });
     const harness = await RouterTestingHarness.create();
     await harness.navigateByUrl(url, Article);
+    await harness.fixture.whenStable();
     return harness.routeNativeElement!;
   };
 

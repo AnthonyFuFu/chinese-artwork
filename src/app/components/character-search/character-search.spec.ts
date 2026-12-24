@@ -1,3 +1,4 @@
+import { provideFakeApi } from '../../../testing/fake-api';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 
@@ -10,7 +11,7 @@ describe('CharacterSearch', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [CharacterSearch],
-      providers: [provideRouter([])]
+      providers: [provideRouter([]), provideFakeApi()]
     })
     .compileComponents();
 

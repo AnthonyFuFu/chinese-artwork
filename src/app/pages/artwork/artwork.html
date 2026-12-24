@@ -11,25 +11,31 @@
         <p class="ui-eyebrow">COLLECTION</p>
         <h2 class="ui-section-title">作品</h2>
       </div>
-      <app-filter-tabs label="依類別篩選" param="category" [options]="categoryOptions" [active]="category()"></app-filter-tabs>
+      <app-filter-tabs label="依類別篩選" param="category" [options]="categoryOptions()" [active]="category()"></app-filter-tabs>
     </header>
 
+    <app-load-state [data]="data"></app-load-state>
     <div class="artworks">
       @for (artwork of artworks(); track artwork.id) {
         <article class="artwork-card">
           <div class="cover" [class]="'cover--' + artwork.category">
-            @if (artwork.imageUrl) {
-              <img [src]="artwork.imageUrl" [alt]="artwork.title" loading="lazy" />
+            @if (artwork.imageUrl && !brokenImages().includes(artwork.id)) {
+              <img [src]="artwork.imageUrl" [alt]="artwork.title" loading="lazy" (error)="onImageError(artwork.id)" />
             } @else {
               <span class="slip" aria-hidden="true">{{ artwork.title }}</span>
             }
-            <span class="type ui-tag">{{ categoryLabel(artwork.category) }}</span>
+            <span class="type ui-tag">{{ artwork.categoryName }}</span>
           </div>
           <div class="body">
             <p class="meta">{{ artwork.era }}</p>
             <h3 class="title">{{ artwork.title }}</h3>
             <p class="creator">{{ artwork.creator }}</p>
-            <p class="detail">{{ artwork.medium }}<br>{{ artwork.collection }}藏</p>
+            <p class="detail">
+              {{ artwork.medium ?? artwork.dimension }}
+              @if (artwork.collection) {
+                <br>{{ artwork.collection }}藏
+              }
+            </p>
           </div>
         </article>
       }

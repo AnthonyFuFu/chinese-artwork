@@ -1,6 +1,17 @@
 import { RenderMode, ServerRoute } from '@angular/ssr';
 import { ROUTE_URL } from './common/routes-url';
-import { FEATURED, NEWS } from './common/data/articles';
+import { environment } from '../environments/environment';
+
+/** 建置時已上架的文章各產生一頁；後端連不上時略過，由 404.html 在瀏覽器端顯示 */
+async function getArticleParams(): Promise<{ id: string }[]> {
+    try {
+        const response = await fetch(`${environment.baseUrl}/api/news`, { signal: AbortSignal.timeout(10_000) });
+        const news: { id: number }[] = response.ok ? await response.json() : [];
+        return news.map(({ id }) => ({ id: String(id) }));
+    } catch {
+        return [];
+    }
+}
 
 export const serverRoutes: ServerRoute[] = [
     { path: '', renderMode: RenderMode.Prerender },
@@ -15,12 +26,12 @@ export const serverRoutes: ServerRoute[] = [
     {
         path: `${ROUTE_URL.NEWS}/:id`,
         renderMode: RenderMode.Prerender,
-        getPrerenderParams: async () => NEWS.map(({ id }) => ({ id }))
+        getPrerenderParams: getArticleParams
     },
     {
         path: `${ROUTE_URL.FEATURED}/:id`,
         renderMode: RenderMode.Prerender,
-        getPrerenderParams: async () => FEATURED.map(({ id }) => ({ id }))
+        getPrerenderParams: getArticleParams
     },
     { path: ROUTE_URL.PROFILE, renderMode: RenderMode.Prerender },
     { path: ROUTE_URL.SETTINGS, renderMode: RenderMode.Prerender },

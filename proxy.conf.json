@@ -1,0 +1,10 @@
+{
+  "/api": {
+    "target": "https://chinese-artwork.anthonyfu.duckdns.org",
+    "changeOrigin": true
+  },
+  "/upload": {
+    "target": "https://chinese-artwork.anthonyfu.duckdns.org",
+    "changeOrigin": true
+  }
+}

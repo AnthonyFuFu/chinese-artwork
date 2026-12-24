@@ -34,6 +34,10 @@
   background: linear-gradient(150deg, #3a332d, #171310); /* 書法：墨 */
 }
 
+.cover--seal {
+  background: linear-gradient(150deg, #a5402f, #6b2219); /* 印章：朱砂 */
+}
+
 .cover--ceramics {
   background: linear-gradient(150deg, #9dbbb0, #5f877a); /* 陶瓷：青瓷 */
 }

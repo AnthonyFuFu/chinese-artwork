@@ -5,6 +5,7 @@ import { MatIconModule } from '@angular/material/icon';
 import { map } from 'rxjs';
 import { CharacterSearch } from './../../components/character-search/character-search';
 import { CharacterRow } from './../../components/character-row/character-row';
+import { LoadState } from '../../components/load-state/load-state';
 import { PoemGrid } from '../../components/poem-grid/poem-grid';
 import { FontSelection } from '../../common/models/item';
 import { CharacterService } from '../../services/character.service';
@@ -12,7 +13,7 @@ import { CharacterService } from '../../services/character.service';
 @Component({
   selector: 'app-dictionary',
   standalone: true, // 如果使用獨立組件
-  imports: [RouterLink, MatIconModule, CharacterSearch, CharacterRow, PoemGrid],
+  imports: [RouterLink, MatIconModule, CharacterSearch, CharacterRow, PoemGrid, LoadState],
   templateUrl: './dictionary.html',
   styleUrl: './dictionary.css',
 })
@@ -27,7 +28,8 @@ export class Dictionary {
     { initialValue: '' },
   );
 
-  readonly characters = computed(() => this.characterService.search(this.query()));
+  readonly data = this.characterService.search(this.query);
+  readonly characters = this.data.value;
 
   readonly categories = this.characterService.categories;
 

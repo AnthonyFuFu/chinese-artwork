@@ -1,3 +1,4 @@
+import { provideFakeApi } from '../../../testing/fake-api';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
@@ -12,9 +13,10 @@ describe('Radical', () => {
 
   beforeEach(async () => {
     window.matchMedia ??= (() => ({ matches: false, addEventListener() {}, removeEventListener() {} })) as never; // jsdom 沒有
-    TestBed.configureTestingModule({ providers: [provideRouter([{ path: 'radical', component: Radical }])] });
+    TestBed.configureTestingModule({ providers: [provideRouter([{ path: 'radical', component: Radical }]), provideFakeApi()] });
     harness = await RouterTestingHarness.create();
     component = await harness.navigateByUrl('/radical?q=永', Radical);
+    await harness.fixture.whenStable();
   });
 
   it('should list all 214 radicals and filter by stroke count', async () => {
@@ -28,9 +30,9 @@ describe('Radical', () => {
   it('should find the radical of a character', () => {
     const lookup = (value: string) => component.onLookup({ target: { value } } as never);
     lookup('鋼');
-    expect(component.selected().radical).toBe('金');
+    expect(component.selected()?.radical).toBe('金');
     lookup('氵');
-    expect(component.selected().radical).toBe('水');
+    expect(component.selected()?.radical).toBe('水');
   });
 
   it('should collect characters in the url, allowing repeats', async () => {
