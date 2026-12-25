@@ -1,3 +1,4 @@
+import { BrandMark } from '../../components/brand-mark/brand-mark';
 import { Component, OnInit, OnDestroy, PLATFORM_ID, Inject, signal } from '@angular/core';
 import { CommonModule, isPlatformBrowser } from '@angular/common';
 import { RouterModule } from '@angular/router';
@@ -8,7 +9,7 @@ import { MatIconModule } from '@angular/material/icon';
 @Component({
 	selector: 'app-left-side-bar',
 	standalone: true,
-	imports: [CommonModule, RouterModule, User, MatIconModule],
+	imports: [BrandMark, CommonModule, RouterModule, User, MatIconModule],
 	templateUrl: './left-side-bar.html',
 	styleUrl: './left-side-bar.css'
 })

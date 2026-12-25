@@ -1,3 +1,4 @@
+import { BrandMark } from '../../components/brand-mark/brand-mark';
 import { Component, HostListener, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive } from '@angular/router';
@@ -8,7 +9,7 @@ import { ROUTE_URL } from '../../common/routes-url';
 @Component({
   selector: 'app-show-header',
   standalone: true,
-  imports: [RouterLink, RouterLinkActive, MatIconModule],
+  imports: [BrandMark, RouterLink, RouterLinkActive, MatIconModule],
   templateUrl: './show-header.html',
   styleUrl: './show-header.css',
 })
