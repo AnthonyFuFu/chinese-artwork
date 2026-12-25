@@ -3,7 +3,7 @@
   overflow: hidden;
   border-radius: var(--radius-xl);
   background: var(--paper-deep);
-  box-shadow: var(--shadow-lg);
+  box-shadow: 0 0 0 1px var(--hero-edge), var(--shadow-lg);
   isolation: isolate; /* 讓圓角裁切在 Safari 正常 */
   opacity: 0;
   visibility: hidden;
@@ -65,7 +65,7 @@
   padding: 0 14px;
   border-radius: var(--radius-pill);
   background: rgba(255, 255, 255, 0.16);
-  border: 1px solid rgba(255, 255, 255, 0.28);
+  border: 1px solid var(--hero-line);
   -webkit-backdrop-filter: blur(16px) saturate(160%);
   backdrop-filter: blur(16px) saturate(160%);
   font-size: var(--text-sm);
@@ -102,7 +102,7 @@
   margin-top: 1.75rem;
   padding: 0 1.4rem;
   border-radius: var(--radius-pill);
-  background: #fff;
+  background: var(--hero-button);
   color: #1d1d1f;
   font-size: var(--text-md);
   font-weight: 600;
@@ -142,7 +142,7 @@
   width: var(--tap-target);
   height: var(--tap-target);
   border-radius: var(--radius-pill);
-  border: 1px solid rgba(255, 255, 255, 0.3);
+  border: 1px solid var(--hero-line);
   background: rgba(255, 255, 255, 0.16);
   -webkit-backdrop-filter: blur(16px) saturate(160%);
   backdrop-filter: blur(16px) saturate(160%);

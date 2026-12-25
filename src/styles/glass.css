@@ -147,10 +147,11 @@
 .ui-tag--exhibition { --tag-fg: #8e3fc0; --tag-bg: rgba(175, 82, 222, 0.13); }
 .ui-tag--update { --tag-fg: #23863d; --tag-bg: rgba(52, 199, 89, 0.14); }
 
-body[data-theme="dark"] .ui-tag--event { --tag-fg: #ffb34d; }
-body[data-theme="dark"] .ui-tag--news { --tag-fg: #5eaaff; }
-body[data-theme="dark"] .ui-tag--exhibition { --tag-fg: #d49af5; }
-body[data-theme="dark"] .ui-tag--update { --tag-fg: #5fd97f; }
+/* 黑金色調的類型只以文字區分，不另外加色 */
+body[data-theme="dark"] :is(.ui-tag--event, .ui-tag--news, .ui-tag--exhibition, .ui-tag--update) {
+  --tag-fg: var(--seal-strong);
+  --tag-bg: rgba(var(--seal-rgb), 0.16);
+}
 
 /* ---------- Icon button (glass) ---------- */
 .ui-icon-btn {

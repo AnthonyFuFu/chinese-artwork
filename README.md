@@ -1,6 +1,6 @@
 <div align="center">
 
-# 🅰️ chinese-artwork（中華書畫藝術網・前台）
+# 🅰️ 墨池集 chinese-artwork（前台）
 
 **以 Angular 21 打造的書畫藝術網站前台：書法集字、最新消息、深淺色主題，支援 SSR 預渲染**
 

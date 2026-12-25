@@ -9,7 +9,7 @@ export const TONES = [
   { id: 'purple', name: '紫色調', pigment: '藤紫' },
   { id: 'pink', name: '粉色調', pigment: '桃粉' },
   { id: 'mineral', name: '石青石綠', pigment: '青綠山水' },
-  { id: 'dark', name: '暗色調', pigment: '夜墨' },
+  { id: 'dark', name: '黑金色調', pigment: '墨金' },
 ] as const;
 
 export type ToneId = (typeof TONES)[number]['id'];

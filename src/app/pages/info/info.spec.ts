@@ -6,7 +6,7 @@ import { routes } from '../../app.routes';
 import { provideFakeApi } from '../../../testing/fake-api';
 
 describe('Info', () => {
-  const PAGES = { about: '關於藝術殿堂', contact: '聯繫我們', privacy: '隱私政策', terms: '使用條款' };
+  const PAGES = { about: '關於墨池集', contact: '聯繫我們', privacy: '隱私政策', terms: '使用條款' };
 
   // jsdom 沒有捲動功能，換頁時會呼叫到
   beforeAll(() => { Element.prototype.scrollTo = () => {}; });
