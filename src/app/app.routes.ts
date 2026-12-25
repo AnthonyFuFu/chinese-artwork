@@ -3,6 +3,13 @@ import { ROUTE_URL } from './common/routes-url';
 import { Main } from './layout/main/main';
 import { Show } from './layout/show/show';
 
+/** 說明頁共用同一個元件，網址就是 site_pages.json 裡的 id */
+const INFO_ROUTES: Routes = [ROUTE_URL.ABOUT, ROUTE_URL.CONTACT, ROUTE_URL.PRIVACY, ROUTE_URL.TERMS].map((path) => ({
+    path,
+    data: { page: path },
+    loadComponent: () => import('./pages/info/info').then(c => c.Info)
+}));
+
 export const routes: Routes = [
     // 展示頁：首頁、藝術家、作品、搜尋
     {
@@ -38,7 +45,8 @@ export const routes: Routes = [
                 path: `${ROUTE_URL.FEATURED}/:id`,
                 data: { collection: ROUTE_URL.FEATURED },
                 loadComponent: () => import('./pages/article/article').then(c => c.Article)
-            }
+            },
+            ...INFO_ROUTES
         ]
     },
 	// 工作區：字典、部首、詩詞與帳號

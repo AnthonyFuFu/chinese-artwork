@@ -13,5 +13,9 @@ export enum ROUTE_URL {
   NEWS = 'news',
   FEATURED = 'featured',
   PROFILE = 'profile',
-  SETTINGS = 'settings'
+  SETTINGS = 'settings',
+  ABOUT = 'about',
+  CONTACT = 'contact',
+  PRIVACY = 'privacy',
+  TERMS = 'terms'
 }

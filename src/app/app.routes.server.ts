@@ -37,5 +37,9 @@ export const serverRoutes: ServerRoute[] = [
     },
     { path: ROUTE_URL.PROFILE, renderMode: RenderMode.Prerender },
     { path: ROUTE_URL.SETTINGS, renderMode: RenderMode.Prerender },
+    { path: ROUTE_URL.ABOUT, renderMode: RenderMode.Prerender },
+    { path: ROUTE_URL.CONTACT, renderMode: RenderMode.Prerender },
+    { path: ROUTE_URL.PRIVACY, renderMode: RenderMode.Prerender },
+    { path: ROUTE_URL.TERMS, renderMode: RenderMode.Prerender },
     { path: '**', renderMode: RenderMode.Prerender }
 ];

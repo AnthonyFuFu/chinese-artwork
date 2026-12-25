@@ -13,7 +13,7 @@ const SCREENS = [
   { name: '大螢幕', width: 1920, height: 1080 },
 ];
 
-const SHOW_PAGES = ['/', '/artist', '/artwork', '/search?q=王羲之', '/news/1', '/featured/1'];
+const SHOW_PAGES = ['/', '/artist', '/artwork', '/search?q=王羲之', '/news/1', '/featured/1', '/about', '/contact', '/privacy', '/terms'];
 const WORKSPACE_PAGES = [
   '/dictionary/character',
   '/dictionary/character?q=天地人',

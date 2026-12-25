@@ -39,6 +39,7 @@
 | 💬 | **浮動客服視窗** | 可拖曳移動、自動捲到最新訊息、Enter 送出（目前為模擬回覆） |
 | 🎨 | **七種色調** | 橘、白、藍、紫、粉、石青石綠、暗色，於帳號設定點選即套用全站，記在 `localStorage` 且首次繪製前就套用 |
 | 📑 | **可收合側邊選單** | 依螢幕寬度自動收合，收合狀態一併保存；麵包屑隨路由自動更新 |
+| 📄 | **說明頁** | 關於、聯繫、隱私與條款（`/about`、`/contact`、`/privacy`、`/terms`），文字在 `src/app/content/site_pages.json`；iOS 與 Android 各放一份相同的檔案，修改時要一起更新 |
 | 🧑 | **帳號** | 編輯個人資料與頭像（`/profile`）、色調與集字格預設值（`/settings`），目前存在瀏覽器 |
 
 > 字形圖片、部首、詩詞、藝術家、作品、最新消息與橫幅都來自 [ChineseArtwork](https://github.com/AnthonyFuFu/ChineseArtwork) 的 Web API；個人資料與偏好設定存在瀏覽器，客服視窗為模擬回覆。
@@ -74,6 +75,7 @@ src/
 │   ├── app.routes.ts            # 前端路由（懶載入）
 │   ├── app.routes.server.ts     # 每個路由的渲染模式（Prerender / Client）
 │   ├── common/                  # 路由常數、型別定義
+│   ├── content/                 # 說明頁文字（三個專案共用）
 │   ├── layout/                  # 版面：show（展示頁）、main（工作區）、header、footer、left-side-bar
 │   ├── pages/                   # 頁面：index、artist、artwork、search-results、dictionary、radical、poetry
 │   ├── components/              # banner、card、news、character-row、poem-grid、chat、search、user、breadcrumb

@@ -1,0 +1,23 @@
+<app-page-hero subtitle="關於我們" [title]="page().title" [description]="page().lead" [glyph]="page().title.charAt(0)"></app-page-hero>
+
+<div class="ui-container">
+  <div class="body">
+    @for (section of page().sections; track section.heading) {
+      <section>
+        <h2 class="ui-section-title">{{ section.heading }}</h2>
+        @for (paragraph of section.paragraphs; track $index) {
+          <p>{{ paragraph }}</p>
+        }
+        @if (section.links.length > 0) {
+          <ul>
+            @for (link of section.links; track link.url) {
+              <li>
+                <a class="ui-link" [href]="link.url" target="_blank" rel="noopener">{{ link.label }}<mat-icon aria-hidden="true">arrow_forward</mat-icon></a>
+              </li>
+            }
+          </ul>
+        }
+      </section>
+    }
+  </div>
+</div>
