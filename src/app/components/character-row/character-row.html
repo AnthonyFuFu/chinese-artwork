@@ -1,11 +1,11 @@
 <div class="character-display">
   <!-- 動態生成字符展示區 -->
   @for (charData of characters(); track $index + charData.character; let row = $index) {
-    <section class="character-row" [attr.aria-label]="'第 ' + (row + 1) + ' 格：' + charData.character + ' 的字形'">
+    <section class="character-row" [attr.aria-label]="(positions().at(row) ?? '第 ' + (row + 1) + ' 字，放不下') + '：' + charData.character + ' 的字形'">
       <header class="character-head">
-        <div class="character-label" aria-hidden="true">{{charData.character}}</div>
+        <app-character-tile class="character-label" [character]="charData.character"></app-character-tile>
         <div class="character-meta">
-          <span class="character-index">第 {{row + 1}} 格</span>
+          <span class="character-index">{{ positions().at(row) ?? '放不下' }}</span>
           <span class="character-count">{{charData.fonts.length}} 種字形</span>
         </div>
       </header>

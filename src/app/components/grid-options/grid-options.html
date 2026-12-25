@@ -1,0 +1,46 @@
+@if (settings().paper === 'grid') {
+  @for (size of sizes(); track size.key) {
+    <div class="row">
+      <span>{{ size.label }}</span>
+      <app-stepper [label]="size.label" [min]="size.min" [max]="size.max" [value]="settings()[size.key]"
+                   (valueChange)="setSize(size.key, $event)"></app-stepper>
+    </div>
+  }
+  <div class="row">
+    <span>格線</span>
+    <app-segmented label="格線" [options]="guideOptions" [value]="settings().guide"
+                   (valueChange)="update({ guide: $event })"></app-segmented>
+  </div>
+  @if (settings().guide === 'none') {
+    <label class="row switch">
+      <span>中心虛線</span>
+      <input type="checkbox" role="switch" [checked]="settings().centerLine"
+             (change)="update({ centerLine: !settings().centerLine })">
+    </label>
+  }
+  <div class="row">
+    <span>寬高比</span>
+    <app-segmented label="寬高比" [options]="ratioOptions" [value]="settings().ratio"
+                   (valueChange)="update({ ratio: $event })"></app-segmented>
+  </div>
+} @else {
+  <div class="row">
+    <span>樣式</span>
+    <app-segmented label="春聯樣式" [options]="coupletOptions" [value]="settings().couplet"
+                   (valueChange)="update({ couplet: $event })"></app-segmented>
+  </div>
+  @if (settings().couplet === 'triple') {
+    <div class="row">
+      <span>橫批</span>
+      <app-segmented label="橫批字數" [options]="bannerOptions" [value]="settings().banner"
+                     (valueChange)="update({ banner: $event })"></app-segmented>
+    </div>
+  }
+  @if (settings().couplet === 'four') {
+    <div class="row">
+      <span>幅數</span>
+      <app-stepper label="幅數" [min]="limits.strips[0]" [max]="limits.strips[1]" [value]="settings().strips"
+                   (valueChange)="update({ strips: $event })"></app-stepper>
+    </div>
+  }
+}

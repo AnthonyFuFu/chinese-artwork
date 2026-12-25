@@ -1,10 +1,8 @@
 <div class="ui-page">
-  <app-poem-grid [fonts]="selections()"></app-poem-grid>
-
   <header class="ws-head">
     <div>
       <h1 class="ws-title">書法字典</h1>
-      <p class="ws-desc">輸入想寫的字，為每一列挑一個字形，就會填進集字格的同一格。</p>
+      <p class="ws-desc">輸入想寫的字，為每一列挑一個字形，就會填進集字格或春聯的同一個位置。</p>
     </div>
     @if (characters().length > 0) {
       <p class="progress" role="status"><strong>{{ selectedCount() }}</strong> / {{ characters().length }} 字已選</p>
@@ -19,6 +17,7 @@
     <app-character-row
       [characters]="rows()"
       [selections]="selections()"
+      [positions]="positions()"
       [emptyText]="categories().length > 0 ? '沒有符合書體篩選的字形' : '字典還沒有收錄這個字'"
       (fontSelected)="onFontSelected($event)"></app-character-row>
   } @else {
@@ -33,4 +32,7 @@
       <a class="ui-link" routerLink="/dictionary/radical">不會打的字，從部首找<mat-icon>arrow_forward</mat-icon></a>
     </div>
   }
+
+  <app-poem-grid [fonts]="selections()" [layout]="layout()" [settings]="gridSettings()"
+                 (settingsChange)="adjustGrid($event)"></app-poem-grid>
 </div>

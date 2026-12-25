@@ -19,13 +19,14 @@ describe('Dictionary', () => {
   };
   const rows = () =>
     Array.from(harness.routeNativeElement!.querySelectorAll('.character-label')).map((el) => el.textContent);
-  /** 集字格內容（由右至左、由上至下），只取前 n 格 */
+  /** 紙上前 n 個位置的字，依書寫順序 */
   const cells = (n: number) => {
-    const columns = Array.from(harness.routeNativeElement!.querySelectorAll('.column')).reverse();
-    return columns
-      .flatMap((column) => Array.from(column.querySelectorAll('.grid-item')))
-      .slice(0, n)
-      .map((cell) => Array.from(cell.querySelectorAll('img')).map((img) => img.alt).join());
+    const images = Array.from(harness.routeNativeElement!.querySelectorAll('app-paper image'));
+    return component.layout().cells.slice(0, n).map((cell) => {
+      const image = images.find((el) =>
+        Math.abs(Number(el.getAttribute('x')) - cell.width * 0.05 - cell.x) < 0.01 && Math.abs(Number(el.getAttribute('y')) - cell.height * 0.05 - cell.y) < 0.01);
+      return image?.getAttribute('aria-label') ?? '';
+    });
   };
   const select = async (index: number, fontName: string) => {
     const { character, fonts } = component.characters()[index];
@@ -90,5 +91,17 @@ describe('Dictionary', () => {
 
     component.categories.set([]);
     expect(component.rows()[0].fonts.length).toBe(component.characters()[0].fonts.length);
+  });
+
+  it('should lay the same characters on a couplet and name their positions', async () => {
+    await search('天地人天地人天地');
+    await select(7, '甲骨 1');
+    component.adjustGrid({ ...component.gridSettings(), paper: 'couplet', couplet: 'triple', banner: 4 });
+    await harness.fixture.whenStable();
+
+    expect(component.positions()[7]).toBe('下聯 第 1 字');
+    expect(cells(8)[7]).toBe('地 甲骨 1');
+    const labels = Array.from(harness.routeNativeElement!.querySelectorAll('.character-index')).map((el) => el.textContent);
+    expect([labels[0], labels[7]]).toEqual(['上聯 第 1 字', '下聯 第 1 字']);
   });
 });

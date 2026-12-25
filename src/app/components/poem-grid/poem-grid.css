@@ -1,283 +1,275 @@
-/* 右側停靠面板（材質來自全域 .glass）；宣紙在上，設定在下 */
-.right-sidebar {
-  --cell-line: rgba(var(--seal-rgb), 0.55);
-  --cell-guide: rgba(var(--seal-rgb), 0.16);
+/* 斷點 1100px 與 poem-grid.ts 的 isWide、main.css 一致 */
+
+:host {
+  display: contents;
+}
+
+/* ---------- 面板：窄螢幕為整頁，寬螢幕停靠在右側 ---------- */
+.panel {
   position: fixed;
-  top: 12px;
-  right: 12px;
-  bottom: 12px;
-  z-index: 1000;
-  max-width: calc(100vw - 24px);
-  border-radius: var(--radius-lg);
+  inset: 0;
+  z-index: 1002; /* 整頁時蓋過客服視窗 */
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: max(10px, env(safe-area-inset-top)) 14px max(14px, env(safe-area-inset-bottom));
+  background-color: var(--paper);
+  visibility: hidden;
+  transform: translateY(100%);
   transition: transform 0.35s var(--ease-out), visibility 0.35s;
 }
 
-.right-sidebar.collapsed {
-  visibility: hidden;
-  transform: translateX(calc(100% + 24px));
+.panel.open {
+  visibility: visible;
+  transform: none;
 }
 
 .resize-handle {
-  position: absolute;
-  top: 0;
-  left: 0;
-  z-index: 2;
-  width: 8px;
-  height: 100%;
-  cursor: ew-resize;
+  display: none;
 }
 
-.resize-handle::after {
-  content: "";
-  position: absolute;
-  top: 50%;
-  left: 3px;
-  width: 3px;
-  height: 40px;
-  border-radius: 3px;
-  background: var(--hairline-strong);
-  transform: translateY(-50%);
-  opacity: 0;
-  transition: opacity var(--dur) ease;
-}
-
-.resizing .resize-handle::after,
-.right-sidebar:hover .resize-handle::after {
-  opacity: 1;
-}
-
-.right-sidebar-content {
-  display: flex;
-  flex-direction: column;
-  height: 100%;
-  padding: 10px 16px 16px;
-  overflow-y: auto; /* 手機橫放時高度不足，仍可捲到「產生格線」 */
-}
-
-/* ---------- Header ---------- */
 .panel-head {
   display: flex;
   align-items: center;
   gap: 10px;
 }
 
-.panel-close {
-  margin: 0 -8px 0 auto;
-  color: var(--ink-3);
-}
-
-.panel-title {
-  margin: 0;
-  font-family: var(--font-brush);
-  font-size: 1.2rem;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  color: var(--ink);
-}
-
-.panel-hint {
-  color: var(--ink-3);
-  font-size: 11px;
-  white-space: nowrap;
-}
-
-/* ---------- Controls ---------- */
-.controls {
-  flex-shrink: 0;
-  padding-top: 14px;
-}
-
-.control-row {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(84px, 1fr));
-  gap: 10px;
-}
-
-.control-col label {
-  display: block;
-  margin-bottom: 5px;
-  color: var(--ink-3);
-  font-size: 12px;
-  font-weight: 500;
-}
-
-/* 分段按鈕（格線樣式 / 寬高比） */
-.option-row {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin-top: 10px;
-}
-
-.option-label {
-  flex-shrink: 0;
-  width: 3em;
-  color: var(--ink-3);
-  font-size: 12px;
-  font-weight: 500;
-}
-
-.btn-generate {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  width: 100%;
-  height: 40px;
-  margin-top: 12px;
-  border-radius: var(--radius-pill);
-  background: var(--seal);
-  color: var(--on-seal);
-  font-size: var(--text-sm);
-  font-weight: 600;
-  cursor: pointer;
-  box-shadow: 0 4px 14px rgba(var(--seal-rgb), 0.3);
-  transition: transform var(--dur) var(--ease-spring), background-color var(--dur) ease;
-}
-
-.btn-generate:hover {
-  background: var(--seal-strong);
-  transform: translateY(-1px);
-}
-
-.btn-generate:active {
-  transform: scale(0.97);
-}
-
-.btn-generate mat-icon {
-  font-size: 18px;
-  width: 18px;
-  height: 18px;
-}
-
-.overflow-hint {
-  margin: 0 0 12px;
-  color: var(--seal);
-  font-size: 12px;
-  line-height: 1.6;
-}
-
-/* ---------- 集字格（宣紙 + 朱絲欄） ---------- */
-.grid-scroll {
+.paper-choice {
   flex: 1;
-  min-height: 120px;
+  max-width: 420px;
+}
+
+.panel-head .ui-icon-btn {
+  flex-shrink: 0;
+  margin: 0 -6px 0 auto;
+  color: var(--ink-2);
+}
+
+.overflow-hint,
+.order-hint {
+  margin: 0;
+  color: var(--seal);
+  font-size: var(--text-sm);
+  line-height: 1.5;
+}
+
+.order-hint {
+  margin-top: 10px;
+  color: var(--ink-3);
+}
+
+.body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 10px;
+  min-height: 0;
+}
+
+/* 桌面；直書從右上角讀起，放大後也從右上角開始捲動 */
+.desk {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  padding: 14px;
   overflow: auto;
   border-radius: var(--radius-md);
   background: var(--surface-sunken);
+  direction: rtl;
 }
 
-.grid-container {
-  --cell-width: 60px;
-  --cell-height: calc(var(--cell-width) * var(--cell-ratio, 1));
+.desk app-paper {
+  flex-shrink: 0;
+  margin: auto;
+  direction: ltr;
+}
+
+/* ---------- 設定 ---------- */
+.controls {
+  flex-shrink: 0;
+  max-height: 55%;
+  overflow-y: auto;
+}
+
+.tools {
   display: flex;
-  width: max-content;
-  margin: 16px auto;
-  padding: 12px;
-  border-radius: 3px;
-  background: #fbf8f1;
-  box-shadow: var(--shadow-md);
-  transform-origin: left top;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 6px;
 }
 
-.column {
+.zoom {
   display: flex;
-  flex-direction: column;
+  gap: 2px;
 }
 
-.grid-item,
-.empty-container {
-  width: var(--cell-width);
-  margin: -1px 0 0 -1px;
-  border: 1px solid var(--cell-line);
-}
-
-.grid-item {
-  display: flex;
+.tool {
+  display: inline-flex;
   align-items: center;
   justify-content: center;
-  height: var(--cell-height);
-  background:
-    linear-gradient(var(--cell-guide), var(--cell-guide)) center / 100% 1px no-repeat,
-    linear-gradient(var(--cell-guide), var(--cell-guide)) center / 1px 100% no-repeat;
-}
-
-/* 九宮格：橫、直各兩條線，三等分 */
-.guide-nine .grid-item {
-  background:
-    linear-gradient(var(--cell-guide), var(--cell-guide)) 0 33.333% / 100% 1px no-repeat,
-    linear-gradient(var(--cell-guide), var(--cell-guide)) 0 66.667% / 100% 1px no-repeat,
-    linear-gradient(var(--cell-guide), var(--cell-guide)) 33.333% 0 / 1px 100% no-repeat,
-    linear-gradient(var(--cell-guide), var(--cell-guide)) 66.667% 0 / 1px 100% no-repeat;
-}
-
-/* 相鄰格子共用 1px 邊框，故每格實佔高度為 --cell-height - 1px */
-.empty-container {
-  height: calc(var(--empty-rows) * (var(--cell-height) - 1px) + 1px);
-}
-
-.grid-font-image {
-  width: 90%;
-  height: 90%;
-  object-fit: contain;
-  mix-blend-mode: multiply;
-  animation: ink-in 0.45s var(--ease-out);
-}
-
-@keyframes ink-in {
-  from { opacity: 0; transform: scale(0.8); filter: blur(3px); }
-  to { opacity: 1; transform: none; filter: none; }
-}
-
-/* ---------- 手機：左右留白相同，寬度不可拖曳 ---------- */
-@media (max-width: 640px) {
-  .right-sidebar {
-    left: 12px;
-    width: auto !important; /* 蓋過拖曳寬度的行內樣式 */
-  }
-
-  .resize-handle {
-    display: none;
-  }
-
-  .control-row {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 6px;
-  }
-}
-
-/* 觸控裝置沒有 Ctrl 與滾輪 */
-@media (hover: none), (max-width: 640px) {
-  .panel-hint {
-    display: none;
-  }
-}
-
-/* ---------- 收合時的把手 ---------- */
-.toggle-button {
-  position: fixed;
-  top: 50%;
-  right: 10px;
-  z-index: 1000;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 4px;
-  width: 36px;
-  padding: 10px 0 12px;
+  gap: 6px;
+  min-width: 40px;
+  min-height: 40px;
+  padding: 4px 10px;
   border-radius: var(--radius-pill);
-  color: var(--ink);
+  color: var(--ink-2);
+  font-size: var(--text-sm);
+  font-weight: 600;
   cursor: pointer;
-  transform: translateY(-50%);
 }
 
-.toggle-button:hover {
+.tool:hover {
+  background: var(--surface-sunken);
+  color: var(--ink);
+}
+
+.tool[aria-expanded="true"] {
+  background: var(--surface-sunken);
   color: var(--seal);
 }
 
-.toggle-label {
+.tool:disabled {
+  opacity: 0.4;
+  pointer-events: none;
+}
+
+.tool mat-icon {
+  width: 20px;
+  height: 20px;
+  font-size: 20px;
+}
+
+.options {
+  margin-top: 10px;
+}
+
+/* 又寬又矮（手機橫放）：紙張與設定並排 */
+@media (max-height: 520px) and (min-width: 600px) and (max-width: 1100px) {
+  .body {
+    flex-direction: row;
+  }
+
+  .controls {
+    width: min(320px, 45%);
+    max-height: none;
+  }
+}
+
+@media (min-width: 1101px) {
+  .panel {
+    inset: 12px 12px 12px auto;
+    z-index: 1000;
+    width: var(--panel-width);
+    padding: 10px 14px 14px;
+    border-radius: var(--radius-lg);
+    background-color: var(--glass-thick);
+    transform: translateX(calc(100% + 24px));
+  }
+
+  .resize-handle {
+    position: absolute;
+    inset: 0 auto 0 0;
+    z-index: 2;
+    display: grid;
+    place-items: center;
+    width: 10px;
+    cursor: ew-resize;
+    touch-action: none;
+  }
+
+  .resize-handle::after {
+    content: "";
+    width: 3px;
+    height: 40px;
+    border-radius: 3px;
+    background: var(--hairline-strong);
+    opacity: 0;
+    transition: opacity var(--dur) ease;
+  }
+
+  .resize-handle.active::after,
+  .panel:hover .resize-handle::after {
+    opacity: 1;
+  }
+}
+
+/* ---------- 收合時：頁面底部的一條 ---------- */
+.bar {
+  position: sticky;
+  bottom: 14px;
+  z-index: 880; /* 在導覽列與客服按鈕之下 */
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: fit-content;
+  max-width: calc(100% - 120px); /* 讓開右下角的客服按鈕 */
+  min-height: 52px;
+  margin: 16px auto 14px;
+  padding: 6px 14px;
+  border-radius: var(--radius-pill);
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.bar:hover {
+  color: var(--seal);
+}
+
+.bar mat-icon {
+  flex-shrink: 0;
+  width: 20px;
+  height: 20px;
+  color: var(--seal);
+  font-size: 20px;
+}
+
+.bar-title {
+  flex-shrink: 0;
   font-family: var(--font-brush);
-  font-size: 13px;
+  font-size: var(--text-md);
   font-weight: 700;
-  letter-spacing: 0.2em;
-  writing-mode: vertical-rl;
+}
+
+.bar-count {
+  flex-shrink: 0;
+  color: var(--ink-3);
+  font-size: var(--text-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+.thumbs {
+  display: flex;
+  flex: 1 1 auto;
+  justify-content: flex-end;
+  gap: 4px;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.thumbs img {
+  flex-shrink: 0;
+  width: 38px;
+  height: 38px;
+  padding: 3px;
+  border-radius: 6px;
+  background: #fbf8f1;
+  object-fit: contain;
+}
+
+/* 手機：固定在底部導覽列上方，與客服按鈕並排 */
+@media (max-width: 768px) {
+  .bar {
+    position: fixed;
+    right: 74px;
+    bottom: calc(84px + env(safe-area-inset-bottom));
+    left: 12px;
+    width: auto;
+    max-width: none;
+    min-height: 50px;
+    margin: 0;
+  }
+
+  .bar-count {
+    margin-left: auto;
+  }
 }

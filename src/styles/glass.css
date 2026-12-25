@@ -204,7 +204,7 @@ body[data-theme="dark"] :is(.ui-tag--event, .ui-tag--news, .ui-tag--exhibition, 
 .input-group {
   display: flex;
   align-items: center;
-  height: 34px;
+  min-height: 38px;
   padding: 3px;
   border-radius: var(--radius-pill);
   background: var(--surface-sunken);
@@ -213,12 +213,12 @@ body[data-theme="dark"] :is(.ui-tag--event, .ui-tag--news, .ui-tag--exhibition, 
 .input-group input {
   width: 100%;
   min-width: 0;
-  height: 100%;
+  min-height: 32px;
   padding: 0;
   border: 0;
   background: transparent;
   color: var(--ink);
-  font-size: 14px;
+  font-size: var(--text-sm);
   font-weight: 600;
   font-variant-numeric: tabular-nums;
   text-align: center;
@@ -237,8 +237,8 @@ body[data-theme="dark"] :is(.ui-tag--event, .ui-tag--news, .ui-tag--exhibition, 
   display: grid;
   flex-shrink: 0;
   place-items: center;
-  width: 28px;
-  height: 28px;
+  width: 32px;
+  height: 32px;
   border-radius: var(--radius-pill);
   color: var(--ink-2);
   font-size: 16px;
@@ -253,6 +253,11 @@ body[data-theme="dark"] :is(.ui-tag--event, .ui-tag--news, .ui-tag--exhibition, 
   box-shadow: var(--shadow-xs);
 }
 
+.btn-icon:disabled {
+  opacity: 0.35;
+  pointer-events: none;
+}
+
 .btn-icon:active {
   transform: scale(0.9);
 }
@@ -260,20 +265,22 @@ body[data-theme="dark"] :is(.ui-tag--event, .ui-tag--news, .ui-tag--exhibition, 
 /* 分段按鈕 */
 .segmented {
   display: flex;
+  flex-wrap: wrap; /* 字體放大時換行，不超出外框 */
   flex: 1;
   min-width: 0;
-  height: 34px;
+  min-height: 38px;
   padding: 3px;
-  border-radius: var(--radius-pill);
+  border-radius: 19px;
   background: var(--surface-sunken);
 }
 
 .segment {
-  flex: 1;
-  min-width: 0;
+  flex: 1 0 auto;
+  min-height: 32px;
+  padding: 0 6px;
   border-radius: var(--radius-pill);
   color: var(--ink-2);
-  font-size: 13px;
+  font-size: 0.8125rem;
   font-weight: 500;
   white-space: nowrap;
   cursor: pointer;
@@ -295,7 +302,7 @@ body[data-theme="dark"] :is(.ui-tag--event, .ui-tag--news, .ui-tag--exhibition, 
 .ui-button {
   display: inline-flex;
   align-items: center;
-  height: var(--tap-target);
+  min-height: var(--tap-target);
   padding: 0 26px;
   border-radius: var(--radius-pill);
   background: var(--seal);

@@ -52,7 +52,7 @@
 
     <section class="detail" #detail [attr.aria-label]="current.radical + '部的字'">
       <header class="detail-head">
-        <span class="detail-glyph" aria-hidden="true">{{ current.radical }}</span>
+        <app-character-tile class="detail-glyph" [character]="current.radical"></app-character-tile>
         <div>
           <h2 class="detail-title">{{ current.radical }}部</h2>
           <p class="detail-meta">

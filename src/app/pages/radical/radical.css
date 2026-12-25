@@ -162,20 +162,7 @@
 }
 
 .detail-glyph {
-  display: grid;
-  flex-shrink: 0;
-  place-items: center;
-  width: 76px;
-  height: 76px;
-  border: 1.5px solid rgba(var(--seal-rgb), 0.55);
-  background:
-    linear-gradient(rgba(var(--seal-rgb), 0.22), rgba(var(--seal-rgb), 0.22)) center / 100% 1px no-repeat,
-    linear-gradient(rgba(var(--seal-rgb), 0.22), rgba(var(--seal-rgb), 0.22)) center / 1px 100% no-repeat,
-    var(--surface-muted);
-  font-family: var(--font-brush);
-  font-size: 48px;
-  font-weight: 700;
-  line-height: 1;
+  --tile-size: 76px;
 }
 
 .detail-title {

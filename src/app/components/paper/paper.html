@@ -1,0 +1,36 @@
+<svg [attr.viewBox]="'0 0 ' + layout().width + ' ' + layout().height" role="img" [attr.aria-label]="label()" [class.couplet]="isCouplet()">
+  @for (sheet of layout().sheets; track $index) {
+    <rect class="sheet" [attr.x]="sheet.x" [attr.y]="sheet.y" [attr.width]="sheet.width" [attr.height]="sheet.height"/>
+    @if (isCouplet()) {
+      <path class="flakes" [attr.d]="sheet.flakes"/>
+      <!-- 橫批的名稱在上方，直幅在下方 -->
+      <text class="caption" [attr.x]="sheet.x + sheet.width / 2"
+            [attr.y]="sheet.width > sheet.height ? sheet.y - 8 : sheet.y + sheet.height + 16">{{ sheet.caption }}</text>
+    }
+  }
+
+  @for (cell of layout().cells; track $index) {
+    @if (isCouplet()) {
+      <circle class="halo" [attr.cx]="cell.x + cell.width / 2" [attr.cy]="cell.y + cell.height / 2" r="28"/>
+      <circle class="halo-ring" [attr.cx]="cell.x + cell.width / 2" [attr.cy]="cell.y + cell.height / 2" r="25.5"/>
+    } @else if (guide() !== 'none') {
+      <path class="guide" [attr.d]="guidePath(cell)"/>
+      <rect class="frame" [attr.x]="cell.x" [attr.y]="cell.y" [attr.width]="cell.width" [attr.height]="cell.height"/>
+    }
+  }
+  @for (blank of layout().blanks; track $index) {
+    <rect class="frame" [attr.x]="blank.x" [attr.y]="blank.y" [attr.width]="blank.width" [attr.height]="blank.height"/>
+  }
+  @for (line of layout().centerLines; track $index) {
+    <line class="center-line" [attr.x1]="line.x" [attr.x2]="line.x" [attr.y1]="line.y" [attr.y2]="line.y + line.height"/>
+  }
+
+  <!-- 字寫在最上層 -->
+  @for (cell of layout().cells; track $index) {
+    @if (fonts()[$index]; as font) {
+      <image class="glyph" [attr.href]="font.imageUrl" [attr.aria-label]="font.character + ' ' + font.fontName"
+             [attr.x]="cell.x + cell.width * 0.05" [attr.y]="cell.y + cell.height * 0.05"
+             [attr.width]="cell.width * 0.9" [attr.height]="cell.height * 0.9"/>
+    }
+  }
+</svg>

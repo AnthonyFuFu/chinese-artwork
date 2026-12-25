@@ -1,6 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
-import { PoemGrid } from '../../components/poem-grid/poem-grid';
 import { Settings } from './settings';
 
 describe('Settings', () => {
@@ -23,11 +22,20 @@ describe('Settings', () => {
     expect(localStorage.getItem('theme')).toBe('mineral');
   });
 
-  it('should use the grid defaults when a grid opens and cap empty rows', () => {
-    component.updateGrid({ rows: 3, columns: 6, guide: 'nine', ratio: 2 });
-    expect(component.grid().emptyRows).toBe(3);
+  it('should cap empty rows and remember the grid defaults', async () => {
+    const press = async (label: string) => {
+      const buttons: HTMLButtonElement[] = Array.from(fixture.nativeElement.querySelectorAll('app-grid-options button'));
+      buttons.find((button) => (button.ariaLabel ?? button.getAttribute('aria-label') ?? button.textContent!.trim()) === label)!.click();
+      await fixture.whenStable();
+    };
+    for (let i = 0; i < 5; i++) await press('減少行數');
+    await press('無框');
 
-    const grid = TestBed.createComponent(PoemGrid).componentInstance;
-    expect([grid.columnsCount, grid.rowsCount, grid.guideStyle, grid.cellRatio]).toEqual([6, 3, 'nine', 2]);
+    expect(component.grid()).toMatchObject({ rows: 3, emptyRows: 3, guide: 'none', centerLine: true });
+    expect(JSON.parse(localStorage.getItem('gridDefaults')!)).toEqual(component.grid());
+    expect(fixture.nativeElement.querySelector('[role=switch]')).toBeTruthy();
+
+    await press('九宮格');
+    expect(fixture.nativeElement.querySelector('[role=switch]')).toBeNull(); // 中心虛線只有無框才有
   });
 });

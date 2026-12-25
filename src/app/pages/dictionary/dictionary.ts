@@ -7,7 +7,9 @@ import { CharacterSearch } from './../../components/character-search/character-s
 import { CharacterRow } from './../../components/character-row/character-row';
 import { LoadState } from '../../components/load-state/load-state';
 import { PoemGrid } from '../../components/poem-grid/poem-grid';
-import { FontSelection } from '../../common/models/item';
+import { FontSelection, GridSettings } from '../../common/models/item';
+import { paperLayout } from '../../common/paper';
+import { AccountService } from '../../services/account.service';
 import { CharacterService } from '../../services/character.service';
 
 @Component({
@@ -19,6 +21,7 @@ import { CharacterService } from '../../services/character.service';
 })
 export class Dictionary {
   private readonly characterService = inject(CharacterService);
+  private readonly account = inject(AccountService);
 
   readonly examples = ['永字八法', '天地玄黃', '上善若水'];
 
@@ -54,7 +57,16 @@ export class Dictionary {
     );
   });
 
+  readonly gridSettings = computed(() => this.characterService.adjustedGrid() ?? this.account.gridDefaults());
+  readonly layout = computed(() => paperLayout(this.gridSettings()));
+  /** 每一列在紙上的位置，例如「第 1 格」「上聯 第 1 字」 */
+  readonly positions = computed(() => this.layout().cells.map(({ label }) => label));
+
   readonly selectedCount = computed(() => this.selections().filter(Boolean).length);
+
+  adjustGrid(settings: GridSettings): void {
+    this.characterService.adjustedGrid.set(settings);
+  }
 
   onFontSelected({ index, font }: { index: number; font: FontSelection }): void {
     this.characterService.selections.set(this.selections().map((s, i) => (i === index ? font : s)));

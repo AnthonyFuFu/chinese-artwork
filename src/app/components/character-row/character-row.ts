@@ -3,12 +3,13 @@ import { CommonModule } from '@angular/common';
 import { MatIconModule } from '@angular/material/icon';
 import { OwlOptions } from 'ngx-owl-carousel-o';
 import { CarouselModule } from 'ngx-owl-carousel-o';
+import { CharacterTile } from '../character-tile/character-tile';
 import { CharacterItem, FontItem, FontSelection } from '../../common/models/item';
 
 @Component({
   selector: 'app-character-row',
   standalone: true,
-  imports: [CommonModule, CarouselModule, MatIconModule],
+  imports: [CommonModule, CarouselModule, MatIconModule, CharacterTile],
   templateUrl: './character-row.html',
   styleUrl: './character-row.css',
 })
@@ -17,6 +18,8 @@ export class CharacterRow {
   readonly characters = input.required<CharacterItem[]>();
   /** 各列目前選到的字形，索引與 characters 對應 */
   readonly selections = input<(FontSelection | null)[]>([]);
+  /** 各列在紙上的位置；超出的列放不下 */
+  readonly positions = input<string[]>([]);
   /** 某一列沒有字形時顯示的說明 */
   readonly emptyText = input('字典還沒有收錄這個字');
 

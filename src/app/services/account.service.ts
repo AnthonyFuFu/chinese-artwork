@@ -1,6 +1,6 @@
 import { isPlatformBrowser } from '@angular/common';
 import { Injectable, PLATFORM_ID, inject, signal } from '@angular/core';
-import { GridDefaults, MemberItem } from '../common/models/item';
+import { GridSettings, MemberItem } from '../common/models/item';
 
 const MEMBER_KEY = 'member';
 const GRID_KEY = 'gridDefaults';
@@ -12,7 +12,18 @@ const DEFAULT_MEMBER: MemberItem = {
   avatarUrl: '',
 };
 
-export const DEFAULT_GRID: GridDefaults = { columns: 4, rows: 8, emptyRows: 4, guide: 'cross', ratio: 1 };
+export const DEFAULT_GRID: GridSettings = {
+  paper: 'grid',
+  columns: 4,
+  rows: 8,
+  emptyRows: 4,
+  guide: 'cross',
+  centerLine: true,
+  ratio: 1,
+  couplet: 'triple',
+  banner: 4,
+  strips: 4,
+};
 
 /** 個人資料與偏好設定；目前存在瀏覽器（localStorage），之後改由 API 提供 */
 @Injectable({ providedIn: 'root' })
@@ -32,7 +43,7 @@ export class AccountService {
     this._member.set(member);
   }
 
-  saveGridDefaults(grid: GridDefaults): void {
+  saveGridDefaults(grid: GridSettings): void {
     localStorage.setItem(GRID_KEY, JSON.stringify(grid));
     this._gridDefaults.set(grid);
   }

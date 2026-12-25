@@ -1,0 +1,67 @@
+:host {
+  display: block;
+}
+
+svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  filter: drop-shadow(0 3px 8px rgba(var(--shadow-rgb), 0.18));
+}
+
+.sheet {
+  fill: #fbf8f1;
+}
+
+.frame,
+.guide {
+  fill: none;
+  stroke: color-mix(in srgb, var(--seal) 55%, #fbf8f1); /* 相鄰兩格的線重疊，用不透明的顏色才不會變深 */
+}
+
+.guide {
+  stroke: rgba(var(--seal-rgb), 0.16);
+}
+
+.center-line {
+  stroke: rgba(var(--seal-rgb), 0.5);
+  stroke-dasharray: 5 4;
+}
+
+/* 字帖的白底以相乘融入紙張 */
+.glyph {
+  mix-blend-mode: multiply;
+  animation: ink-in 0.45s var(--ease-out);
+}
+
+@keyframes ink-in {
+  from { opacity: 0; }
+}
+
+/* ---------- 春聯：紅紙灑金，每個字的位置有淡金圓光 ---------- */
+.couplet .sheet {
+  fill: #c9252b;
+}
+
+.flakes {
+  fill: #f6cf6b;
+  fill-opacity: 0.85;
+}
+
+.halo {
+  fill: #f6cf6b;
+  fill-opacity: 0.3;
+}
+
+.halo-ring {
+  fill: none;
+  stroke: #f6cf6b;
+  stroke-opacity: 0.6;
+}
+
+.caption {
+  fill: var(--ink-3);
+  font-family: var(--font-brush);
+  font-size: 13px;
+  text-anchor: middle;
+}

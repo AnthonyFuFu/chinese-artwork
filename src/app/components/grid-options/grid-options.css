@@ -1,0 +1,51 @@
+:host {
+  display: grid;
+  gap: 10px;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: 4.6em minmax(0, 1fr);
+  align-items: center;
+  color: var(--ink-2);
+  font-size: var(--text-sm);
+}
+
+/* ---------- 開關 ---------- */
+.switch {
+  min-height: 34px;
+  cursor: pointer;
+}
+
+.switch input {
+  position: relative;
+  justify-self: end;
+  width: 46px;
+  height: 28px;
+  margin: 0;
+  border-radius: var(--radius-pill);
+  background: var(--hairline-strong);
+  appearance: none;
+  cursor: pointer;
+}
+
+.switch input::after {
+  content: "";
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: var(--shadow-xs);
+  transition: transform var(--dur-fast) ease;
+}
+
+.switch input:checked {
+  background: var(--seal);
+}
+
+.switch input:checked::after {
+  transform: translateX(18px);
+}

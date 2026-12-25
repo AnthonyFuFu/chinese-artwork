@@ -53,6 +53,50 @@ async function expectNoSideScroll(page: Page, scroller: string) {
   expect(extra, '內容比畫面寬').toBeLessThanOrEqual(TOLERANCE);
 }
 
+/** 模擬手機把系統字體調大：所有文字放大，框的 px 尺寸不變（SVG 裡的字不受影響） */
+async function enlargeText(page: Page, factor: number) {
+  await page.evaluate((factor) => {
+    const elements = [...document.querySelectorAll<HTMLElement>('body *:not(svg, svg *, mat-icon, i, [data-enlarged])')];
+    const sizes = elements.map((element) => parseFloat(getComputedStyle(element).fontSize));
+    elements.forEach((element, i) => {
+      element.style.setProperty('font-size', `${sizes[i] * factor}px`, 'important');
+      element.dataset['enlarged'] = '';
+    });
+  }, factor);
+  await page.waitForTimeout(400);
+}
+
+/** 找出超出有底色或框線的外框的文字；可捲動或以省略號截斷的不算 */
+async function overflowingText(page: Page): Promise<string[]> {
+  return page.evaluate(() => {
+    const found: string[] = [];
+    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    while (walker.nextNode()) {
+      const node = walker.currentNode;
+      const parent = node.parentElement!;
+      if (!node.textContent!.trim() || parent.closest('svg, script, style, mat-icon, [inert]') || !parent.checkVisibility({ visibilityProperty: true, opacityProperty: true })) continue;
+      const range = document.createRange();
+      range.selectNodeContents(node);
+      const text = range.getBoundingClientRect();
+      if (!text.width) continue;
+      for (let box: HTMLElement | null = parent; box && box !== document.body; box = box.parentElement) {
+        const style = getComputedStyle(box);
+        if (style.overflowX !== 'visible' || style.overflowY !== 'visible') break;
+        const isFrame = style.borderTopWidth !== '0px' || style.backgroundColor !== 'rgba(0, 0, 0, 0)';
+        if (!isFrame) continue;
+        const frame = box.getBoundingClientRect();
+        // 行高內的空白不算超出，只看字身
+        const slack = Math.max(0, (text.height - parseFloat(getComputedStyle(parent).fontSize)) / 2);
+        if (text.left < frame.left - 1 || text.right > frame.right + 1 || text.top + slack < frame.top - 1 || text.bottom - slack > frame.bottom + 1) {
+          found.push(`「${node.textContent!.trim().slice(0, 12)}」超出 ${box.tagName.toLowerCase()}.${box.className}`);
+        }
+        break;
+      }
+    }
+    return found;
+  });
+}
+
 test.beforeEach(async ({ page }) => {
   await page.route(/\/(api|upload)\//, (route) => {
     const { pathname, searchParams } = new URL(route.request().url());
@@ -107,6 +151,40 @@ for (const { name, width, height } of SCREENS) {
       });
     }
 
+    test('收合的集字格不擋住字形，也不和客服按鈕重疊', async ({ page }) => {
+      await page.goto('/dictionary/character?q=天地人');
+      await page.waitForLoadState('networkidle');
+      const close = page.getByRole('button', { name: '收合', exact: true });
+      if (await close.isVisible()) await close.click();
+      await page.locator('.main-content').evaluate((element) => element.scrollTo(0, element.scrollHeight));
+      await expect(async () => {
+        const bar = await edges(page.locator('.bar'));
+        expect((await edges(page.locator('.character-row').last())).bottom).toBeLessThanOrEqual(bar.top);
+        expect(bar.right).toBeLessThanOrEqual((await edges(page.locator('.btn-msg'))).left);
+        expect(bar.left).toBeGreaterThanOrEqual(0);
+      }).toPass({ timeout: 3000 });
+    });
+
+    for (const url of [...WORKSPACE_PAGES, '/']) {
+      test(`字體放大 1.6 倍 ${url}：字不超出外框`, async ({ page }) => {
+        await page.goto(url);
+        await expect(page.locator('h1, .show-header .bar').first()).toBeVisible();
+        await page.waitForLoadState('networkidle');
+        await enlargeText(page, 1.6);
+        expect(await overflowingText(page)).toEqual([]);
+
+        const bar = page.locator('.bar[aria-controls="paper-panel"]');
+        if (await bar.isVisible()) await bar.click();
+        const panel = page.locator('.panel');
+        if (!(await panel.count())) return;
+        for (const paper of ['春聯', '集字格']) {
+          await panel.getByRole('button', { name: paper, exact: true }).click();
+          await enlargeText(page, 1.6);
+          expect(await overflowingText(page)).toEqual([]);
+        }
+      });
+    }
+
     test('展開的選單、集字格與客服視窗都在畫面內', async ({ page }) => {
       await page.goto('/');
       const menu = page.locator('.menu-btn');
@@ -117,11 +195,19 @@ for (const { name, width, height } of SCREENS) {
 
       await page.goto('/dictionary/character?q=天地人');
       await page.waitForLoadState('networkidle');
-      const handle = page.locator('.toggle-button');
-      if (await handle.isVisible()) await handle.click();
-      await expectInsideScreen(page, '.right-sidebar');
-      await page.locator('.btn-generate').scrollIntoViewIfNeeded();
-      await expectInsideScreen(page, '.btn-generate');
+      const bar = page.locator('.bar');
+      if (await bar.isVisible()) await bar.click();
+      await expectInsideScreen(page, '.panel');
+      for (const paper of ['春聯', '集字格']) {
+        await page.locator('.panel').getByRole('button', { name: paper, exact: true }).click();
+        await page.locator('app-grid-options').scrollIntoViewIfNeeded();
+        await expectInsideScreen(page, 'app-paper'); // 預設看得到整張紙
+      }
+      const options = page.locator('app-grid-options .row').last();
+      await options.scrollIntoViewIfNeeded();
+      expect((await edges(options)).bottom, '最後一項設定').toBeLessThanOrEqual(height);
+      await page.getByRole('button', { name: '收合', exact: true }).click();
+      await expect(bar).toBeVisible();
 
       await page.goto('/dictionary/poetry');
       await page.locator('.user-avatar').click();

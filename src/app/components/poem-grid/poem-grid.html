@@ -1,90 +1,68 @@
-<div class="right-sidebar glass glass--thick" [class.collapsed]="isCollapsed()" [class.resizing]="isResizing()"
-     [style.width.px]="panelWidth()" [attr.inert]="isCollapsed() ? '' : null" id="poem-sidebar" #poemSidebar>
-  <!-- 拖拽條（拖曳調整寬度） -->
-  <div class="resize-handle" id="resize-handle" #resizeHandle aria-hidden="true"></div>
-  <div class="right-sidebar-content">
-    <div class="panel-head">
-      <h2 class="panel-title">集字格</h2>
-      <span class="panel-hint">Ctrl + 滾輪縮放</span>
-      <button type="button" class="panel-close ui-icon-btn" (click)="toggleSidebar()" aria-label="收合集字格">
-        <mat-icon>chevron_right</mat-icon>
-      </button>
+<section class="panel glass glass--thick" id="paper-panel" [class.open]="isOpen()" [style.--panel-width.px]="panelWidth()"
+         [attr.inert]="isOpen() ? null : ''" [attr.aria-label]="title()">
+  <div class="resize-handle" aria-hidden="true" [class.active]="isResizing()"
+       (pointerdown)="isResizing.set(true); $event.preventDefault(); $any($event.target).setPointerCapture($event.pointerId)"
+       (pointermove)="resize($event)" (pointerup)="isResizing.set(false)" (pointercancel)="isResizing.set(false)"></div>
+
+  <header class="panel-head">
+    <app-segmented class="paper-choice" label="紙張" [options]="paperOptions" [value]="settings().paper"
+                   (valueChange)="changePaper($event)"></app-segmented>
+    <button type="button" class="ui-icon-btn" (click)="close()" aria-label="收合" #closeButton>
+      <mat-icon>close</mat-icon>
+    </button>
+  </header>
+
+  @if (overflowCount() > 0) {
+    <p class="overflow-hint" role="status">
+      還有 {{ overflowCount() }} 個字放不下{{ settings().paper === 'grid' ? '，請增加列數或行數。' : '。' }}
+    </p>
+  }
+
+  <div class="body">
+    <div class="desk" #desk (wheel)="onWheel($event)">
+      <app-paper [layout]="layout()" [fonts]="fonts()" [guide]="settings().guide" [isCouplet]="settings().paper === 'couplet'"
+                 [style.width.px]="paperWidth()"></app-paper>
     </div>
 
-    @if (overflowCount > 0) {
-      <p class="overflow-hint" role="status">還有 {{ overflowCount }} 個字放不下，請增加列數或行數後重新產生格線。</p>
-    }
-
-    <div class="grid-scroll">
-      <div class="grid-container" id="grid" #gridContainer
-           [class.guide-nine]="guideStyle === 'nine'" [style.--cell-ratio]="cellRatio"></div>
-    </div>
-
-    <!-- Grid controls area -->
     <div class="controls">
-      <div class="control-row">
-        <div class="control-col">
-          <label for="columns">列數</label>
-          <div class="input-group">
-            <button type="button" class="btn-icon" (click)="decreaseValue('columns')" aria-label="減少列數">−</button>
-            <input type="number" id="columns" [(ngModel)]="columnsCount" min="1" max="12">
-            <button type="button" class="btn-icon" (click)="increaseValue('columns')" aria-label="增加列數">+</button>
-          </div>
-        </div>
-
-        <div class="control-col">
-          <label for="rows">行數</label>
-          <div class="input-group">
-            <button type="button" class="btn-icon" (click)="decreaseValue('rows')" aria-label="減少行數">−</button>
-            <input type="number" id="rows" [(ngModel)]="rowsCount" min="1" max="50">
-            <button type="button" class="btn-icon" (click)="increaseValue('rows')" aria-label="增加行數">+</button>
-          </div>
-        </div>
-
-        <div class="control-col">
-          <label for="emptyRows">空白行</label>
-          <div class="input-group">
-            <button type="button" class="btn-icon" (click)="decreaseValue('emptyRows')" aria-label="減少空白行">−</button>
-            <input type="number" id="emptyRows" [(ngModel)]="emptyRowsCount" min="0" max="50">
-            <button type="button" class="btn-icon" (click)="increaseValue('emptyRows')" aria-label="增加空白行">+</button>
-          </div>
-        </div>
+      <div class="tools">
+        <button type="button" class="tool" [attr.aria-expanded]="showOptions()" (click)="showOptions.set(!showOptions())">
+          <mat-icon aria-hidden="true">tune</mat-icon>設定
+        </button>
+        <span class="zoom">
+          <button type="button" class="tool" (click)="zoomBy(0.8)" aria-label="縮小"><mat-icon>remove</mat-icon></button>
+          <button type="button" class="tool" (click)="zoom.set(1)" [disabled]="zoom() === 1">整張</button>
+          <button type="button" class="tool" (click)="zoomBy(1.25)" aria-label="放大"><mat-icon>add</mat-icon></button>
+        </span>
       </div>
-
-      <div class="option-row">
-        <span class="option-label" id="guide-label">格線</span>
-        <div class="segmented" role="group" aria-labelledby="guide-label">
-          @for (option of guideOptions; track option.value) {
-            <button type="button" class="segment" [class.active]="guideStyle === option.value"
-                    [attr.aria-pressed]="guideStyle === option.value"
-                    (click)="guideStyle = option.value">{{ option.label }}</button>
-          }
-        </div>
-      </div>
-
-      <div class="option-row">
-        <span class="option-label" id="ratio-label">寬高比</span>
-        <div class="segmented" role="group" aria-labelledby="ratio-label">
-          @for (option of ratioOptions; track option.value) {
-            <button type="button" class="segment" [class.active]="cellRatio === option.value"
-                    [attr.aria-pressed]="cellRatio === option.value"
-                    (click)="cellRatio = option.value">{{ option.label }}</button>
-          }
-        </div>
-      </div>
-
-      <button type="button" id="generateGrid" class="btn-generate" (click)="onGenerateClick()" title="生成網格">
-        <mat-icon>grid_on</mat-icon>
-        <span>產生格線</span>
-      </button>
+      @if (showOptions()) {
+        <app-grid-options class="options" [(settings)]="settings"></app-grid-options>
+        @if (settings().paper === 'couplet') {
+          <p class="order-hint">
+            @switch (settings().couplet) {
+              @case ('triple') { 依序輸入上聯、下聯、橫批，標點會自動略過。 }
+              @case ('pair') { 依序輸入上聯、下聯，標點會自動略過。 }
+              @case ('four') { 每四個字一幅，由右至左排列。 }
+            }
+          </p>
+        }
+      }
     </div>
   </div>
-</div>
+</section>
 
-@if (isCollapsed()) {
-  <button type="button" class="toggle-button glass glass--thick" id="toggleButton" (click)="toggleSidebar()"
-          aria-expanded="false" aria-controls="poem-sidebar" aria-label="展開集字格">
-    <mat-icon>chevron_left</mat-icon>
-    <span class="toggle-label">集字格</span>
+@if (!isOpen()) {
+  <button type="button" class="bar glass glass--thick" (click)="open()" aria-expanded="false" aria-controls="paper-panel"
+          [attr.aria-label]="'展開' + title()" #bar>
+    <mat-icon aria-hidden="true">{{ settings().paper === 'grid' ? 'grid_on' : 'auto_awesome_mosaic' }}</mat-icon>
+    <span class="bar-title">{{ title() }}</span>
+    <!-- 最近幾個字；放不下的往左隱藏 -->
+    <span class="thumbs" aria-hidden="true">
+      @for (font of filled().slice(-8); track $index) {
+        <img [src]="font.imageUrl" alt="">
+      }
+    </span>
+    <span class="bar-count">{{ filled().length }} / {{ layout().cells.length }}</span>
+    <mat-icon aria-hidden="true">expand_less</mat-icon>
   </button>
 }

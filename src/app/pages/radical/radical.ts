@@ -4,6 +4,7 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { MatIconModule } from '@angular/material/icon';
 import { map } from 'rxjs';
 import { RadicalItem } from '../../common/models/item';
+import { CharacterTile } from '../../components/character-tile/character-tile';
 import { LoadState } from '../../components/load-state/load-state';
 import { CharacterService, splitHan } from '../../services/character.service';
 
@@ -11,7 +12,7 @@ const NUMERALS = ['一', '二', '三', '四', '五', '六', '七', '八', '九',
 
 @Component({
   selector: 'app-radical',
-  imports: [RouterLink, MatIconModule, LoadState],
+  imports: [RouterLink, MatIconModule, LoadState, CharacterTile],
   templateUrl: './radical.html',
   styleUrl: './radical.css',
 })

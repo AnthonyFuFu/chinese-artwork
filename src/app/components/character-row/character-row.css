@@ -27,29 +27,12 @@
   gap: 0.5rem;
 }
 
-/* 大字放在米字格中，呼應書法練字紙 */
-.character-label {
-  display: grid;
-  place-items: center;
-  width: 84px;
-  height: 84px;
-  border: 1.5px solid rgba(var(--seal-rgb), 0.55);
-  background:
-    linear-gradient(rgba(var(--seal-rgb), 0.22), rgba(var(--seal-rgb), 0.22)) center / 100% 1px no-repeat,
-    linear-gradient(rgba(var(--seal-rgb), 0.22), rgba(var(--seal-rgb), 0.22)) center / 1px 100% no-repeat,
-    var(--surface-muted);
-  font-family: var(--font-brush);
-  font-size: 52px;
-  font-weight: 700;
-  line-height: 1;
-  color: var(--ink);
-}
-
 .character-meta {
   display: flex;
   flex-direction: column;
   align-items: center;
   line-height: 1.3;
+  text-align: center;
 }
 
 .character-index {
@@ -72,7 +55,7 @@
 
 /* 與字形卡片同高，建立輪播時列高不跳動 */
 .carousel-placeholder {
-  height: 149px;
+  min-height: 149px;
 }
 
 /* 左右淡出遮罩，提示可水平滑動 */
@@ -256,12 +239,11 @@ body[data-theme="dark"] .font-sample {
   }
 
   .character-label {
-    width: 56px;
-    height: 56px;
-    font-size: 36px;
+    --tile-size: 56px;
   }
 
   .character-meta {
     align-items: flex-start;
+    text-align: left;
   }
 }

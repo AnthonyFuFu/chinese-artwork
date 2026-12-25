@@ -1,63 +1,65 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-
+import { GridSettings } from '../../common/models/item';
+import { paperLayout } from '../../common/paper';
+import { DEFAULT_GRID } from '../../services/account.service';
 import { PoemGrid } from './poem-grid';
 
+// jsdom 沒有 ResizeObserver
+globalThis.ResizeObserver ??= class { observe() {} unobserve() {} disconnect() {} } as never;
+
 describe('PoemGrid', () => {
-  let component: PoemGrid;
   let fixture: ComponentFixture<PoemGrid>;
+  let settings: GridSettings;
+  const page = () => fixture.nativeElement as HTMLElement;
+
+  const apply = async (next: GridSettings) => {
+    settings = next;
+    fixture.componentRef.setInput('settings', next);
+    fixture.componentRef.setInput('layout', paperLayout(next));
+    await fixture.whenStable();
+  };
+  const press = async (label: string) => {
+    const buttons = Array.from(page().querySelectorAll('button'));
+    buttons.find((button) => button.textContent!.trim().endsWith(label) || button.getAttribute('aria-label') === label)!.click();
+    await fixture.whenStable();
+    await apply(settings);
+  };
 
   beforeEach(async () => {
-    await TestBed.configureTestingModule({
-      imports: [PoemGrid]
-    })
-    .compileComponents();
-
     fixture = TestBed.createComponent(PoemGrid);
-    component = fixture.componentInstance;
-    await fixture.whenStable();
+    fixture.componentInstance.settings.subscribe((next) => (settings = next));
+    fixture.componentRef.setInput('fonts', [{ character: '永', fontName: '楷書', imageUrl: 'data:,' }, null]);
+    await apply(DEFAULT_GRID);
   });
 
-  it('should create', () => {
-    expect(component).toBeTruthy();
+  it('should switch the guide without clearing filled cells', async () => {
+    await press('設定');
+    await press('九宮格');
+    expect(settings.guide).toBe('nine');
+    expect(page().querySelectorAll('.frame').length).toBeGreaterThan(0);
+
+    await press('無框');
+    expect(page().querySelectorAll('.frame, .guide').length).toBe(0);
+    expect(page().querySelectorAll('.center-line').length).toBe(DEFAULT_GRID.columns);
+    expect(page().querySelectorAll('image').length).toBe(1);
   });
 
-  it('should switch guide style and ratio without clearing filled cells', async () => {
-    const grid: HTMLElement = fixture.nativeElement.querySelector('.grid-container');
-    const click = (label: string) =>
-      Array.from<HTMLButtonElement>(fixture.nativeElement.querySelectorAll('.segment'))
-        .find((button) => button.textContent?.trim() === label)!
-        .click();
-    fixture.componentRef.setInput('fonts', [{ character: '永', fontName: '楷書', imageUrl: 'data:,' }]);
+  it('should switch to couplets and report characters that do not fit', async () => {
+    await press('春聯');
+    expect(settings.paper).toBe('couplet');
+    expect(page().querySelectorAll('.halo').length).toBe(18);
+    expect(page().querySelectorAll('image').length).toBe(1);
+
+    await apply({ ...settings, couplet: 'four', strips: 1 });
+    fixture.componentRef.setInput('fonts', Array(6).fill(null));
     await fixture.whenStable();
-
-    click('九宮格');
-    click('1:1.5');
-    await fixture.whenStable();
-
-    expect(grid.classList.contains('guide-nine')).toBe(true);
-    expect(grid.style.getPropertyValue('--cell-ratio')).toBe('1.5');
-    expect(grid.querySelectorAll('img').length).toBe(1);
-
-    click('十字格');
-    click('1:2');
-    await fixture.whenStable();
-
-    expect(grid.classList.contains('guide-nine')).toBe(false);
-    expect(grid.style.getPropertyValue('--cell-ratio')).toBe('2');
+    expect(page().querySelector('.overflow-hint')!.textContent).toContain('2 個字放不下');
   });
 
-  it('should keep fonts when regenerating and report characters that do not fit', async () => {
-    const font = (n: number) => ({ character: '永', fontName: `${n}`, imageUrl: `data:,${n}` });
-    fixture.componentRef.setInput('fonts', [font(1), null, font(3)]);
-    await fixture.whenStable();
-
-    component.columnsCount = 1;
-    component.rowsCount = 2;
-    component.emptyRowsCount = 0;
-    component.onGenerateClick();
-
-    const cells: HTMLElement[] = Array.from(fixture.nativeElement.querySelectorAll('.grid-item'));
-    expect(cells.map((cell) => cell.querySelector('img')?.getAttribute('src'))).toEqual(['data:,1', undefined]);
-    expect(component.overflowCount).toBe(1);
+  it('should collapse into a bar that shows the progress', async () => {
+    await press('收合');
+    expect(page().querySelector('.bar-count')!.textContent).toBe('1 / 28');
+    await press('展開集字格');
+    expect(page().querySelector('.bar')).toBeNull();
   });
 });

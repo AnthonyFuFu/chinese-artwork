@@ -63,3 +63,10 @@ app-character-row {
 .example:hover {
   color: var(--seal);
 }
+
+/* 手機的集字格收合時固定在底部，留出空間讓最後一列不被擋住 */
+@media (max-width: 768px) {
+  .ui-page {
+    padding-bottom: 64px;
+  }
+}

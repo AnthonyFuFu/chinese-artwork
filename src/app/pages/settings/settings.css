@@ -145,28 +145,7 @@
 
 /* ---------- 集字格預設值 ---------- */
 .grid-options {
-  display: grid;
-  gap: 12px;
   max-width: 420px;
-}
-
-.row {
-  display: grid;
-  grid-template-columns: 5em minmax(0, 1fr);
-  align-items: center;
-  font-size: var(--text-sm);
-}
-
-.row output {
-  flex: 1;
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-  text-align: center;
-}
-
-.btn-icon:disabled {
-  opacity: 0.35;
-  pointer-events: none;
 }
 
 .reset {

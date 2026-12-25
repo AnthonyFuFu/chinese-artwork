@@ -30,10 +30,11 @@
 | | 功能 | 說明 |
 |:---:|---|---|
 | 🏠 | **首頁** | Owl Carousel 輪播橫幅、最新消息與精選專題（活動 / 消息 / 展覽 / 更新分類），每篇都有詳細頁（`/news/:id`、`/featured/:id`），圖片載入失敗自動替換預設圖 |
-| ✍️ | **書法集字** | 在搜尋框輸入文字，每個字依序往下列出；為每列挑選書體（甲骨、金文、小篆…），第幾列就填入集字格的第幾格，重複的字也能各自選擇 |
+| ✍️ | **書法集字** | 在搜尋框輸入文字，每個字依序往下列出；為每列挑選書體（甲骨、金文、小篆…），第幾列就填入集字格或春聯的第幾個位置，重複的字也能各自選擇 |
 | 🔍 | **部首檢字** | 依筆畫瀏覽 214 部首或輸入一個字反查，收集要寫的字後一次帶到字典 |
 | 📜 | **詩詞選字** | 依朝代 → 作者瀏覽從《詩經》到清代的名詩（`/dictionary/poetry`），點一首就把整首的字帶到字典 |
-| 🔲 | **集字格產生器** | 自訂列數、行數與空白行，可選十字格 / 九宮格與 1:1、1:1.5、1:2 寬高比；寬螢幕時停靠在右側不遮住內容，可拖曳調整寬度、收合、Ctrl + 滾輪縮放 |
+| 🔲 | **集字格** | 自訂列數、行數與空白行，可選十字格 / 九宮格 / 無框（可開關中心虛線）與 1:1、1:1.5、1:2 寬高比；寬螢幕停靠在右側（可拖曳調整寬度），窄螢幕平時只佔底部一條、不遮住字形，點開才看整張 |
+| 🧧 | **春聯** | 三聯式（七言上下聯＋4 或 7 字橫批）、二聯式（七言）、四字多幅；紅紙灑金、每個字有淡金圓光，天地各留半個字 |
 | 🖼️ | **藝術家 / 作品** | 與首頁同風格的展示頁，可依時期（`?period=`）或類別（`?category=`）篩選 |
 | 🔎 | **站內搜尋** | 頁首搜尋框可用姓名、作品、朝代、典藏地等關鍵字找藝術家與作品（`/search?q=`），以空白分隔多個關鍵字 |
 | 💬 | **浮動客服視窗** | 可拖曳移動、自動捲到最新訊息、Enter 送出（目前為模擬回覆） |
@@ -78,7 +79,7 @@ src/
 │   ├── content/                 # 說明頁文字（三個專案共用）
 │   ├── layout/                  # 版面：show（展示頁）、main（工作區）、header、footer、left-side-bar
 │   ├── pages/                   # 頁面：index、artist、artwork、search-results、dictionary、radical、poetry
-│   ├── components/              # banner、card、news、character-row、poem-grid、chat、search、user、breadcrumb
+│   ├── components/              # banner、card、news、character-row、poem-grid（面板）、paper（畫紙）、grid-options、chat、search、user、breadcrumb
 │   └── services/                # api、character、content、poetry、account、menu、theme
 ├── environments/                # 後端 API 位址
 ├── main.ts / main.server.ts     # 瀏覽器 / 伺服器進入點

@@ -157,14 +157,31 @@ export interface RadicalItem {
   count: number;
 }
 
-export type GuideStyle = 'cross' | 'nine';
+/** 格內輔助線；none 為無框，也沒有格線 */
+export type GuideStyle = 'cross' | 'nine' | 'none';
 
-/** 集字格的預設設定 */
-export interface GridDefaults {
+/** 紙張：集字格（宣紙）或春聯（紅紙） */
+export type PaperKind = 'grid' | 'couplet';
+
+/** 春聯樣式：三聯式、二聯式（七言）、四字 */
+export type CoupletKind = 'triple' | 'pair' | 'four';
+
+/** 集字格與春聯的設定 */
+export interface GridSettings {
+  paper: PaperKind;
+
   columns: number;
   rows: number;
   emptyRows: number;
   guide: GuideStyle;
+  /** 無框時是否畫中心虛線 */
+  centerLine: boolean;
   /** 格子高度相對於寬度的倍數 */
   ratio: number;
+
+  couplet: CoupletKind;
+  /** 橫批字數 */
+  banner: 4 | 7;
+  /** 四字春聯的幅數 */
+  strips: number;
 }

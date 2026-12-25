@@ -1,0 +1,30 @@
+:host {
+  box-sizing: border-box;
+  display: block;
+  flex-shrink: 0;
+  width: var(--tile-size, 84px);
+  height: var(--tile-size, 84px);
+  border: 1.5px solid rgba(var(--seal-rgb), 0.55);
+  background: var(--surface-muted);
+}
+
+svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+path {
+  stroke: rgba(var(--seal-rgb), 0.22);
+}
+
+text {
+  fill: var(--ink);
+  font-family: var(--font-brush);
+  font-size: 52px;
+  font-weight: 700;
+  text-anchor: middle;
+  dominant-baseline: central;
+  -webkit-text-size-adjust: none;
+  text-size-adjust: none;
+}
