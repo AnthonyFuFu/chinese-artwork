@@ -1,41 +1,30 @@
-<section>
-  <form id="chatForm" class="chat-area">
-    @if (isChatOpen) {
-      <div #chatContainer class="chat-container"
-           [style.right]="boxPosition.right" 
-           [style.bottom]="boxPosition.bottom">
-        <div class="chat-header" (mousedown)="onChatHeaderMouseDown($event)">
-          <span>服務員 {{ empName }}</span>
-          <button type="button" class="chat-close" (click)="closeChatRoom()">&times;</button>
-        </div>
-        <div #chatMessages class="chat-messages">
-          @for (message of messages; track $index) {
-            <div class="message" [ngClass]="message.isUser ? 'chat-right' : 'chat-left'">
-              @if (!message.isUser) {
-                <div class="avatar">
-                  @if (message.firstChar) {
-                    <div class="first-char">{{ message.firstChar }}</div>
-                  }
-                  @if (message.avatar) {
-                    <img [src]="message.avatar" alt="Avatar">
-                  }
-                </div>
-              }
-              <div [ngClass]="message.isUser ? 'message-right-text' : 'message-left-text'">
-                {{ message.text }}
-              </div>
-            </div>
+@if (isOpen()) {
+  <section #box class="chat-container" aria-label="客服對話" [style.translate]="offset().x + 'px ' + offset().y + 'px'">
+    <header class="chat-header" (pointerdown)="startDrag($event)" (pointermove)="drag($event)"
+            (pointerup)="endDrag()" (pointercancel)="endDrag()">
+      <span>服務員 {{ agentName }}</span>
+      <button type="button" class="chat-close" (pointerdown)="$event.stopPropagation()" (click)="close()"
+              aria-label="關閉客服對話">&times;</button>
+    </header>
+
+    <div #list class="chat-messages" role="log">
+      @for (message of messages(); track $index) {
+        <div class="message" [class.message--user]="message.isUser">
+          @if (!message.isUser) {
+            <span class="avatar" aria-hidden="true">{{ agentName.charAt(0) }}</span>
           }
+          <p class="message-text">{{ message.text }}</p>
         </div>
-        <div class="chat-input">
-          <input [(ngModel)]="msgContent" type="text" placeholder="輸入訊息" aria-label="輸入訊息">
-          <button id="sendMessage" class="send-message" (click)="sendMessage()">送出</button>
-        </div>
-      </div>
-    } @else {
-      <a class="btn-msg" aria-label="開啟客服對話" (click)="openChatRoom()" href="javascript:void(0);">
-        <i class="material-icons">sms</i>
-      </a>
-    }
-  </form>
-</section>
+      }
+    </div>
+
+    <form class="chat-input" (submit)="send($event, input)">
+      <input #input type="text" name="message" autocomplete="off" placeholder="輸入訊息" aria-label="輸入訊息">
+      <button type="submit">送出</button>
+    </form>
+  </section>
+} @else {
+  <button type="button" class="btn-msg" aria-label="開啟客服對話" (click)="open()">
+    <i class="material-icons" aria-hidden="true">sms</i>
+  </button>
+}

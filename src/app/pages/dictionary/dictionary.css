@@ -1,9 +1,3 @@
-.dictionary-container {
-  max-width: 1240px;
-  margin: 0 auto;
-  padding: 0 var(--gutter);
-}
-
 .progress {
   flex-shrink: 0;
   margin: 0;

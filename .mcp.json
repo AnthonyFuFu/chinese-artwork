@@ -1,0 +1,17 @@
+{
+  "mcpServers": {
+    "angular-cli": {
+      "command": "node",
+      "args": [
+        "node_modules/@angular/cli/bin/ng.js",
+        "mcp"
+      ]
+    },
+    "playwright": {
+      "command": "node",
+      "args": [
+        "node_modules/@playwright/mcp/cli.js"
+      ]
+    }
+  }
+}

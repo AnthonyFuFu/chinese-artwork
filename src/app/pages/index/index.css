@@ -1,8 +1,6 @@
-/* 橫幅載入前先佔位，高度與 banner.css 的 --hero-h 相同 */
+/* 橫幅載入前先佔位 */
 .hero-placeholder {
-  height: clamp(440px, 72vh, 680px);
-  max-width: var(--container-max);
-  margin: 0 auto;
+  height: var(--hero-h);
   border-radius: var(--radius-xl);
   background: var(--paper-deep);
 }

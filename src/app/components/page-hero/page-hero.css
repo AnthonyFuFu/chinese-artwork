@@ -1,16 +1,9 @@
-.hero-section {
-  padding: 0 var(--header-gap);
-}
-
 .hero {
   position: relative;
   display: flex;
   align-items: flex-end;
-  max-width: var(--container-max);
   min-height: clamp(300px, 44vh, 420px);
-  margin: 0 auto;
   padding: clamp(1.5rem, 5vw, 4rem) clamp(1.5rem, 5vw, 4.5rem);
-  box-sizing: border-box;
   overflow: hidden;
   border-radius: var(--radius-xl);
   background: var(--hero-bg);

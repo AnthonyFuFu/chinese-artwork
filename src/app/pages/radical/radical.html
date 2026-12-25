@@ -1,4 +1,4 @@
-<div class="radical-page">
+<div class="ui-page">
   <header class="ws-head">
     <div>
       <h1 class="ws-title">部首檢字</h1>
@@ -94,7 +94,7 @@
     @if (picked().length > 0) {
       <button type="button" class="tray-clear" (click)="clear()">清空</button>
       <a class="tray-go" routerLink="/dictionary/character" [queryParams]="{ q: pickedText() }">
-        查 {{ picked().length }} 個字的字形
+        查 {{ picked().length }} 個字<span class="tray-go-more">的字形</span>
       </a>
     }
   </div>

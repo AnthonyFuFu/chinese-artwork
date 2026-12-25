@@ -51,6 +51,7 @@
   flex-direction: column;
   height: 100%;
   padding: 10px 16px 16px;
+  overflow-y: auto; /* 手機橫放時高度不足，仍可捲到「產生格線」 */
 }
 
 /* ---------- Header ---------- */
@@ -225,6 +226,30 @@
 @keyframes ink-in {
   from { opacity: 0; transform: scale(0.8); filter: blur(3px); }
   to { opacity: 1; transform: none; filter: none; }
+}
+
+/* ---------- 手機：左右留白相同，寬度不可拖曳 ---------- */
+@media (max-width: 640px) {
+  .right-sidebar {
+    left: 12px;
+    width: auto !important; /* 蓋過拖曳寬度的行內樣式 */
+  }
+
+  .resize-handle {
+    display: none;
+  }
+
+  .control-row {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+  }
+}
+
+/* 觸控裝置沒有 Ctrl 與滾輪 */
+@media (hover: none), (max-width: 640px) {
+  .panel-hint {
+    display: none;
+  }
 }
 
 /* ---------- 收合時的把手 ---------- */

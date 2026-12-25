@@ -28,7 +28,7 @@
   </div>
 
   <!-- 行動版下拉選單 -->
-  <div id="mobile-menu" class="sheet glass glass--thick" [attr.aria-hidden]="!menuOpen()" [attr.inert]="menuOpen() ? null : ''">
+  <div id="mobile-menu" class="sheet" [attr.aria-hidden]="!menuOpen()" [attr.inert]="menuOpen() ? null : ''">
     <form class="search search--sheet" role="search" action="search" (submit)="onSearch($event, sheetBox)">
       <mat-icon aria-hidden="true">search</mat-icon>
       <input #sheetBox type="search" name="q" enterkeyhint="search" autocomplete="off" [value]="keyword()"

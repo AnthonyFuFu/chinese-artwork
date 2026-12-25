@@ -1,164 +1,151 @@
-:host {
-  display: block;
-  position: static;
-  width: 0;
-  height: 0;
-  overflow: visible;
-}
-
 .chat-container {
-  position: fixed;
-  width: 300px;
-  margin: auto;
-  overflow: hidden;
-  border: 1px solid var(--hairline);
-  border-radius: var(--radius-md);
-  box-shadow: var(--shadow-lg);
-  z-index: 1001; /* 可拖曳到集字格之上 */
-  background-color: var(--surface);
-  color: var(--ink);
-}
-
-.chat-header {
-  background-color: var(--seal);
-  color: var(--on-seal);
-  padding: 10px;
-  text-align: center;
-  border-top-left-radius: 5px;
-  border-top-right-radius: 5px;
-  font-size: 14px;
-  cursor: move;
-}
-
-.chat-messages {
-  padding: 10px;
-  height: 300px;
-  overflow-y: scroll;
-}
-
-.message {
-  margin-bottom: 10px;
-  border-radius: 5px;
-  word-wrap: break-word;
-}
-
-.chat-left {
-  text-align: left;
-  display: flex;
-  align-items: flex-start;
-}
-
-.chat-right {
-  display: flex;
-  justify-content: flex-end;
-  align-items: flex-end;
-}
-
-.avatar {
-  min-width: 40px;
-  min-height: 40px;
-  border-radius: 50%;
-  margin-right: 10px;
-  background-color: #ccc;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-}
-
-.avatar img {
-  max-width: 100%;
-  border-radius: 50%;
-}
-
-.avatar .first-char {
-  font-size: 22px;
-  font-family: "Microsoft JhengHei", sans-serif;
-  color: #999;
-  font-weight: bold;
-}
-
-.message-left-text {
-  padding: 5px 10px;
-  background-color: var(--surface-sunken);
-  max-width: 70%;
-  border-radius: 5px;
-  font-size: 14px;
-  color: var(--ink);
-}
-
-.message-right-text {
-  padding: 5px 10px;
-  color: var(--on-seal);
-  background-color: var(--seal);
-  max-width: 70%;
-  border-radius: 10px;
-  text-align: right;
-  font-size: 14px;
-}
-
-.chat-input {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 10px;
-}
-
-.chat-input input[type="text"] {
-  flex: 1;
-  padding: 8px;
-  border-radius: 20px;
-  border: 1px solid var(--hairline-strong);
-  outline: none;
-  min-width: 60px;
-}
-
-.chat-input button {
-  padding: 8px 20px;
-  margin: 0 10px;
-  background-color: var(--seal);
-  color: var(--on-seal);
-  border: none;
-  border-radius: 20px;
-  cursor: pointer;
-  outline: none;
-  min-width: 30px;
-}
-
-.chat-input button:hover {
-  background-color: var(--seal-strong);
-}
-.chat-close {
-  float: right;
-  background: none;
-  border: none;
-  font-size: 16px;
-  cursor: pointer;
-  line-height: 1;
-  color: var(--on-seal);
-}
-
-.chat-close:hover {
-  color: #000;
-}
-
-.btn-msg {
-  width: 50px;
-  height: 50px;
-  border-radius: 50%;
-  background-color: var(--seal);
-  display: grid;
-  justify-content: center;
-  align-items: center;
   position: fixed;
   right: 20px;
   bottom: 18px;
-  text-decoration: none;
+  z-index: 1001; /* 可拖曳到集字格之上 */
+  display: flex;
+  flex-direction: column;
+  width: 320px;
+  height: 420px;
+  max-height: calc(100dvh - 36px);
+  overflow: hidden;
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: var(--shadow-lg);
+}
+
+.chat-header {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: space-between;
+  padding-left: 16px;
+  background: var(--seal);
+  color: var(--on-seal);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  cursor: move;
+  touch-action: none;
+  user-select: none;
+}
+
+.chat-close {
+  width: var(--tap-target);
+  height: var(--tap-target);
+  color: inherit;
+  font-size: 20px;
   line-height: 1;
-  z-index: 999;
+  cursor: pointer;
+}
+
+/* ---------- 訊息 ---------- */
+.chat-messages {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 10px;
+  min-height: 0;
+  padding: 12px;
+  overflow-y: auto;
+}
+
+.message {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.message--user {
+  justify-content: flex-end;
+}
+
+.avatar {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--surface-sunken);
+  color: var(--ink-3);
+  font-weight: 700;
+}
+
+.message-text {
+  max-width: 75%;
+  margin: 0;
+  padding: 8px 12px;
+  border-radius: var(--radius-sm);
+  background: var(--surface-sunken);
+  font-size: var(--text-sm);
+  overflow-wrap: anywhere;
+}
+
+.message--user .message-text {
+  background: var(--seal);
+  color: var(--on-seal);
+}
+
+/* ---------- 輸入列 ---------- */
+.chat-input {
+  display: flex;
+  flex-shrink: 0;
+  gap: 8px;
+  padding: 10px 12px;
+}
+
+.chat-input input {
+  flex: 1;
+  min-width: 0;
+  height: 40px;
+  padding: 0 14px;
+  border: 1px solid var(--hairline-strong);
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--ink);
+  font-size: 16px; /* 小於 16px 時 iOS Safari 會自動放大畫面 */
+  outline: none;
+}
+
+.chat-input input:focus {
+  box-shadow: var(--ring);
+}
+
+.chat-input button {
+  flex-shrink: 0;
+  height: 40px;
+  padding: 0 18px;
+  border-radius: var(--radius-pill);
+  background: var(--seal);
+  color: var(--on-seal);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.chat-input button:hover {
+  background: var(--seal-strong);
+}
+
+/* ---------- 開啟按鈕 ---------- */
+.btn-msg {
+  position: fixed;
+  right: 20px;
+  bottom: 18px;
+  z-index: 890; /* 在導覽列（900）之下，帳號選單展開時不會被蓋住 */
+  display: grid;
+  place-items: center;
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  background: var(--seal);
+  color: var(--on-seal);
+  cursor: pointer;
 }
 
 .btn-msg i {
-  color: var(--on-seal);
   font-size: 24px;
 }
 
@@ -169,9 +156,23 @@
   }
 }
 
-/* 避開手機底部導覽列 */
+/* 避開手機底部導覽列，左右和導覽列對齊 */
 @media (max-width: 768px) {
   .btn-msg {
-    bottom: 90px;
+    right: 12px;
+    bottom: calc(84px + env(safe-area-inset-bottom));
+  }
+
+  .chat-container {
+    right: 12px;
+    bottom: calc(84px + env(safe-area-inset-bottom));
+    max-height: calc(100dvh - 96px - env(safe-area-inset-bottom));
+  }
+}
+
+@media (max-width: 480px) {
+  .chat-container {
+    left: 12px;
+    width: auto;
   }
 }

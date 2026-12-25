@@ -1,4 +1,4 @@
-/* 首頁版面：自身為捲動容器，header 以浮動玻璃列懸浮於上 */
+/* 展示頁版面：自身為捲動容器。header 也放在裡面，才會和內容一樣扣掉捲軸寬度後置中 */
 .page-container {
   display: flex;
   flex-direction: column;
@@ -11,8 +11,7 @@
 
 .main-content {
   flex: 1 0 auto;
-  /* 浮動 header 高度 + 上下間距 */
-  padding-top: calc(var(--header-h) + var(--header-gap) * 2 + env(safe-area-inset-top));
+  padding-top: var(--header-gap);
 }
 
 .content-wrapper {

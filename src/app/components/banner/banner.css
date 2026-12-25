@@ -1,12 +1,5 @@
-.banner-section {
-  --hero-h: clamp(440px, 72vh, 680px);
-  padding: 0 var(--header-gap);
-}
-
 .banner-carousel-container {
   position: relative;
-  max-width: var(--container-max);
-  margin: 0 auto;
   overflow: hidden;
   border-radius: var(--radius-xl);
   background: var(--paper-deep);
@@ -206,7 +199,6 @@
 
 /* ---------- Responsive ---------- */
 @media (max-width: 640px) {
-  .banner-section { --hero-h: clamp(420px, 78vh, 560px); }
   .banner-carousel-container { border-radius: var(--radius-lg); }
 
   .content-wrapper.left,

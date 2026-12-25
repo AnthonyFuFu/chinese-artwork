@@ -1,197 +1,89 @@
-import { Component, ViewChild, ElementRef, OnInit, AfterViewInit, HostListener, Renderer2, Inject, PLATFORM_ID } from '@angular/core';
-import { DOCUMENT } from '@angular/common';
-import { CommonModule, isPlatformBrowser } from '@angular/common';
-import { FormsModule } from '@angular/forms';
+import { Component, DestroyRef, ElementRef, afterRenderEffect, inject, signal, viewChild } from '@angular/core';
 import { MessageItem } from '../../common/models/item';
 
+const REPLY_DELAY = 1000;
+
+/** 客服對話視窗；目前沒有後端，回覆為示範內容 */
 @Component({
   selector: 'app-chat',
-  standalone: true,
-  imports: [CommonModule, FormsModule],
   templateUrl: './chat.html',
   styleUrl: './chat.css',
+  host: { '(window:resize)': 'resetPosition()' },
 })
+export class ChatRoom {
+  private readonly box = viewChild<ElementRef<HTMLElement>>('box');
+  private readonly list = viewChild<ElementRef<HTMLElement>>('list');
 
-export class ChatRoom implements OnInit, AfterViewInit {
-  @ViewChild('chatContainer') chatContainer!: ElementRef;
-  @ViewChild('chatMessages') chatMessagesElement!: ElementRef;
+  readonly agentName = '小助手';
+  readonly isOpen = signal(false);
+  readonly messages = signal<MessageItem[]>([{ text: '您好！有什麼我可以幫助您的嗎？', isUser: false }]);
 
-  isDragging = false;
-  offsetX = 0;
-  offsetY = 0;
-  boxPosition = { right: '20px', bottom: '0px' };
+  /** 拖曳後離開預設位置的距離 */
+  readonly offset = signal({ x: 0, y: 0 });
+  private grab: { x: number; y: number } | null = null;
+  private readonly replyTimers = new Set<ReturnType<typeof setTimeout>>();
 
-  isChatOpen = false;
-  msgContent = '';
-  empName = '小助手';
-  messages: MessageItem[] = [];
-
-  // 使用固定的尺寸作為拖動邊界
-  viewportWidth = 1000; // 預設值
-  viewportHeight = 600; // 預設值
-
-  // 檢查是否在瀏覽器環境
-  private isBrowser: boolean;
-
-  constructor(
-    private renderer: Renderer2,
-    @Inject(DOCUMENT) private document: Document,
-    @Inject(PLATFORM_ID) platformId: Object
-  ) {
-    this.isBrowser = isPlatformBrowser(platformId);
-  }
-
-  ngOnInit(): void {
-    // 只在瀏覽器環境執行
-    if (this.isBrowser) {
-      this.updateViewportSize();
-      // 監聽視窗尺寸變化
-      window.addEventListener('resize', this.handleResize);
-
-      // 初始化一些歡迎訊息
-      this.messages.push({
-        text: '您好！有什麼我可以幫助您的嗎？',
-        isUser: false,
-        timestamp: new Date(),
-        firstChar: this.empName.charAt(0)
-      });
-    }
-  }
-
-  ngAfterViewInit(): void {
-    // 只在瀏覽器環境執行
-    if (this.isBrowser && this.chatContainer) {
-      // 初始位置已由 CSS 設定
-    }
-  }
-
-  // 使用箭頭函數來避免 this 指向問題
-  handleResize = (): void => {
-    if (this.isBrowser) {
-      this.updateViewportSize();
-    }
-  }
-
-  updateViewportSize(): void {
-    if (this.isBrowser) {
-      this.viewportWidth = window.innerWidth;
-      this.viewportHeight = window.innerHeight;
-    }
-  }
-
-  onChatHeaderMouseDown(event: MouseEvent): void {
-    if (!this.isBrowser) return;
-
-    // 如果不是左鍵點擊，直接返回
-    if (event.button !== 0 || !this.chatContainer) return;
-
-    const boxRect = this.chatContainer.nativeElement.getBoundingClientRect();
-    this.isDragging = true;
-
-    // 計算滑鼠與框框左上角的偏移量
-    this.offsetX = event.clientX - boxRect.left;
-    this.offsetY = event.clientY - boxRect.top;
-
-    // 防止拖動時選取文字
-    event.preventDefault();
-  }
-
-  @HostListener('document:mousemove', ['$event'])
-  onMouseMove(event: MouseEvent): void {
-    if (!this.isBrowser || !this.isDragging || !this.chatContainer) return;
-
-    const boxElement = this.chatContainer.nativeElement;
-    const boxWidth = boxElement.offsetWidth;
-    const boxHeight = boxElement.offsetHeight;
-
-    // 計算新位置（相對於視窗）
-    let newLeft = event.clientX - this.offsetX;
-    let newTop = event.clientY - this.offsetY;
-
-    // 邊界檢查，防止框框超出視窗
-    const maxLeft = this.viewportWidth - boxWidth;
-    const maxTop = this.viewportHeight - boxHeight;
-
-    newLeft = Math.max(0, Math.min(newLeft, maxLeft));
-    newTop = Math.max(0, Math.min(newTop, maxTop));
-
-    // 設置新位置，改用 left/top 而非 right/bottom
-    this.boxPosition = {
-      right: `${this.viewportWidth - newLeft - boxWidth}px`,
-      bottom: `${this.viewportHeight - newTop - boxHeight}px`
-    };
-  }
-
-  @HostListener('document:mouseup')
-  onMouseUp(): void {
-    this.isDragging = false;
-  }
-
-  @HostListener('document:mouseleave')
-  onMouseLeave(): void {
-    this.isDragging = false;
-  }
-
-  openChatRoom(): void {
-    this.isChatOpen = true;
-    setTimeout(() => this.scrollToBottom(), 0);
-  }
-
-  closeChatRoom(): void {
-    this.isChatOpen = false;
-  }
-
-  sendMessage(): void {
-    if (!this.msgContent.trim()) return;
-
-    // 添加用戶訊息
-    this.messages.push({
-      text: this.msgContent,
-      isUser: true,
-      timestamp: new Date()
+  constructor() {
+    // 有新訊息或重新開啟時捲到最下面
+    afterRenderEffect(() => {
+      this.messages();
+      const list = this.list()?.nativeElement;
+      if (list) list.scrollTop = list.scrollHeight;
     });
-
-    const userMsg = this.msgContent;
-    this.msgContent = ''; // 清空輸入框
-
-    // 模擬接收回覆
-    setTimeout(() => {
-      this.messages.push({
-        text: `您剛才說: "${userMsg}"，我會盡快回覆您。`,
-        isUser: false,
-        timestamp: new Date(),
-        firstChar: this.empName.charAt(0)
-      });
-      this.scrollToBottom();
-    }, 1000);
-
-    this.scrollToBottom();
+    inject(DestroyRef).onDestroy(() => this.replyTimers.forEach(clearTimeout));
   }
 
-  scrollToBottom(): void {
-    if (this.isBrowser && this.chatMessagesElement) {
-      const element = this.chatMessagesElement.nativeElement;
-      element.scrollTop = element.scrollHeight;
-    }
+  open(): void {
+    this.isOpen.set(true);
   }
 
-  // 當按下 Enter 鍵時發送訊息
-  @HostListener('keydown.enter', ['$event'])
-  onKeydownHandler(event: Event): void {
-    // 將 event 轉換為 KeyboardEvent
-    const keyEvent = event as KeyboardEvent;
-
-    if (this.isChatOpen && document.activeElement?.tagName === 'INPUT') {
-      keyEvent.preventDefault();
-      this.sendMessage();
-    }
+  close(): void {
+    this.isOpen.set(false);
+    this.resetPosition();
   }
 
-  ngOnDestroy(): void {
-    // 只在瀏覽器環境執行
-    if (this.isBrowser) {
-      // 移除事件監聽器
-      window.removeEventListener('resize', this.handleResize);
-    }
+  send(event: Event, input: HTMLInputElement): void {
+    event.preventDefault();
+    const text = input.value.trim();
+    if (!text) return;
+
+    input.value = '';
+    this.append({ text, isUser: true });
+    const timer = setTimeout(() => {
+      this.replyTimers.delete(timer);
+      this.append({ text: `您剛才說: "${text}"，我會盡快回覆您。`, isUser: false });
+    }, REPLY_DELAY);
+    this.replyTimers.add(timer);
+  }
+
+  startDrag(event: PointerEvent): void {
+    if (event.button !== 0) return;
+    (event.currentTarget as HTMLElement).setPointerCapture(event.pointerId);
+    this.grab = { x: event.clientX - this.offset().x, y: event.clientY - this.offset().y };
+  }
+
+  drag(event: PointerEvent): void {
+    const box = this.box()?.nativeElement.getBoundingClientRect();
+    if (!this.grab || !box) return;
+
+    // 視窗四邊為界，對話框不會被拖到看不見的地方
+    const { x, y } = this.offset();
+    const clamp = (value: number, min: number, max: number) => Math.max(min, Math.min(value, max));
+    this.offset.set({
+      x: clamp(event.clientX - this.grab.x, x - box.left, x + window.innerWidth - box.right),
+      y: clamp(event.clientY - this.grab.y, y - box.top, y + window.innerHeight - box.bottom),
+    });
+  }
+
+  endDrag(): void {
+    this.grab = null;
+  }
+
+  resetPosition(): void {
+    this.offset.set({ x: 0, y: 0 });
+  }
+
+  private append(message: MessageItem): void {
+    this.messages.update((messages) => [...messages, message]);
   }
 }

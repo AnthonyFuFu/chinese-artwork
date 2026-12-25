@@ -29,6 +29,15 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      - name: Run unit tests
+        run: npm test
+
+      # 每一頁 × 七種螢幕寬度，檢查對齊與是否超出畫面；沒過就不部署
+      - name: Check layout on every screen size
+        run: |
+          npx playwright install --with-deps chromium
+          npm run test:layout
+
       - name: Build Angular site
         run: npm run build -- --output-mode=static --base-href=/chinese-artwork/
 

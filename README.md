@@ -63,7 +63,7 @@
 | 渲染 | Angular SSR（`@angular/ssr`）、Express 伺服器 |
 | UI | Angular Material + CDK、Tailwind CSS 4、ngx-owl-carousel-o |
 | 非同步 | RxJS 7、HttpClient |
-| 測試 | Vitest + jsdom |
+| 測試 | Vitest + jsdom、Playwright（版面檢查） |
 | CI / 部署 | GitHub Actions → GitHub Pages |
 
 ## 📂 專案結構
@@ -82,6 +82,7 @@ src/
 ├── main.ts / main.server.ts     # 瀏覽器 / 伺服器進入點
 ├── server.ts                    # SSR Express 伺服器
 └── material-theme.scss          # Angular Material 主題
+e2e/                             # 版面檢查（Playwright）
 ```
 
 ## 🚀 快速開始
@@ -112,7 +113,21 @@ Set-ExecutionPolicy -Scope CurrentUser -ExecutionPolicy RemoteSigned
 | `npm run build` | 正式建置，輸出到 `dist/chinese-artwork/` |
 | `npm run serve:ssr:chinese-artwork` | 以 Node 啟動 SSR 伺服器 |
 | `npm test` | 以 Vitest 執行單元測試 |
+| `npm run test:layout` | 以 Playwright 在七種螢幕寬度檢查每一頁的對齊與溢出（第一次先執行 `npx playwright install chromium`） |
 | `npx ng generate component <name>` | 產生新元件 |
+
+### 版面規則
+
+頁面寬度只在 `src/styles/glass.css` 決定：展示頁的 header、橫幅與頁尾用 `ui-frame`，工作區頁面用 `ui-page`，元件不自行設定 `max-width` 與置中。`e2e/layout.spec.ts` 會檢查，新增頁面時把網址加進清單。
+
+### AI 協作（MCP）
+
+`.mcp.json`（Claude Code）與 `.vscode/mcp.json`（VS Code）設定了兩個 MCP server，`npm install` 後即可使用：
+
+| Server | 用途 |
+|------|------|
+| `angular-cli` | 查 Angular 官方文件、範例與建議寫法 |
+| `playwright` | 開瀏覽器操作網站、截圖、看錯誤訊息（需要已安裝 Chrome） |
 
 ### 設定後端位址
 
@@ -124,6 +139,7 @@ Set-ExecutionPolicy -Scope CurrentUser -ExecutionPolicy RemoteSigned
 push 到 `master` 時，[`.github/workflows/CI.yml`](.github/workflows/CI.yml) 會自動：
 
 1. `npm ci` 安裝套件
-2. 以 `--output-mode=static --base-href=/chinese-artwork/` 建置成純靜態網站
-3. 複製 `index.csr.html` 為 `404.html`，讓重新整理內頁時仍能回到 Angular 路由
-4. 上傳並部署到 GitHub Pages
+2. 執行單元測試與版面檢查，沒過就不部署
+3. 以 `--output-mode=static --base-href=/chinese-artwork/` 建置成純靜態網站
+4. 複製 `index.csr.html` 為 `404.html`，讓重新整理內頁時仍能回到 Angular 路由
+5. 上傳並部署到 GitHub Pages

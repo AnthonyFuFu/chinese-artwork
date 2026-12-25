@@ -2,7 +2,7 @@
 @if (banners.value().length > 0) {
   <app-banner [bannerItems]="banners.value()"></app-banner>
 } @else if (banners.loading()) {
-  <div class="hero-placeholder" aria-hidden="true"></div>
+  <div class="hero-placeholder ui-frame" aria-hidden="true"></div>
 }
 @if (newsItems().length > 0) {
   <app-news [newsItems]="newsItems()"></app-news>

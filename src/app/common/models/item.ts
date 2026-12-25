@@ -40,9 +40,6 @@ export interface CharacterItem {
 export interface MessageItem {
   text: string;
   isUser: boolean;
-  timestamp: Date;
-  avatar?: string;
-  firstChar?: string;
 }
 
 export interface NewsItem {

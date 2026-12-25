@@ -38,7 +38,27 @@
   }
 }
 
-/* ---------- Layout ---------- */
+/* ---------- Layout ----------
+ * 頁面寬度只在這裡決定，元件不自行設定 max-width 與置中，上下區塊才會對齊。
+ * 由 e2e/layout.spec.ts 檢查。 */
+
+/* 浮在頁面上的框：展示頁的 header、橫幅與頁尾 */
+.ui-frame {
+  box-sizing: border-box;
+  width: min(100% - var(--header-gap) * 2, var(--container-max));
+  margin-inline: auto;
+}
+
+/* 工作區的頁面內容 */
+.ui-page {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: var(--workspace-max);
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+
+/* 展示頁的區塊內容 */
 .ui-container {
   width: 100%;
   max-width: var(--container-max);

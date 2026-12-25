@@ -42,6 +42,7 @@
   }
 
   .main-content {
+    scrollbar-gutter: stable both-edges; /* 有捲軸的窄視窗，內容才會和導覽列一起置中 */
     padding-bottom: 84px;
   }
 }

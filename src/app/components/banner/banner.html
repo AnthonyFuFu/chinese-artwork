@@ -1,6 +1,6 @@
 <section class="banner-section" aria-roledescription="carousel" aria-label="精選展覽">
   <!-- 只保留輪播部分，使用可見性控制而非條件渲染 -->
-  <div class="banner-carousel-container" [class.visible]="isBrowser && isCarouselLoaded">
+  <div class="banner-carousel-container ui-frame" [class.visible]="isBrowser && isCarouselLoaded">
     <owl-carousel-o [options]="carouselOptions">
       @for (bannerItem of bannerItems; track bannerItem.id) {
         <ng-template carouselSlide>

@@ -7,6 +7,7 @@
     "build": "ng build",
     "watch": "ng build --watch --configuration development",
     "test": "ng test",
+    "test:layout": "playwright test",
     "serve:ssr:chinese-artwork": "node dist/chinese-artwork/server/server.mjs"
   },
   "prettier": {
@@ -54,6 +55,8 @@
     "@angular/cli": "^21.1.0",
     "@angular/compiler-cli": "^21.1.0",
     "@angular/material": "^21.1.0",
+    "@playwright/mcp": "0.0.88",
+    "@playwright/test": "1.56.0",
     "@tailwindcss/postcss": "^4.1.12",
     "@types/express": "^5.0.1",
     "@types/node": "^20.17.19",

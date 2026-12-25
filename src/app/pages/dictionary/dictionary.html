@@ -1,10 +1,10 @@
-<div class="dictionary-container">
+<div class="ui-page">
   <app-poem-grid [fonts]="selections()"></app-poem-grid>
 
   <header class="ws-head">
     <div>
       <h1 class="ws-title">書法字典</h1>
-      <p class="ws-desc">輸入想寫的字，為每一列挑一個字形，就會填進右側集字格的同一格。</p>
+      <p class="ws-desc">輸入想寫的字，為每一列挑一個字形，就會填進集字格的同一格。</p>
     </div>
     @if (characters().length > 0) {
       <p class="progress" role="status"><strong>{{ selectedCount() }}</strong> / {{ characters().length }} 字已選</p>

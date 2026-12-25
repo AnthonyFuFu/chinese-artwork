@@ -98,3 +98,9 @@
     left: auto;
   }
 }
+
+@media (max-height: 560px) {
+  .user-name {
+    display: none;
+  }
+}
