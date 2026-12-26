@@ -22,6 +22,7 @@ const WORKSPACE_PAGES = [
   '/dictionary/couplet',
   '/dictionary/month-alias',
   '/login',
+  '/register',
   '/profile',
   '/settings',
 ];
@@ -288,3 +289,30 @@ test('等待後端時打開的設定，資料到齊後不會自己收起來', as
   await page.waitForTimeout(500);
   await expect(options).toHaveAttribute('aria-expanded', 'true');
 });
+
+for (const { name, width, height } of SCREENS) {
+  test(`註冊的錯誤說明與驗證碼：${name}`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    await page.route('**/api/account/register', (route) => route.fulfill({ json: { email: 'a-very-long-address.for-testing@example-mail.com' } }));
+    await page.goto('/register');
+    await page.waitForLoadState('networkidle');
+    const submit = page.getByRole('button', { name: '註冊並寄出驗證碼' });
+    await submit.click();
+    await expect(page.locator('.field .error:not(:empty)')).toHaveCount(7);
+    await expectNoSideScroll(page, '.main-content');
+
+    for (const [id, value] of Object.entries({ account: 'tester', name: '王小明', password: 'password1', again: 'password1', birthday: '1990-02-03', phone: '0912345678', email: 'a@example.com' })) {
+      await page.locator(`#${id}`).fill(value);
+    }
+    await page.getByRole('button', { name: '女', exact: true }).click();
+    await submit.click();
+    await expect(page.locator('#code')).toBeVisible();
+    await expectNoSideScroll(page, '.main-content');
+    await page.route('**/api/account/verify', (route) => route.fulfill({ status: 400, json: { message: '驗證碼不正確' } }));
+    await page.locator('#code').fill('123456');
+    await page.getByRole('button', { name: '開通帳號' }).click();
+    await expect(page.getByRole('alert')).toHaveText('驗證碼不正確');
+    await enlargeText(page, 1.6);
+    expect(await overflowingText(page)).toEqual([]);
+  });
+}

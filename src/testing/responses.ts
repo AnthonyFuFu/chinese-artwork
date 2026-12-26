@@ -48,6 +48,7 @@ export const RESPONSES: Record<string, (params: URLSearchParams) => unknown> = {
     kind: 'member', account: 'tester', name: '王小明', email: 'tester@example.com', canRename: true, avatarUrl: null,
     seals: { opening: '/upload/images/account/a.png', corner: '/upload/images/account/b.png', studio: '/upload/images/account/c.png', name: null },
   }),
+  '/api/account/options': () => ({ email: true, google: true }),
   '/api/dictionary/styles': () => ['甲骨', '小篆'],
   '/api/dictionary/characters': (params) =>
     [...(params.get('q') ?? '')]

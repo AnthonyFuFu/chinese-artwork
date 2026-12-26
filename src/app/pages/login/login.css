@@ -7,7 +7,8 @@
   box-shadow: var(--shadow-sm);
 }
 
-label {
+label,
+.legend {
   display: block;
   margin-bottom: 6px;
   color: var(--ink-2);
@@ -39,6 +40,20 @@ input:focus {
   color: var(--danger);
   font-size: var(--text-sm);
   line-height: 1.5rem;
+}
+
+.switch {
+  margin: 18px 0 0;
+  color: var(--ink-3);
+  font-size: var(--text-sm);
+  text-align: center;
+}
+
+.switch a {
+  display: inline-block;
+  padding: 10px 6px;
+  color: var(--seal);
+  font-weight: 600;
 }
 
 .ui-button {

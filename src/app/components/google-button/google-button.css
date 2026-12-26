@@ -1,0 +1,52 @@
+.or {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 18px 0;
+  color: var(--ink-3);
+  font-size: var(--text-sm);
+}
+
+.or::before,
+.or::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--hairline);
+}
+
+/* 顏色依 Google 的品牌規範，不隨色調改變 */
+button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  min-height: var(--tap-target);
+  padding: 8px 16px;
+  border: 1px solid #747775;
+  border-radius: var(--radius-pill);
+  background: #fff;
+  color: #1f1f1f;
+  font-size: var(--text-sm);
+  font-weight: 500;
+  cursor: pointer;
+}
+
+button:hover {
+  background: #f6f6f6;
+}
+
+button:focus-visible {
+  outline: none;
+  box-shadow: var(--ring);
+}
+
+button:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+svg {
+  flex: none;
+}

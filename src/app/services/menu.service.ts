@@ -6,8 +6,10 @@ import { BreadcrumbItem, MenuItem } from '../common/models/item';
 
 /** 不在側邊選單、但需要麵包屑的頁面 */
 const ACCOUNT_PAGES: MenuItem[] = [
+  { icon: 'login', label: '登入', link: '/login' },
+  { icon: 'person_add', label: '註冊', link: '/register' },
   { icon: 'person', label: '個人資料', link: '/profile' },
-  { icon: 'settings', label: '帳號設定', link: '/settings' },
+  { icon: 'settings', label: '設定', link: '/settings' },
 ];
 
 @Injectable({

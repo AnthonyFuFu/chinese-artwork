@@ -23,8 +23,11 @@
           <i class="material-icons" aria-hidden="true">edit</i>個人資料與印章
         </button>
       } @else {
-        <button type="button" class="menu-item login" (click)="login()">
+        <button type="button" class="menu-item login" (click)="login(ROUTE_URL.LOGIN)">
           <i class="material-icons" aria-hidden="true">login</i>登入
+        </button>
+        <button type="button" class="menu-item" (click)="login(ROUTE_URL.REGISTER)">
+          <i class="material-icons" aria-hidden="true">person_add</i>註冊
         </button>
       }
       <button type="button" class="menu-item" (click)="settings()">

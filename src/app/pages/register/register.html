@@ -1,0 +1,87 @@
+<div class="ui-page">
+  <header class="ws-head">
+    <div>
+      <h1 class="ws-title">註冊</h1>
+      <p class="ws-desc">{{ ticket() ? '再填幾項資料就完成了，信箱已經由 Google 確認。' : '註冊後可以使用自己的頭像，並把印章蓋在集字格上。' }}</p>
+    </div>
+  </header>
+
+  @if (pending(); as account) {
+    <app-verify-code [account]="account" (cancelled)="pending.set(null)"></app-verify-code>
+  } @else if (isChecking()) {
+    <p class="login" role="status">正在確認 Google 帳號…</p>
+  } @else {
+    <form class="login register" [formGroup]="form" (ngSubmit)="submit()">
+      @if (!ticket() && !options.loading() && !options.value().email) {
+        <p class="closed" role="status">{{ options.value().google ? '信箱註冊還沒開放，請先使用 Google。' : '註冊還沒開放，請晚點再來。' }}</p>
+      } @else {
+        <div class="fields">
+          <div class="field">
+            <label for="account">帳號</label>
+            <input id="account" type="text" formControlName="account" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="30"
+                   [attr.aria-invalid]="!!error('account', '1')" aria-describedby="account-error">
+            <p class="error" id="account-error">{{ error('account', '4 到 30 個英文、數字、底線或小數點') }}</p>
+          </div>
+          <div class="field">
+            <label for="name">姓名</label>
+            <input id="name" type="text" formControlName="name" autocomplete="name" maxlength="45"
+                   [attr.aria-invalid]="!!error('name', '1')" aria-describedby="name-error">
+            <p class="error" id="name-error">{{ error('name', '請輸入姓名') }}</p>
+          </div>
+          <div class="field">
+            <label for="password">密碼</label>
+            <input id="password" type="password" formControlName="password" autocomplete="new-password" maxlength="100"
+                   [attr.aria-invalid]="!!error('password', '1')" aria-describedby="password-error">
+            <p class="error" id="password-error">{{ error('password', '至少 8 個字') }}</p>
+          </div>
+          <div class="field">
+            <label for="again">再輸入一次密碼</label>
+            <input id="again" type="password" formControlName="again" autocomplete="new-password" maxlength="100"
+                   [attr.aria-invalid]="!!error('again', '1')" aria-describedby="again-error">
+            <p class="error" id="again-error">{{ error('again', '兩次輸入的密碼不一樣') }}</p>
+          </div>
+          <div class="field">
+            <span class="legend">性別</span>
+            <app-segmented label="性別" [options]="genders" [value]="form.controls.gender.value" (valueChange)="form.controls.gender.setValue($event)"></app-segmented>
+            <p class="error">{{ error('gender', '請選擇性別') }}</p>
+          </div>
+          <div class="field">
+            <label for="birthday">生日</label>
+            <input id="birthday" type="date" formControlName="birthday" autocomplete="bday" min="1900-01-01"
+                   [attr.aria-invalid]="!!error('birthday', '1')" aria-describedby="birthday-error">
+            <p class="error" id="birthday-error">{{ error('birthday', '請輸入正確的生日') }}</p>
+          </div>
+          <div class="field">
+            <label for="phone">電話</label>
+            <input id="phone" type="tel" formControlName="phone" autocomplete="tel" maxlength="20"
+                   [attr.aria-invalid]="!!error('phone', '1')" aria-describedby="phone-error">
+            <p class="error" id="phone-error">{{ error('phone', '請輸入正確的電話') }}</p>
+          </div>
+          <div class="field">
+            <label for="email">電子郵件</label>
+            <input id="email" type="email" formControlName="email" autocomplete="email" maxlength="50" [readonly]="!!ticket()"
+                   [attr.aria-invalid]="!!error('email', '1')" aria-describedby="email-error">
+            <p class="error" id="email-error">{{ error('email', '請輸入有效的電子郵件') }}</p>
+          </div>
+          <div class="field wide">
+            <label for="address">地址（選填）</label>
+            <input id="address" type="text" formControlName="address" autocomplete="street-address" maxlength="100">
+          </div>
+        </div>
+        <p class="agree">註冊代表你同意<a routerLink="/terms">使用條款</a>與<a routerLink="/privacy">隱私政策</a>。</p>
+        <p class="error" role="alert">{{ message() }}</p>
+        <button type="submit" class="ui-button" [disabled]="isBusy() || (!ticket() && !options.value().email)">
+          {{ isBusy() ? '處理中…' : ticket() ? '完成註冊' : '註冊並寄出驗證碼' }}
+        </button>
+      }
+      @if (ticket()) {
+        <p class="switch"><button type="button" (click)="leaveGoogle()">改用信箱註冊</button></p>
+      } @else {
+        @if (options.value().google) {
+          <app-google-button [back]="back()"></app-google-button>
+        }
+        <p class="switch">已經有帳號？<a routerLink="/login" [queryParams]="{ back: back() }">登入</a></p>
+      }
+    </form>
+  }
+</div>

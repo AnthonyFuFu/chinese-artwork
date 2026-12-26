@@ -63,6 +63,10 @@ export const routes: Routes = [
 		        loadComponent: () => import('./pages/login/login').then(c => c.Login)
 	        },
 	        {
+		        path: ROUTE_URL.REGISTER,
+		        loadComponent: () => import('./pages/register/register').then(c => c.Register)
+	        },
+	        {
 		        path: ROUTE_URL.PROFILE,
 		        loadComponent: () => import('./pages/profile/profile').then(c => c.Profile)
 	        },

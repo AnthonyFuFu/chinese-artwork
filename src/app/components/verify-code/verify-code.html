@@ -1,0 +1,12 @@
+<form class="login" [formGroup]="form" (ngSubmit)="submit()">
+  <h2>驗證信箱</h2>
+  <p class="sent">驗證碼已經寄到 <strong>{{ account().email }}</strong>，15 分鐘內有效。沒看到的話，請找找垃圾郵件。</p>
+  <label for="code">六位數驗證碼</label>
+  <input id="code" class="code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="8" formControlName="code">
+  <p class="error" [class.done]="!message()?.isError" role="alert">{{ message()?.text }}</p>
+  <button type="submit" class="ui-button" [disabled]="isBusy()">開通帳號</button>
+  <p class="others">
+    <button type="button" [disabled]="isBusy()" (click)="resend()">重新寄送</button>
+    <button type="button" [disabled]="isBusy()" (click)="cancelled.emit()">返回</button>
+  </p>
+</form>

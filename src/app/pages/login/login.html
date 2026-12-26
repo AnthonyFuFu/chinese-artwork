@@ -6,12 +6,20 @@
     </div>
   </header>
 
-  <form class="login" [formGroup]="form" (ngSubmit)="submit()">
-    <label for="account">帳號</label>
-    <input id="account" type="text" formControlName="account" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="50">
-    <label for="password">密碼</label>
-    <input id="password" type="password" formControlName="password" autocomplete="current-password" maxlength="100">
-    <p class="error" role="alert">{{ message() }}</p>
-    <button type="submit" class="ui-button" [disabled]="isBusy()">{{ isBusy() ? '登入中…' : '登入' }}</button>
-  </form>
+  @if (pending(); as account) {
+    <app-verify-code [account]="account" (cancelled)="pending.set(null)"></app-verify-code>
+  } @else {
+    <form class="login" [formGroup]="form" (ngSubmit)="submit()">
+      <label for="account">帳號</label>
+      <input id="account" type="text" formControlName="account" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="50">
+      <label for="password">密碼</label>
+      <input id="password" type="password" formControlName="password" autocomplete="current-password" maxlength="100">
+      <p class="error" role="alert">{{ message() }}</p>
+      <button type="submit" class="ui-button" [disabled]="isBusy()">{{ isBusy() ? '登入中…' : '登入' }}</button>
+      @if (options.value().google) {
+        <app-google-button [back]="back()"></app-google-button>
+      }
+      <p class="switch">還沒有帳號？<a routerLink="/register" [queryParams]="{ back: back() }">註冊</a></p>
+    </form>
+  }
 </div>

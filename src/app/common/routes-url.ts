@@ -15,6 +15,7 @@ export enum ROUTE_URL {
   NEWS = 'news',
   FEATURED = 'featured',
   LOGIN = 'login',
+  REGISTER = 'register',
   PROFILE = 'profile',
   SETTINGS = 'settings',
   ABOUT = 'about',

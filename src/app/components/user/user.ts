@@ -14,6 +14,7 @@ export class User {
   @Input() isCollapsed: boolean = false;
 
   private readonly router = inject(Router);
+  protected readonly ROUTE_URL = ROUTE_URL;
   private readonly account = inject(AccountService);
   readonly member = this.account.member;
   isUserMenuOpen: boolean = false;
@@ -34,8 +35,8 @@ export class User {
     this.isUserMenuOpen = !this.isUserMenuOpen;
   }
 
-  login(): void {
-    this.router.navigate([`/${ROUTE_URL.LOGIN}`], { queryParams: { back: this.router.url } });
+  login(page: ROUTE_URL.LOGIN | ROUTE_URL.REGISTER): void {
+    this.router.navigate([`/${page}`], { queryParams: { back: this.router.url } });
     this.isUserMenuOpen = false;
   }
 

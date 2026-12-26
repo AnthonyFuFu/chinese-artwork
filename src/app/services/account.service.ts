@@ -3,7 +3,7 @@ import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { Injectable, PLATFORM_ID, afterNextRender, inject, signal } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 import { GridSettings, MemberItem, SealKind } from '../common/models/item';
-import { ApiService } from './api.service';
+import { ApiData, ApiService } from './api.service';
 
 const TOKEN_KEY = 'token';
 const GRID_KEY = 'gridDefaults';
@@ -27,6 +27,42 @@ export const DEFAULT_GRID: GridSettings = {
 
 /** 後端回傳的帳號；圖片是相對路徑，沒有時為 null */
 type Profile = Omit<MemberItem, 'avatarUrl' | 'seals'> & { avatarUrl: string | null; seals: Record<SealKind, string | null> };
+
+/** 註冊表單；除了地址都是必填 */
+export interface Registration {
+  account: string;
+  password: string;
+  name: string;
+  gender: string;
+  phone: string;
+  email: string;
+  /** yyyy-MM-dd */
+  birthday: string;
+  address: string;
+}
+
+/** 已經註冊、還沒驗證信箱的帳號 */
+export interface PendingAccount {
+  account: string;
+  password: string;
+  email: string;
+}
+
+/** 目前開放的註冊方式 */
+export interface AccountOptions {
+  email: boolean;
+  google: boolean;
+}
+
+interface Session {
+  token: string;
+  profile: Profile;
+}
+
+/** 等 Google 回來時要用的資料；只留在這個分頁 */
+const GOOGLE_KEY = 'google';
+
+const base64Url = (bytes: Uint8Array) => btoa(String.fromCharCode(...bytes)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 
 /** 可以給使用者看的失敗原因 */
 export function reasonOf(error: unknown): string {
@@ -60,8 +96,62 @@ export class AccountService extends ApiService {
   }
 
   async login(account: string, password: string): Promise<void> {
-    const url = this.getBaseUrl('api/account/login');
-    const { token, profile } = await firstValueFrom(this.http.post<{ token: string; profile: Profile }>(url, { account, password }));
+    this.keep(await this.post<Session>('login', { account, password }));
+  }
+
+  /** 目前開放的註冊方式；連不上時當作都沒開放。要在元件建立時呼叫。 */
+  loadOptions(): ApiData<AccountOptions> {
+    return this.load<AccountOptions>(() => 'api/account/options', { email: false, google: false });
+  }
+
+  /** 註冊後要驗證信箱才能登入；回傳驗證信寄到的信箱 */
+  async register(form: Registration): Promise<string> {
+    return (await this.post<{ email: string }>('register', form)).email;
+  }
+
+  /** 驗證碼正確就開通並登入 */
+  async verify({ account, password }: PendingAccount, code: string): Promise<void> {
+    this.keep(await this.post<Session>('verify', { account, password, code }));
+  }
+
+  async resendCode({ account, password }: PendingAccount): Promise<void> {
+    await this.post('verify/resend', { account, password });
+  }
+
+  /** 前往 Google；完成後會回到註冊頁，網址帶著 ticket */
+  async goToGoogle(back?: string): Promise<void> {
+    const verifier = base64Url(crypto.getRandomValues(new Uint8Array(32)));
+    const challenge = base64Url(new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(verifier))));
+    sessionStorage.setItem(GOOGLE_KEY, JSON.stringify({ verifier, back }));
+    location.assign(this.getBaseUrl(`api/account/google/start?client=web&challenge=${challenge}`));
+  }
+
+  /** 去 Google 之前所在的網址 */
+  googleBack(): string | undefined {
+    return this.googleSession().back;
+  }
+
+  /** 註冊過就登入並回傳 null；還沒註冊時回傳 Google 的姓名與信箱 */
+  async signInWithGoogle(ticket: string): Promise<{ email: string; name: string | null } | null> {
+    const result = await this.post<Session | { email: string; name: string | null }>('google', { ticket, verifier: this.googleSession().verifier });
+    if (!('token' in result)) return result;
+    this.keep(result);
+    return null;
+  }
+
+  async registerWithGoogle(ticket: string, form: Registration): Promise<void> {
+    this.keep(await this.post<Session>('google/register', { ...form, ticket, verifier: this.googleSession().verifier }));
+  }
+
+  private googleSession(): { verifier: string; back?: string } {
+    return JSON.parse(sessionStorage.getItem(GOOGLE_KEY) ?? '{"verifier":"-"}');
+  }
+
+  private post<T>(endpoint: string, body: unknown): Promise<T> {
+    return firstValueFrom(this.http.post<T>(this.getBaseUrl(`api/account/${endpoint}`), body));
+  }
+
+  private keep({ token, profile }: Session): void {
     localStorage.setItem(TOKEN_KEY, token);
     this.show(profile);
   }

@@ -1,0 +1,40 @@
+h2 {
+  margin: 0 0 8px;
+  font-size: var(--text-lg);
+}
+
+.sent {
+  margin: 0 0 20px;
+  color: var(--ink-2);
+  font-size: var(--text-sm);
+  overflow-wrap: anywhere;
+}
+
+.code {
+  letter-spacing: 0.3em;
+  font-variant-numeric: tabular-nums;
+}
+
+.done {
+  color: var(--seal);
+}
+
+.others {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin: 10px 0 0;
+}
+
+.others button {
+  min-height: 40px;
+  padding: 0 14px;
+  color: var(--ink-2);
+  font-size: var(--text-sm);
+  cursor: pointer;
+}
+
+.others button:hover {
+  color: var(--seal);
+}
