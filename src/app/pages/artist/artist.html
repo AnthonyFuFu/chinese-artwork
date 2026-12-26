@@ -6,10 +6,27 @@
 
 <section class="list-section">
   <div class="ui-container">
+    @if (residents().length > 0) {
+      <section class="residents">
+        <header class="ui-section-head">
+          <div>
+            <p class="ui-eyebrow">RESIDENT ARTISTS</p>
+            <h2 class="ui-section-title">駐站藝術家</h2>
+            <p class="residents-note">可以直接傳訊息，詢問或購買他們的作品。</p>
+          </div>
+        </header>
+        <div class="artists">
+          @for (artist of residents(); track artist.id) {
+            <app-resident-card [artist]="artist"></app-resident-card>
+          }
+        </div>
+      </section>
+    }
+
     <header class="ui-section-head">
       <div>
         <p class="ui-eyebrow">ARTISTS</p>
-        <h2 class="ui-section-title">藝術家</h2>
+        <h2 class="ui-section-title">歷代名家</h2>
       </div>
       <app-filter-tabs label="依時期篩選" param="period" [options]="periodOptions" [active]="period()"></app-filter-tabs>
     </header>

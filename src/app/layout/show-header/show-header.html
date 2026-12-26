@@ -11,6 +11,13 @@
         <li><a routerLink="/artist" routerLinkActive="active" class="nav-link">藝術家</a></li>
         <li><a routerLink="/artwork" routerLinkActive="active" class="nav-link">藝術品</a></li>
         <li><a routerLink="/dictionary" routerLinkActive="active" class="nav-link">藝術詞典</a></li>
+        @if (member()) {
+          <li><a routerLink="/messages" class="nav-link">訊息
+            @if (unread()) {
+              <span class="ui-badge" [attr.aria-label]="unread() + ' 則未讀'">{{ unread() }}</span>
+            }
+          </a></li>
+        }
       </ul>
     </nav>
 
@@ -39,6 +46,13 @@
       <li><a routerLink="/artist" routerLinkActive="active" (click)="closeMenu()">藝術家<mat-icon>chevron_right</mat-icon></a></li>
       <li><a routerLink="/artwork" routerLinkActive="active" (click)="closeMenu()">藝術品<mat-icon>chevron_right</mat-icon></a></li>
       <li><a routerLink="/dictionary" routerLinkActive="active" (click)="closeMenu()">藝術詞典<mat-icon>chevron_right</mat-icon></a></li>
+      @if (member()) {
+        <li><a routerLink="/messages" (click)="closeMenu()"><span>訊息
+          @if (unread()) {
+            <span class="ui-badge" [attr.aria-label]="unread() + ' 則未讀'">{{ unread() }}</span>
+          }
+        </span><mat-icon>chevron_right</mat-icon></a></li>
+      }
     </ul>
   </div>
 </header>

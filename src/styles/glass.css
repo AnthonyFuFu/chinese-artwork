@@ -315,3 +315,17 @@ body[data-theme="dark"] :is(.ui-tag--event, .ui-tag--news, .ui-tag--exhibition, 
 .ui-button:hover {
   background: var(--seal-strong);
 }
+
+/* ---------- 未讀數 ---------- */
+.ui-badge {
+  display: inline-grid;
+  place-items: center;
+  min-width: 20px;
+  padding: 0 6px;
+  border-radius: var(--radius-pill);
+  background: var(--seal);
+  color: var(--on-seal);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  line-height: 20px;
+}

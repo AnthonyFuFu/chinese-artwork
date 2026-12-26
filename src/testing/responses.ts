@@ -48,6 +48,23 @@ export const RESPONSES: Record<string, (params: URLSearchParams) => unknown> = {
     kind: 'member', account: 'tester', name: '王小明', email: 'tester@example.com', canRename: true, avatarUrl: null,
     seals: { opening: '/upload/images/account/a.png', corner: '/upload/images/account/b.png', studio: '/upload/images/account/c.png', name: null },
   }),
+  '/api/resident-artist': () => [
+    {
+      id: 1, name: '林墨', courtesyName: '子墨', pseudonymName: '山河居士', bio: '專攻行草與篆刻。', imageUrl: null,
+      works: [
+        { id: 7, title: '千里江山', description: '行書橫幅', category: '字畫', style: '行書', dimension: '35×70 cm', year: 2025, price: 12800, sale: 'available', images: [] },
+        { id: 8, title: '山高水長', description: '白文印', category: '印章', style: '印篆', dimension: null, year: null, price: null, sale: 'sold', images: ['/upload/a.jpg', '/upload/b.jpg'] },
+      ],
+    },
+    { id: 2, name: '陳硯', courtesyName: null, pseudonymName: null, bio: null, imageUrl: null, works: [] },
+  ],
+  '/api/chat/rooms': () => [
+    { id: 5, artistId: 2, name: '陳硯', avatarUrl: null, lastText: '好的，謝謝您的詢問，作品下週可以寄出', lastTime: 1767000000000, unread: 2 },
+  ],
+  '/api/chat/rooms/5/messages': (params) => params.has('after') ? [] : [
+    { id: 11, text: '您好，我想購買這件作品，請問還在嗎？', time: 1766990000000, isMine: true, artwork: '千里江山' },
+    { id: 12, text: '好的，謝謝您的詢問，作品下週可以寄出', time: 1767000000000, isMine: false, artwork: null },
+  ],
   '/api/account/options': () => ({ email: true, google: true }),
   '/api/dictionary/styles': () => ['甲骨', '小篆'],
   '/api/dictionary/characters': (params) =>

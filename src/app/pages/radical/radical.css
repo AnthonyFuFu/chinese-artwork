@@ -230,7 +230,6 @@
   align-items: center;
   gap: 14px;
   min-height: 64px;
-  margin-right: 68px; /* 讓出客服按鈕 */
   padding: 8px 10px 8px 22px;
   border-radius: 32px;
 }

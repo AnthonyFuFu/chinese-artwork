@@ -1,0 +1,76 @@
+<div class="ui-container page">
+  <a routerLink="/artist" class="back"><mat-icon aria-hidden="true">arrow_back</mat-icon>藝術家</a>
+
+  @if (artist(); as artist) {
+    <header class="head">
+      <app-avatar [member]="{ name: artist.name, avatarUrl: artist.imageUrl ?? '' }"></app-avatar>
+      <div class="intro">
+        <p class="ui-eyebrow">駐站藝術家</p>
+        <h1 class="title">{{ artist.name }}</h1>
+        @if (names()) {
+          <p class="names">{{ names() }}</p>
+        }
+        @if (artist.bio) {
+          <p class="bio">{{ artist.bio }}</p>
+        }
+        <a class="ui-button" routerLink="/messages" [queryParams]="{ artist: artist.id }"><mat-icon aria-hidden="true">forum</mat-icon>聯絡藝術家</a>
+      </div>
+    </header>
+
+    <section>
+      <header class="ui-section-head">
+        <div>
+          <p class="ui-eyebrow">WORKS</p>
+          <h2 class="ui-section-title">作品</h2>
+        </div>
+      </header>
+      <div class="works">
+        @for (work of artist.works; track work.id) {
+          <article class="work">
+            @let photos = images(work.images);
+            <div class="cover">
+              @if (photos.length > 0) {
+                <div class="photos" [attr.tabindex]="photos.length > 1 ? 0 : null" [attr.aria-label]="photos.length > 1 ? work.title + '的圖片，左右捲動' : null">
+                  @for (photo of photos; track photo) {
+                    <img [src]="photo" [alt]="work.title + (photos.length > 1 ? ' ' + ($index + 1) : '')" loading="lazy" (error)="onImageError(photo)" />
+                  }
+                </div>
+                @if (photos.length > 1) {
+                  <span class="count" aria-hidden="true">{{ photos.length }} 張，左右滑動</span>
+                }
+              } @else {
+                <span class="slip" aria-hidden="true">{{ work.title }}</span>
+              }
+            </div>
+            <div class="body">
+              <p class="meta">{{ work.category }}・{{ work.style }}{{ work.year ? '・' + work.year : '' }}</p>
+              <h3 class="name">{{ work.title }}</h3>
+              @if (work.dimension) {
+                <p class="meta">{{ work.dimension }}</p>
+              }
+              <p class="description">{{ work.description }}</p>
+              <div class="sale">
+                @if (work.sale === 'available') {
+                  <b class="price">NT$ {{ work.price | number: '1.0-2' }}</b>
+                  <a class="ui-button" routerLink="/messages" [queryParams]="{ artist: artist.id, work: work.id }" [attr.aria-label]="'我想購買' + work.title">我想購買</a>
+                } @else {
+                  <span class="meta">{{ work.sale === 'sold' ? '已售出' : '只供欣賞' }}</span>
+                }
+              </div>
+            </div>
+          </article>
+        } @empty {
+          <p class="nothing">還沒有展示作品，可以先傳訊息認識這位藝術家。</p>
+        }
+      </div>
+    </section>
+  } @else if (data.loading() || data.failed()) {
+    <app-load-state [data]="data"></app-load-state>
+  } @else {
+    <div class="missing">
+      <h1 class="title">找不到這位藝術家</h1>
+      <p>可能已經不再公開，或網址有誤。</p>
+      <a routerLink="/artist" class="ui-link">看其他藝術家<mat-icon aria-hidden="true">arrow_forward</mat-icon></a>
+    </div>
+  }
+</div>

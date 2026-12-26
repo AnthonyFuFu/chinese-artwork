@@ -12,6 +12,7 @@ describe('Profile', () => {
 
   const open = async () => {
     const fixture = TestBed.createComponent(Profile);
+    await new Promise((resolve) => setTimeout(resolve)); // 等上次的登入確認完
     await fixture.whenStable();
     return { fixture, component: fixture.componentInstance, page: fixture.nativeElement as HTMLElement, account: TestBed.inject(AccountService) };
   };

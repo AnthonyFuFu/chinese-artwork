@@ -1,9 +1,14 @@
 <div class="user-container">
   @let me = member();
   <button type="button" class="user-avatar" (click)="toggleUserMenu()" [attr.aria-expanded]="isUserMenuOpen"
-          [attr.aria-label]="me ? '帳號選單：' + me.name : '帳號選單：尚未登入'">
+          [attr.aria-label]="me ? '帳號選單：' + me.name + (unread() ? '，' + unread() + ' 則未讀訊息' : '') : '帳號選單：尚未登入'">
     @if (me) {
-      <app-avatar [member]="me"></app-avatar>
+      <span class="avatar-box">
+        <app-avatar [member]="me"></app-avatar>
+        @if (unread()) {
+          <span class="unread-dot"></span>
+        }
+      </span>
     } @else {
       <i class="material-icons guest" aria-hidden="true">person</i>
     }
@@ -19,8 +24,14 @@
         <span class="email">{{ me ? me.email : '登入後可以使用自己的印章' }}</span>
       </div>
       @if (me) {
-        <button type="button" class="menu-item" (click)="editProfile()">
+        <button type="button" class="menu-item" (click)="open(ROUTE_URL.PROFILE)">
           <i class="material-icons" aria-hidden="true">edit</i>個人資料與印章
+        </button>
+        <button type="button" class="menu-item" (click)="open(ROUTE_URL.MESSAGES)">
+          <i class="material-icons" aria-hidden="true">forum</i>訊息
+          @if (unread()) {
+            <span class="ui-badge" [attr.aria-label]="unread() + ' 則未讀'">{{ unread() }}</span>
+          }
         </button>
       } @else {
         <button type="button" class="menu-item login" (click)="login(ROUTE_URL.LOGIN)">
@@ -30,8 +41,11 @@
           <i class="material-icons" aria-hidden="true">person_add</i>註冊
         </button>
       }
-      <button type="button" class="menu-item" (click)="settings()">
+      <button type="button" class="menu-item" (click)="open(ROUTE_URL.SETTINGS)">
         <i class="material-icons" aria-hidden="true">settings</i>設定
+      </button>
+      <button type="button" class="menu-item" (click)="open(ROUTE_URL.FEEDBACK)">
+        <i class="material-icons" aria-hidden="true">rate_review</i>意見回報
       </button>
       @if (me) {
         <button type="button" class="menu-item logout" (click)="logout()">

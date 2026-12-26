@@ -37,9 +37,51 @@ export interface CharacterItem {
   fonts: FontItem[];
 }
 
-export interface MessageItem {
+/** 和藝術家（或會員）的一個對話 */
+export interface ChatRoomItem {
+  id: number;
+  artistId: number;
+  /** 對方的姓名與頭像 */
+  name: string;
+  avatarUrl: string;
+  lastText: string;
+  /** 1970 年起的毫秒數 */
+  lastTime: number;
+  unread: number;
+}
+
+export interface ChatMessageItem {
+  id: number;
   text: string;
-  isUser: boolean;
+  time: number;
+  isMine: boolean;
+  /** 詢問的作品名稱 */
+  artwork: string | null;
+}
+
+/** 駐站藝術家：在墨山河有帳號、會員可以聯絡的人 */
+export interface ResidentArtistItem {
+  id: number;
+  name: string;
+  courtesyName: string | null;
+  pseudonymName: string | null;
+  bio: string | null;
+  imageUrl?: string;
+  works: ResidentWorkItem[];
+}
+
+export interface ResidentWorkItem {
+  id: number;
+  title: string;
+  description: string;
+  category: string;
+  style: string;
+  dimension: string | null;
+  year: number | null;
+  /** 新臺幣；沒有在販售時為 null */
+  price: number | null;
+  sale: 'available' | 'sold' | 'none';
+  images: string[];
 }
 
 export interface NewsItem {

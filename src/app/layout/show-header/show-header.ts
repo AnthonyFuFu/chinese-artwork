@@ -4,6 +4,8 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { MatIconModule } from '@angular/material/icon';
 import { filter, map, startWith } from 'rxjs';
+import { AccountService } from '../../services/account.service';
+import { ChatService } from '../../services/chat.service';
 import { ROUTE_URL } from '../../common/routes-url';
 
 @Component({
@@ -15,6 +17,8 @@ import { ROUTE_URL } from '../../common/routes-url';
 })
 export class ShowHeader {
   private readonly router = inject(Router);
+  readonly member = inject(AccountService).member;
+  readonly unread = inject(ChatService).unread;
 
   /** 搜尋頁的關鍵字，讓搜尋框與網址一致；其他頁面為空 */
   readonly keyword = toSignal(

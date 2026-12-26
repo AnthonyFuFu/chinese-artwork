@@ -11,6 +11,8 @@ const ACCOUNT_PAGES: MenuItem[] = [
   { icon: 'lock_reset', label: '忘記密碼', link: '/forgot-password' },
   { icon: 'person', label: '個人資料', link: '/profile' },
   { icon: 'settings', label: '設定', link: '/settings' },
+  { icon: 'forum', label: '訊息', link: '/messages' },
+  { icon: 'rate_review', label: '意見回報', link: '/feedback' },
 ];
 
 @Injectable({

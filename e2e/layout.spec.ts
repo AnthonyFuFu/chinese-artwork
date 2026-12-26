@@ -13,7 +13,7 @@ const SCREENS = [
   { name: '大螢幕', width: 1920, height: 1080 },
 ];
 
-const SHOW_PAGES = ['/', '/artist', '/artwork', '/search?q=王羲之', '/news/1', '/featured/1', '/about', '/contact', '/privacy', '/terms'];
+const SHOW_PAGES = ['/', '/artist', '/artist/resident?id=1', '/artwork', '/search?q=王羲之', '/news/1', '/featured/1', '/about', '/contact', '/privacy', '/terms'];
 const WORKSPACE_PAGES = [
   '/dictionary/character',
   '/dictionary/character?q=天地人',
@@ -26,6 +26,8 @@ const WORKSPACE_PAGES = [
   '/forgot-password',
   '/profile',
   '/settings',
+  '/messages?artist=1&work=7',
+  '/feedback',
 ];
 
 /** 瀏覽器會把座標算到小數，1px 以內視為對齊 */
@@ -157,7 +159,7 @@ for (const { name, width, height } of SCREENS) {
       });
     }
 
-    test('收合的集字格不擋住字形，也不和客服按鈕重疊', async ({ page }) => {
+    test('收合的集字格不擋住字形，也不超出畫面', async ({ page }) => {
       await page.goto('/dictionary/character?q=天地人');
       await page.waitForLoadState('networkidle');
       const close = page.getByRole('button', { name: '收合', exact: true });
@@ -166,7 +168,7 @@ for (const { name, width, height } of SCREENS) {
       await expect(async () => {
         const bar = await edges(page.locator('.bar'));
         expect((await edges(page.locator('.character-row').last())).bottom).toBeLessThanOrEqual(bar.top);
-        expect(bar.right).toBeLessThanOrEqual((await edges(page.locator('.btn-msg'))).left);
+        expect(bar.right).toBeLessThanOrEqual(width);
         expect(bar.left).toBeGreaterThanOrEqual(0);
       }).toPass({ timeout: 3000 });
     });
@@ -219,7 +221,7 @@ for (const { name, width, height } of SCREENS) {
       expect((await edges(last)).bottom, '最後一項設定').toBeLessThanOrEqual(height);
     });
 
-    test('展開的選單、集字格與客服視窗都在畫面內', async ({ page }) => {
+    test('展開的選單與集字格都在畫面內', async ({ page }) => {
       await page.goto('/');
       const menu = page.locator('.menu-btn');
       if (await menu.isVisible()) {
@@ -248,10 +250,7 @@ for (const { name, width, height } of SCREENS) {
       await page.getByRole('button', { name: '帳號選單：王小明' }).click();
       await expectInsideScreen(page, '.user-menu');
       await page.locator('.menu-item.logout').click({ trial: true }); // 沒有被其他按鈕蓋住
-      await page.locator('.user-avatar').click();
-
-      await page.locator('.btn-msg').click();
-      await expectInsideScreen(page, '.chat-container');
+      await expect(page.locator('.btn-msg')).toHaveCount(0); // 沒有浮在內容上的對話按鈕
     });
   });
 }
@@ -268,6 +267,45 @@ for (const { name, width, height } of SCREENS) {
 
     await page.goto('/dictionary/character?q=天地人');
     await expect(page.locator('app-paper .seal')).toHaveCount(2); // 還沒有落款，只有引首章與壓角章
+  });
+}
+
+for (const { name, width, height } of SCREENS) {
+  test(`登入後的訊息：${name}`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    await page.addInitScript(() => localStorage.setItem('token', 'test'));
+    for (const url of ['/messages', '/messages?room=5', '/messages?artist=1&work=7']) {
+      await page.goto(url);
+      await expect(page.locator('.chat')).toBeVisible();
+      await page.waitForLoadState('networkidle');
+      await expectNoSideScroll(page, '.main-content');
+      const frame = await edges(page.locator('.chat'));
+      expectClose(frame.center, (await edges(page.locator('.page-header'))).center, '對話與麵包屑的中心');
+      // 窄螢幕一次只看清單或對話，都要能操作
+      const isNarrow = width <= 820;
+      await expect(page.locator('.rooms')).toBeVisible({ visible: !isNarrow || url === '/messages' });
+      if (url !== '/messages') {
+        const send = page.getByRole('button', { name: '送出' });
+        await page.locator('.composer textarea').fill('請問作品還在嗎？');
+        expect((await edges(send)).right).toBeLessThanOrEqual(frame.right);
+        expect((await edges(send)).bottom).toBeLessThanOrEqual(frame.bottom + TOLERANCE);
+        await send.click({ trial: true }); // 捲得到，也沒有被底部導覽列蓋住
+      }
+      await enlargeText(page, 1.6);
+      expect(await overflowingText(page)).toEqual([]);
+      await expectNoSideScroll(page, '.main-content');
+    }
+
+    await page.goto('/artist'); // 登入後多一個「訊息」，header 仍然置中而且放得下
+    await expect(page.locator('.show-header .bar')).toBeVisible();
+    await page.waitForLoadState('networkidle');
+    const bar = await edges(page.locator('.show-header .bar'));
+    const nav = page.locator('.nav-list');
+    if (await nav.isVisible()) {
+      expectClose((await edges(nav)).center, bar.center, '選單與 header 的中心');
+      expect((await edges(nav)).right).toBeLessThanOrEqual((await edges(page.locator('.bar > .search'))).left);
+      expect((await edges(page.locator('.bar > .search'))).right).toBeLessThanOrEqual(bar.right);
+    }
   });
 }
 

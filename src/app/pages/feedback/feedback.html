@@ -1,0 +1,31 @@
+<div class="ui-page">
+  <header class="ws-head">
+    <div>
+      <h1 class="ws-title">意見回報</h1>
+      <p class="ws-desc">寫給網站的管理員。想聯絡藝術家，請到<a routerLink="/artist">藝術家</a>頁傳訊息。</p>
+    </div>
+  </header>
+
+  @if (isSent()) {
+    <div class="login" role="status">
+      <h2>已經送出，謝謝你</h2>
+      <p>管理員會在後台看到。有留電子郵件的話，需要時會回信給你。</p>
+      <button type="button" class="ui-button" (click)="isSent.set(false)">再寫一則</button>
+    </div>
+  } @else {
+    <form class="login" [formGroup]="form" (ngSubmit)="send()">
+      <label for="type">類型</label>
+      <select id="type" formControlName="type">
+        @for (type of types; track type.value) {
+          <option [value]="type.value">{{ type.label }}</option>
+        }
+      </select>
+      <label for="content">內容</label>
+      <textarea id="content" rows="7" formControlName="content" maxlength="2000" placeholder="在哪一頁、做了什麼、看到什麼結果"></textarea>
+      <label for="email">電子郵件（選填，想收到回覆時填寫）</label>
+      <input id="email" type="email" formControlName="email" autocomplete="email" maxlength="100">
+      <p class="error" role="alert">{{ message() }}</p>
+      <button type="submit" class="ui-button" [disabled]="isBusy()">{{ isBusy() ? '傳送中…' : '送出' }}</button>
+    </form>
+  }
+</div>

@@ -19,6 +19,25 @@
   background: var(--surface-sunken);
 }
 
+.avatar-box {
+  position: relative;
+}
+
+.unread-dot {
+  position: absolute;
+  top: -1px;
+  right: -1px;
+  width: 11px;
+  height: 11px;
+  border: 2px solid var(--surface);
+  border-radius: 50%;
+  background: var(--seal);
+}
+
+.menu-item .ui-badge {
+  margin-left: auto;
+}
+
 .guest {
   display: grid;
   place-items: center;

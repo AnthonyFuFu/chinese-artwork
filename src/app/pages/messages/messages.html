@@ -1,0 +1,111 @@
+<div class="ui-page">
+  <header class="ws-head">
+    <div>
+      <h1 class="ws-title">訊息</h1>
+      <p class="ws-desc">{{ member()?.kind === 'artist' ? '會員傳給你的訊息與作品詢問。' : '和駐站藝術家聯絡，詢問或購買作品。' }}</p>
+    </div>
+  </header>
+
+  @if (member()) {
+    <div class="chat" [class.chat--open]="isOpen()">
+      <nav class="rooms" aria-label="對話">
+        @for (item of rooms() ?? []; track item.id) {
+          <a class="room" routerLink="/messages" [queryParams]="{ room: item.id }" [attr.aria-current]="item.id === roomId() ? 'true' : null">
+            <app-avatar [member]="item"></app-avatar>
+            <span class="room-text">
+              <b>{{ item.name }}</b>
+              <span class="last">{{ item.lastText }}</span>
+            </span>
+            <span class="room-side">
+              <time>{{ formatTime(item.lastTime) }}</time>
+              @if (item.unread) {
+                <span class="ui-badge" [attr.aria-label]="item.unread + ' 則未讀'">{{ item.unread }}</span>
+              }
+            </span>
+          </a>
+        } @empty {
+          <div class="blank">
+            @if (rooms() === null) {
+              <p>載入中…</p>
+            } @else if (member()?.kind === 'artist') {
+              <p>還沒有人傳訊息給你。在後台把自己設為公開，會員才能在藝術家頁找到你。</p>
+            } @else {
+              <p>還沒有對話。先從駐站藝術家裡找一位吧。</p>
+              <a class="ui-link" routerLink="/artist">看藝術家<mat-icon aria-hidden="true">arrow_forward</mat-icon></a>
+            }
+          </div>
+        }
+      </nav>
+
+      <section class="thread" aria-label="訊息內容">
+        @if (!isOpen()) {
+          <p class="blank">選一個對話來閱讀。</p>
+        } @else {
+          <header class="thread-head">
+            <a class="ui-icon-btn close" routerLink="/messages" aria-label="回到對話清單"><mat-icon>arrow_back</mat-icon></a>
+            @if (other(); as other) {
+              <app-avatar [member]="other"></app-avatar>
+              <h2>{{ other.name }}</h2>
+            }
+          </header>
+
+          <div class="list" #list role="log" tabindex="0" aria-label="訊息">
+            @if (failure()) {
+              <p class="blank" role="alert">{{ failure() }}<br><button type="button" class="ui-link" (click)="retry()">再試一次</button></p>
+            } @else if (roomId() !== null && messages() === null) {
+              <p class="blank" role="status">載入中…</p>
+            } @else if (roomId() === null) {
+              <p class="blank">
+                @if (other()) {
+                  這是你和{{ other()!.name }}的第一則訊息。對方會看到你的姓名與頭像，看不到你的電話與電子郵件。
+                } @else if (member()?.kind === 'artist') {
+                  請用會員帳號聯絡藝術家。
+                } @else {
+                  找不到這位藝術家，可能已經不再公開。
+                }
+              </p>
+            }
+            @if (hasEarlier()) {
+              <button type="button" class="ui-link earlier" (click)="loadEarlier()">看更早的訊息</button>
+            }
+            @for (message of messages() ?? []; track message.id) {
+              <div class="message" [class.mine]="message.isMine">
+                <div class="bubble">
+                  @if (message.artwork) {
+                    <span class="about">詢問作品〈{{ message.artwork }}〉</span>
+                  }
+                  <p>{{ message.text }}</p>
+                </div>
+                <time>{{ formatTime(message.time) }}</time>
+              </div>
+            }
+          </div>
+
+          @if (other()) {
+            <form class="composer" (submit)="send($event)">
+              @if (askedWork(); as work) {
+                <p class="asking">詢問作品〈{{ work.title }}〉<button type="button" (click)="askedWork.set(null)" aria-label="不附上作品"><mat-icon aria-hidden="true">close</mat-icon></button></p>
+              }
+              @if (sendError()) {
+                <p class="error" role="alert">{{ sendError() }}</p>
+              }
+              <textarea rows="2" aria-label="輸入訊息" placeholder="輸入訊息" [maxLength]="maxText" [value]="draft()"
+                        (input)="draft.set($any($event.target).value)" (keydown.enter)="onEnter($event)"></textarea>
+              <button type="submit" class="ui-button" [disabled]="isSending() || !draft().trim()">{{ isSending() ? '傳送中' : '送出' }}</button>
+            </form>
+          }
+        }
+      </section>
+    </div>
+  } @else if (restoring()) {
+    <p class="guest">載入中…</p>
+  } @else {
+    <div class="guest">
+      <p>登入後就能和駐站藝術家對話。</p>
+      <div class="guest-actions">
+        <a class="ui-button" routerLink="/login" [queryParams]="{ back: router.url }">登入</a>
+        <a class="ui-link" routerLink="/register" [queryParams]="{ back: router.url }">還沒有帳號，註冊會員</a>
+      </div>
+    </div>
+  }
+</div>

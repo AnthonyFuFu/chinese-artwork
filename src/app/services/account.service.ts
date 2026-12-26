@@ -194,18 +194,29 @@ export class AccountService extends ApiService {
 
   private async send(method: string, endpoint: string, body?: unknown): Promise<void> {
     const token = this.token();
+    const profile = await this.request<Profile>(method, endpoint, body);
+    if (this.token() === token) this.show(profile); // 等待期間可能已經登出
+  }
+
+  /** 以目前的登入呼叫 API；登入已經失效時會登出。沒有登入時以訪客身分呼叫 */
+  async request<T>(method: string, endpoint: string, body?: unknown): Promise<T> {
+    const token = this.token();
     try {
-      const headers = { Authorization: `Bearer ${token}` };
-      const profile = await firstValueFrom(this.http.request<Profile>(method, this.getBaseUrl(endpoint), { body, headers }));
-      if (this.token() === token) this.show(profile); // 等待期間可能已經登出
+      const headers: Record<string, string> = token ? { Authorization: `Bearer ${token}` } : {};
+      return await firstValueFrom(this.http.request<T>(method, this.getBaseUrl(endpoint), { body, headers }));
     } catch (error) {
       if (error instanceof HttpErrorResponse && error.status === 401 && this.token() === token) this.logout();
       throw error;
     }
   }
 
+  /** 後端的圖片路徑補上網域；沒有圖片時為空字串 */
+  fullUrl(path: string | null): string {
+    return this.imageUrl(path) ?? '';
+  }
+
   private show(profile: Profile): void {
-    const url = (path: string | null) => this.imageUrl(path) ?? '';
+    const url = (path: string | null) => this.fullUrl(path);
     const { opening, corner, studio, name } = profile.seals;
     this._member.set({
       ...profile,

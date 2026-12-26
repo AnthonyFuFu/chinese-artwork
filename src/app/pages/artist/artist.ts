@@ -7,11 +7,12 @@ import { ArtistCard } from '../../components/artist-card/artist-card';
 import { FilterTabs } from '../../components/filter-tabs/filter-tabs';
 import { LoadState } from '../../components/load-state/load-state';
 import { PageHero } from '../../components/page-hero/page-hero';
+import { ResidentCard } from '../../components/resident-card/resident-card';
 import { ContentService } from '../../services/content.service';
 
 @Component({
   selector: 'app-artist',
-  imports: [PageHero, ArtistCard, FilterTabs, LoadState],
+  imports: [PageHero, ArtistCard, ResidentCard, FilterTabs, LoadState],
   templateUrl: './artist.html',
   styleUrl: './artist.css',
 })
@@ -32,7 +33,9 @@ export class Artist {
     { initialValue: null },
   );
 
-  readonly data = inject(ContentService).artists;
+  private readonly content = inject(ContentService);
+  readonly residents = this.content.residents.value;
+  readonly data = this.content.artists;
   readonly artists = computed(() =>
     this.data.value().filter((item) => !this.period() || item.period === this.period()),
   );

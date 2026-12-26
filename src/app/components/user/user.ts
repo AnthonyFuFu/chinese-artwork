@@ -2,6 +2,7 @@ import { Component, ElementRef, HostListener, Input, inject } from '@angular/cor
 import { Router } from '@angular/router';
 import { ROUTE_URL } from '../../common/routes-url';
 import { AccountService } from '../../services/account.service';
+import { ChatService } from '../../services/chat.service';
 import { Avatar } from '../avatar/avatar';
 
 @Component({
@@ -17,6 +18,7 @@ export class User {
   protected readonly ROUTE_URL = ROUTE_URL;
   private readonly account = inject(AccountService);
   readonly member = this.account.member;
+  readonly unread = inject(ChatService).unread;
   isUserMenuOpen: boolean = false;
 
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
@@ -40,13 +42,8 @@ export class User {
     this.isUserMenuOpen = false;
   }
 
-  editProfile(): void {
-    this.router.navigate([`/${ROUTE_URL.PROFILE}`]);
-    this.isUserMenuOpen = false;
-  }
-
-  settings(): void {
-    this.router.navigate([`/${ROUTE_URL.SETTINGS}`]);
+  open(page: ROUTE_URL): void {
+    this.router.navigate([`/${page}`]);
     this.isUserMenuOpen = false;
   }
 

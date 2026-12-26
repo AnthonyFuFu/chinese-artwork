@@ -1,5 +1,5 @@
 import { Injectable, computed } from '@angular/core';
-import { ArticleItem, ArtistItem, ArtworkItem, BannerItem } from '../common/models/item';
+import { ArticleItem, ArtistItem, ArtworkItem, BannerItem, ResidentArtistItem } from '../common/models/item';
 import { ROUTE_URL } from '../common/routes-url';
 import { ApiService } from './api.service';
 
@@ -12,6 +12,19 @@ export class ContentService extends ApiService {
   readonly news = this.list<ArticleItem>('api/news');
   readonly artists = this.list<ArtistItem>('api/famousArtist');
   readonly artworks = this.list<ArtworkItem>('api/famousArtwork');
+
+  private readonly residentData = this.load<ResidentArtistItem[]>(() => 'api/resident-artist', []);
+  /** 可以聯絡的駐站藝術家與他們展示中的作品 */
+  readonly residents = {
+    ...this.residentData,
+    value: computed(() =>
+      this.residentData.value().map((artist): ResidentArtistItem => ({
+        ...artist,
+        imageUrl: this.imageUrl(artist.imageUrl),
+        works: artist.works.map((work) => ({ ...work, images: work.images.map((path) => this.imageUrl(path)!) })),
+      })),
+    ),
+  };
 
   private readonly bannerData = this.load<BannerResponse[]>(() => 'api/news/banners', []);
   readonly banners = {

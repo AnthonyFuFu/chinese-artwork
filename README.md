@@ -40,14 +40,15 @@
 | 🧧 | **春聯** | 三聯式（七言上下聯＋4 或 7 字橫批）、二聯式（七言）、四字多幅；紅紙灑金、每個字有淡金圓光，天地各留半個字 |
 | 🖼️ | **藝術家 / 作品** | 與首頁同風格的展示頁，可依時期（`?period=`）或類別（`?category=`）篩選 |
 | 🔎 | **站內搜尋** | 頁首搜尋框可用姓名、作品、朝代、典藏地等關鍵字找藝術家與作品（`/search?q=`），以空白分隔多個關鍵字 |
-| 💬 | **浮動客服視窗** | 可拖曳移動、自動捲到最新訊息、Enter 送出（目前為模擬回覆） |
+| 💬 | **駐站藝術家與訊息** | 會員可以看駐站藝術家展示的作品與價格，傳訊息詢問或購買；雙方在訊息頁對話，每 4 秒更新，選單顯示未讀數 |
+| 📮 | **意見回報** | 不用登入就能寄給管理員，在後台處理 |
 | 🎨 | **七種色調** | 橘、白、藍、紫、粉、石青石綠、暗色，於帳號設定點選即套用全站，記在 `localStorage` 且首次繪製前就套用 |
 | 📑 | **可收合側邊選單** | 依螢幕寬度自動收合，收合狀態一併保存；麵包屑隨路由自動更新 |
 | 📄 | **說明頁** | 關於、聯繫、隱私與條款（`/about`、`/contact`、`/privacy`、`/terms`），文字在 `src/app/content/site_pages.json`；iOS 與 Android 各放一份相同的檔案，修改時要一起更新 |
 | 🧑 | **帳號** | 會員與藝術家都能登入（`/login`），會員可以用信箱（驗證後開通）或 Google 註冊（`/register`）、忘記密碼時用信箱重設（`/forgot-password`），編輯個人資料、頭像與印章（`/profile`）；色調與集字格預設值（`/settings`）存在瀏覽器 |
 | 🔴 | **印章** | 登入後把自己的印章蓋在集字格上：引首章、壓角章在最右邊的格線，落款章、姓名章接在落款的字後面；線遇到印章會斷開，四周約 0.3 公分不畫線 |
 
-> 字形圖片、部首、詩詞、春聯、月份雅稱、藝術家、作品、最新消息與橫幅都來自 [ChineseArtwork](https://github.com/AnthonyFuFu/ChineseArtwork) 的 Web API；個人資料與印章也存在後端，偏好設定存在瀏覽器，客服視窗為模擬回覆。
+> 字形圖片、部首、詩詞、春聯、月份雅稱、藝術家、作品、最新消息與橫幅都來自 [ChineseArtwork](https://github.com/AnthonyFuFu/ChineseArtwork) 的 Web API；個人資料、印章、駐站藝術家、訊息與意見回報也存在後端，偏好設定存在瀏覽器。
 
 ## 🧠 技術亮點
 
@@ -83,7 +84,7 @@ src/
 │   ├── content/                 # 說明頁文字（三個專案共用）
 │   ├── layout/                  # 版面：show（展示頁）、main（工作區）、header、footer、left-side-bar
 │   ├── pages/                   # 頁面：index、artist、artwork、search-results、dictionary、radical、poetry、couplet、month-alias
-│   ├── components/              # banner、card、news、character-row、poem-grid（面板）、paper（畫紙）、grid-options、chat、search、user、breadcrumb
+│   ├── components/              # banner、card、news、character-row、poem-grid（面板）、paper（畫紙）、grid-options、resident-card、search、user、breadcrumb
 │   └── services/                # api、character、content、poetry、couplet、month-alias、account、menu、theme
 ├── environments/                # 後端 API 位址
 ├── main.ts / main.server.ts     # 瀏覽器 / 伺服器進入點

@@ -12,7 +12,11 @@
           <ul>
             @for (link of section.links; track link.url) {
               <li>
-                <a class="ui-link" [href]="link.url" target="_blank" rel="noopener">{{ link.label }}<mat-icon aria-hidden="true">arrow_forward</mat-icon></a>
+                @if (link.url.startsWith('http')) {
+                  <a class="ui-link" [href]="link.url" target="_blank" rel="noopener">{{ link.label }}<mat-icon aria-hidden="true">arrow_forward</mat-icon></a>
+                } @else {
+                  <a class="ui-link" [routerLink]="'/' + link.url">{{ link.label }}<mat-icon aria-hidden="true">arrow_forward</mat-icon></a>
+                }
               </li>
             }
           </ul>

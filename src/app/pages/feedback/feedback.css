@@ -1,0 +1,52 @@
+.login {
+  max-width: 560px;
+}
+
+.login h2 {
+  margin: 0;
+  font-family: var(--font-brush);
+}
+
+.login > p:not(.error) {
+  margin: 0.6rem 0 1.4rem;
+  color: var(--ink-2);
+}
+
+.ws-desc a {
+  color: var(--seal);
+  font-weight: 600;
+}
+
+select,
+textarea {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  margin-bottom: 16px;
+  padding: 0 14px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  outline: none;
+  background-color: var(--surface-sunken);
+  color: var(--ink);
+  font: inherit;
+}
+
+select {
+  height: 46px;
+}
+
+select option {
+  background: var(--surface);
+}
+
+textarea {
+  padding-block: 11px;
+  line-height: 1.7;
+  resize: vertical;
+}
+
+select:focus,
+textarea:focus {
+  box-shadow: var(--ring);
+}

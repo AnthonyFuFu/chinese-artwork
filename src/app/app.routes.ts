@@ -78,6 +78,14 @@ export const routes: Routes = [
 		        path: ROUTE_URL.SETTINGS,
 		        loadComponent: () => import('./pages/settings/settings').then(c => c.Settings)
 	        },
+	        {
+		        path: ROUTE_URL.MESSAGES,
+		        loadComponent: () => import('./pages/messages/messages').then(c => c.Messages)
+	        },
+	        {
+		        path: ROUTE_URL.FEEDBACK,
+		        loadComponent: () => import('./pages/feedback/feedback').then(c => c.Feedback)
+	        },
 	    ]
 	},
 	{
