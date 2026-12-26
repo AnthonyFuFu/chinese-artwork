@@ -3,7 +3,7 @@ import { Router, RouterLink } from '@angular/router';
 import { MatIconModule } from '@angular/material/icon';
 import { PAPER_OPTIONS, SEALS } from '../../common/constant';
 import { FontSelection, GridSettings, MemberItem, PaperKind, SealKind } from '../../common/models/item';
-import { PaperLayout, hasSignature, placeSeals } from '../../common/paper';
+import { PaperLayout, hasSignature, placeSeals, placeSignature } from '../../common/paper';
 import { GridOptions } from '../grid-options/grid-options';
 import { Paper } from '../paper/paper';
 import { Segmented } from '../segmented/segmented';
@@ -30,6 +30,8 @@ export class PoemGrid {
   readonly fonts = input<(FontSelection | null)[]>([]);
   /** 落款選到的字形；沒有開啟落款時不顯示 */
   readonly signature = input<(FontSelection | null)[]>([]);
+  /** 落款每一行的字數 */
+  readonly signatureLengths = input<number[]>([]);
   readonly layout = input.required<PaperLayout>();
   readonly settings = model.required<GridSettings>();
 
@@ -51,23 +53,33 @@ export class PoemGrid {
   protected readonly filled = computed(() =>
     [...this.fonts(), ...(this.showsSignature() ? this.signature() : [])].filter((font) => font !== null),
   );
-  protected readonly capacity = computed(() => this.layout().cells.length + this.layout().signature.length);
+  protected readonly capacity = computed(() => this.layout().cells.length + this.layout().signature.flat().length);
   /** 放不下的字數 */
   readonly overflowCount = computed(() => Math.max(0, this.fonts().length - this.layout().cells.length));
-  protected readonly signatureOverflowCount = computed(() =>
-    this.showsSignature() ? Math.max(0, this.signature().length - this.layout().signature.length) : 0,
-  );
+  protected readonly signatureCells = computed(() => placeSignature(this.layout(), this.signatureLengths()));
+  /** 落款放不下時的說明，每一行各自計算 */
+  protected readonly signatureOverflows = computed(() => {
+    const { signature } = this.layout();
+    const counts = this.signatureLengths().map((length, line) => Math.max(0, length - (signature[line]?.length ?? 0)));
+    const isSingle = counts.length === 1;
+    return counts.flatMap((count, line) => {
+      if (count === 0) return [];
+      const name = isSingle ? '落款' : line === 0 ? '落款第一行' : '落款第二行';
+      const advice = isSingle ? '請增加空白行或改成二行' : line === 0 ? '請移到第二行或增加空白行' : '請增加空白行';
+      return [`${name}還有 ${count} 個字放不下，${advice}。`];
+    });
+  });
 
   private readonly availableSeals = computed<SealKind[]>(() => {
     const images = this.member()?.seals;
     return images ? SEALS.map(({ kind }) => kind).filter((kind) => images[kind]) : [];
   });
   protected readonly seals = computed(() =>
-    placeSeals(this.settings(), this.layout(), this.availableSeals(), this.showsSignature() ? this.signature().length : 0),
+    placeSeals(this.settings(), this.layout(), this.availableSeals(), this.signatureLengths()),
   );
   /** 落款後面放不下的印章 */
   protected readonly sealOverflow = computed(() => {
-    if (!this.showsSignature() || !this.settings().seals || this.signatureOverflowCount() > 0) return false;
+    if (!this.showsSignature() || !this.settings().seals || this.signatureOverflows().length > 0) return false;
     const placed = this.seals().map(({ kind }) => kind);
     return (['studio', 'name'] as const).some((kind) => this.availableSeals().includes(kind) && !placed.includes(kind));
   });

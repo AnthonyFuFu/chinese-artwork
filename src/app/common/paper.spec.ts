@@ -1,6 +1,6 @@
 import { DEFAULT_GRID } from '../services/account.service';
 import { GridSettings, SealKind } from './models/item';
-import { CELL, PaperLayout, paperLayout, placeSeals } from './paper';
+import { CELL, PaperLayout, paperLayout, placeSeals, placeSignature } from './paper';
 
 const layout = (change: Partial<GridSettings>) => paperLayout({ ...DEFAULT_GRID, ...change });
 const couplet = (change: Partial<GridSettings>) => layout({ paper: 'couplet', ...change });
@@ -68,33 +68,44 @@ describe('paperLayout', () => {
 
   it('should write the signature in the blank cells, the second line on the left and half a character lower', () => {
     const { signature, blanks, centerLines, cells } = layout({ signature: true, signatureLines: 2 });
-    const second = signature.findIndex(({ label }) => label === '落款 第 2 行 第 1 字');
-    const [first, next] = [signature[0], signature[second]];
+    const [[first], [next]] = signature;
     expect(first.label).toBe('落款 第 1 行 第 1 字');
+    expect(next.label).toBe('落款 第 2 行 第 1 字');
     expect(next.x).toBeLessThan(first.x);
     expect(next.y - first.y).toBe(first.height / 2);
     expect(first.y).toBeGreaterThan(cells.at(-1)!.y + CELL);
     expect(first.width).toBeLessThan(CELL / 2);
     expect(blanks).toEqual([]); // 落款一定無格
     expect(centerLines.length).toBe(2);
+    expect(signature.map((line) => line.length)).toEqual([8, 9]); // 第一行早一個字結束，虛線也是
+    expect(centerLines[0].height).toBe(first.height * 8);
+  });
+
+  it('should start the second line wherever the writer chose', () => {
+    const result = layout({ signature: true, signatureLines: 2 });
+    const labels = (lengths: number[]) => placeSignature(result, lengths).map((cell) => cell?.label ?? null);
+    expect(labels([2, 1])).toEqual(['落款 第 1 行 第 1 字', '落款 第 1 行 第 2 字', '落款 第 2 行 第 1 字']);
+    expect(labels([0, 1])).toEqual(['落款 第 2 行 第 1 字']);
+    expect(labels([9, 1])[8]).toBeNull();
+    expect(labels([9, 1])[9]).toBe('落款 第 2 行 第 1 字');
   });
 
   it.each([1, 2] as const)('should keep a signature of %i lines inside the blank cells', (signatureLines) => {
     for (const ratio of [1, 1.5, 2]) for (const emptyRows of [0, 1, 4, 8]) {
       const result = layout({ signature: true, signatureLines, signatureCenterLine: false, ratio, emptyRows });
-      expectInside({ ...result, cells: result.signature });
-      expect(result.signature.length > 0).toBe(emptyRows > 0);
+      expectInside({ ...result, cells: result.signature.flat() });
+      expect(result.signature.flat().length > 0).toBe(emptyRows > 0);
       expect(result.centerLines).toEqual([]);
-      for (const { y } of result.signature) expect(y).toBeGreaterThanOrEqual(12 + CELL * ratio * (8 - emptyRows));
+      for (const { y } of result.signature.flat()) expect(y).toBeGreaterThanOrEqual(12 + CELL * ratio * (8 - emptyRows));
     }
   });
 
   describe('seals', () => {
     const ALL = ['opening', 'corner', 'studio', 'name'] as const;
-    const place = (change: Partial<GridSettings>, signed: number, available: SealKind[] = [...ALL]) => {
+    const place = (change: Partial<GridSettings>, signed: number | number[], available: SealKind[] = [...ALL]) => {
       const settings = { ...DEFAULT_GRID, ...change };
       const layout = paperLayout(settings);
-      const seals = placeSeals(settings, layout, available, signed);
+      const seals = placeSeals(settings, layout, available, [signed].flat());
       expectInside({ ...layout, cells: seals.map((seal) => ({ ...seal, label: seal.kind })) });
       return { layout, seals, of: (kind: SealKind) => seals.find((seal) => seal.kind === kind)! };
     };
@@ -114,7 +125,7 @@ describe('paperLayout', () => {
 
     it('should put the studio and name seals after the signature, half a seal apart', () => {
       const { layout, of } = place({ signature: true }, 3);
-      const last = layout.signature[2];
+      const last = layout.signature[0][2];
       expect(of('studio').y).toBeGreaterThan(last.y + last.height);
       expect(of('name').y - of('studio').y).toBe(of('studio').height * 1.5);
       expect(center(of('name'))[0]).toBe(last.x + last.width / 2);
@@ -122,8 +133,11 @@ describe('paperLayout', () => {
     });
 
     it('should continue on the next line, and leave out what does not fit', () => {
-      const { layout, of } = place({ signature: true, signatureLines: 2 }, 9);
+      const { layout, of } = place({ signature: true, signatureLines: 2 }, [8, 0]);
       expect(center(of('studio'))[0]).toBe(layout.signatureLines[1].x);
+      const written = place({ signature: true, signatureLines: 2 }, [2, 3]); // 第二行有字，就接在第二行後面
+      expect(written.of('studio').y).toBeGreaterThan(written.layout.signature[1][2].y);
+      expect(center(written.of('studio'))[0]).toBe(written.layout.signatureLines[1].x);
       expect(place({ signature: true }, 9).seals.map(({ kind }) => kind)).toEqual(['opening', 'corner']);
     });
 

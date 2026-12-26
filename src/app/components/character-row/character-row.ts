@@ -18,8 +18,8 @@ export class CharacterRow {
   readonly characters = input.required<CharacterItem[]>();
   /** 各列目前選到的字形，索引與 characters 對應 */
   readonly selections = input<(FontSelection | null)[]>([]);
-  /** 各列在紙上的位置；超出的列放不下 */
-  readonly positions = input<string[]>([]);
+  /** 各列在紙上的位置；放不下的列為 null 或沒有 */
+  readonly positions = input<(string | null)[]>([]);
   /** 某一列沒有字形時顯示的說明 */
   readonly emptyText = input('字典還沒有收錄這個字');
 

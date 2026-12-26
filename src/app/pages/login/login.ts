@@ -8,7 +8,7 @@ import { AccountService, PendingAccount, reasonOf } from '../../services/account
 
 /** 登入或註冊後要回到的站內網址；不是站內網址時到個人資料頁 */
 export function returnUrl(back?: string): string {
-  return back && /^\/(?![/\\])/.test(back) && !/^\/(login|register)/.test(back) ? back : '/profile';
+  return back && /^\/(?![/\\])/.test(back) && !/^\/(login|register|forgot-password)/.test(back) ? back : '/profile';
 }
 
 /** 登入：會員與藝術家用同一個表單 */

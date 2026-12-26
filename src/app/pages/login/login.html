@@ -20,6 +20,9 @@
         <app-google-button [back]="back()"></app-google-button>
       }
       <p class="switch">還沒有帳號？<a routerLink="/register" [queryParams]="{ back: back() }">註冊</a></p>
+      @if (options.value().email) {
+        <p class="switch forgot"><a routerLink="/forgot-password" [queryParams]="{ back: back() }">忘記密碼？</a></p>
+      }
     </form>
   }
 </div>

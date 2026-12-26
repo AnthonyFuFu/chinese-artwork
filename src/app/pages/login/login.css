@@ -56,6 +56,10 @@ input:focus {
   font-weight: 600;
 }
 
+.forgot {
+  margin-top: 0;
+}
+
 .ui-button {
   justify-content: center;
   width: 100%;

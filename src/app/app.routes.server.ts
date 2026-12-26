@@ -39,6 +39,7 @@ export const serverRoutes: ServerRoute[] = [
     },
     { path: ROUTE_URL.LOGIN, renderMode: RenderMode.Prerender },
     { path: ROUTE_URL.REGISTER, renderMode: RenderMode.Prerender },
+    { path: ROUTE_URL.FORGOT_PASSWORD, renderMode: RenderMode.Prerender },
     { path: ROUTE_URL.PROFILE, renderMode: RenderMode.Prerender },
     { path: ROUTE_URL.SETTINGS, renderMode: RenderMode.Prerender },
     { path: ROUTE_URL.ABOUT, renderMode: RenderMode.Prerender },

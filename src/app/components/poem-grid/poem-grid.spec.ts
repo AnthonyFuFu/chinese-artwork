@@ -79,7 +79,13 @@ describe('PoemGrid', () => {
     expect(page().querySelectorAll('.center-line').length).toBe(2);
     await press('一行');
     fixture.componentRef.setInput('signature', Array(12).fill(null));
+    fixture.componentRef.setInput('signatureLengths', [12]);
     await fixture.whenStable();
     expect(page().querySelector('.overflow-hint')!.textContent).toContain('落款還有 3 個字放不下');
+
+    await press('二行');
+    fixture.componentRef.setInput('signatureLengths', [9, 3]);
+    await fixture.whenStable();
+    expect(page().querySelector('.overflow-hint')!.textContent).toContain('落款第一行還有 1 個字放不下，請移到第二行');
   });
 });

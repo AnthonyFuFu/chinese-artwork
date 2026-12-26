@@ -17,10 +17,8 @@
       還有 {{ overflowCount() }} 個字放不下{{ settings().paper === 'grid' ? '，請增加列數或行數。' : '。' }}
     </p>
   }
-  @if (signatureOverflowCount() > 0) {
-    <p class="overflow-hint" role="status">
-      落款還有 {{ signatureOverflowCount() }} 個字放不下，請增加空白行{{ settings().signatureLines === 1 ? '或改成二行' : '' }}。
-    </p>
+  @for (hint of signatureOverflows(); track $index) {
+    <p class="overflow-hint" role="status">{{ hint }}</p>
   }
 
   @if (sealOverflow()) {
@@ -29,7 +27,7 @@
 
   <div class="body">
     <div class="desk" #desk (wheel)="onWheel($event)">
-      <app-paper [layout]="layout()" [fonts]="fonts()" [signature]="signature()" [seals]="seals()" [sealImages]="member()?.seals ?? null" [guide]="settings().guide" [isCouplet]="settings().paper === 'couplet'"
+      <app-paper [layout]="layout()" [fonts]="fonts()" [signature]="signature()" [signatureCells]="signatureCells()" [seals]="seals()" [sealImages]="member()?.seals ?? null" [guide]="settings().guide" [isCouplet]="settings().paper === 'couplet'"
                  [style.width.px]="paperWidth()"></app-paper>
     </div>
 

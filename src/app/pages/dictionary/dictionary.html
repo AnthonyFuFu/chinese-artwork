@@ -9,7 +9,7 @@
     }
   </header>
 
-  <app-character-search [(selected)]="categories" [hasSignature]="hasSignature()" [part]="part()" (partChange)="editPart($event)"></app-character-search>
+  <app-character-search [(selected)]="categories" [hasSignature]="hasSignature()" [signatureLines]="gridSettings().signatureLines" [part]="part()" (partChange)="editPart($event)"></app-character-search>
 
   @if (characters().length > 0 && (data().loading() || data().failed())) {
     <app-load-state [data]="data()"></app-load-state>
@@ -22,7 +22,7 @@
       (fontSelected)="onFontSelected($event)"></app-character-row>
   } @else if (part() === 'signature') {
     <div class="empty">
-      <p class="empty-title">{{ query() ? '「' + query() + '」裡沒有可查詢的漢字' : '落款要寫什麼？' }}</p>
+      <p class="empty-title">{{ query() ? '這裡沒有可查詢的漢字' : '落款要寫什麼？' }}</p>
       <p class="empty-desc">在上方輸入日期、姓名等小字，會寫在集字格的空白行</p>
       <a class="ui-link" routerLink="/dictionary/month-alias" queryParamsHandling="merge">找月份與節日的雅稱<mat-icon>arrow_forward</mat-icon></a>
     </div>
@@ -40,6 +40,6 @@
     </div>
   }
 
-  <app-poem-grid [fonts]="bodySelections()" [signature]="signatureSelections()" [layout]="layout()" [settings]="gridSettings()" [member]="member()"
+  <app-poem-grid [fonts]="bodySelections()" [signature]="signatureSelections()" [signatureLengths]="signatureLengths()" [layout]="layout()" [settings]="gridSettings()" [member]="member()"
                  (settingsChange)="adjustGrid($event)" (signatureEdit)="editPart('signature')"></app-poem-grid>
 </div>

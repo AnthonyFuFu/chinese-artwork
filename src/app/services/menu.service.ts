@@ -8,6 +8,7 @@ import { BreadcrumbItem, MenuItem } from '../common/models/item';
 const ACCOUNT_PAGES: MenuItem[] = [
   { icon: 'login', label: '登入', link: '/login' },
   { icon: 'person_add', label: '註冊', link: '/register' },
+  { icon: 'lock_reset', label: '忘記密碼', link: '/forgot-password' },
   { icon: 'person', label: '個人資料', link: '/profile' },
   { icon: 'settings', label: '設定', link: '/settings' },
 ];

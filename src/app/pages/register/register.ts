@@ -16,7 +16,7 @@ function pastDate({ value }: AbstractControl<string>): ValidationErrors | null {
   return date <= today && date >= oldest ? null : { pastDate: true };
 }
 
-function samePassword(form: AbstractControl<{ password: string; again: string }>): ValidationErrors | null {
+export function samePassword(form: AbstractControl<{ password: string; again: string }>): ValidationErrors | null {
   return form.value.password === form.value.again ? null : { again: true };
 }
 

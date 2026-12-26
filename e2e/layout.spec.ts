@@ -23,6 +23,7 @@ const WORKSPACE_PAGES = [
   '/dictionary/month-alias',
   '/login',
   '/register',
+  '/forgot-password',
   '/profile',
   '/settings',
 ];
@@ -192,11 +193,13 @@ for (const { name, width, height } of SCREENS) {
 
     test('開啟落款後，工具列與設定都在畫面內，放大字級也不超出外框', async ({ page }) => {
       await page.addInitScript(() => localStorage.setItem('gridDefaults', JSON.stringify({ signature: true, signatureLines: 2 })));
-      await page.goto('/dictionary/character?q=天地人&sign=天地');
+      await page.goto('/dictionary/character?q=天地人&sign=天/地');
       await page.waitForLoadState('networkidle');
       await page.locator('.main-content').getByRole('button', { name: '落款', exact: true }).first().click();
       await expect(page.locator('.character-index').first()).toHaveText('落款 第 1 行 第 1 字');
       await expectNoSideScroll(page, '.main-content');
+      await expect(page.locator('.toolbar .search-input')).toHaveCount(2);
+      await expect(page.locator('.character-index').nth(1)).toHaveText('落款 第 2 行 第 1 字');
       const toolbar = await edges(page.locator('.toolbar'));
       for (const part of ['.part', '.search']) {
         const box = await edges(page.locator(`.toolbar ${part}`));
@@ -291,6 +294,19 @@ test('等待後端時打開的設定，資料到齊後不會自己收起來', as
 });
 
 for (const { name, width, height } of SCREENS) {
+  test(`忘記密碼的驗證碼與新密碼：${name}`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    await page.route('**/api/account/password/forgot', (route) => route.fulfill({ json: {} }));
+    await page.goto('/forgot-password');
+    await page.waitForLoadState('networkidle');
+    await page.locator('#email').fill('a-very-long-address.for-testing@example-mail.com');
+    await page.getByRole('button', { name: '寄出驗證碼' }).click();
+    await page.getByRole('button', { name: '設定新密碼並登入' }).click();
+    await expect(page.locator('.error:not(:empty)')).toHaveCount(2);
+    await expectNoSideScroll(page, '.main-content');
+    expect(await overflowingText(page)).toEqual([]);
+  });
+
   test(`註冊的錯誤說明與驗證碼：${name}`, async ({ page }) => {
     await page.setViewportSize({ width, height });
     await page.route('**/api/account/register', (route) => route.fulfill({ json: { email: 'a-very-long-address.for-testing@example-mail.com' } }));

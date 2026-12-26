@@ -13,6 +13,10 @@ svg {
   fill: #fbf8f1;
 }
 
+.clearing {
+  flood-color: #fbf8f1;
+}
+
 .frame,
 .guide {
   fill: none;

@@ -4,6 +4,7 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { MatIconModule } from '@angular/material/icon';
 import { ROUTE_URL } from '../../common/routes-url';
+import { joinSignature, splitSignature } from '../../common/signature';
 
 @Component({
   selector: 'app-search',
@@ -18,10 +19,24 @@ export class Search {
 
   /** 文字放在網址的哪個參數：q 為正文，sign 為落款 */
   readonly param = input<'q' | 'sign'>('q');
-  protected readonly hint = computed(() => (this.param() === 'q' ? '輸入文字查字形' : '輸入落款的字'));
+  /** 落款的行數，每一行一個輸入框；正文只有一個 */
+  readonly lines = input<1 | 2>(1);
+  protected readonly hints = computed(() => {
+    if (this.param() === 'q') return ['輸入文字查字形'];
+    return this.lines() === 2 ? ['落款第一行', '落款第二行'] : ['輸入落款的字'];
+  });
 
-  /** 與網址同步，重新整理或上一頁時搜尋框內容保持一致 */
-  readonly searchTerm = linkedSignal(() => this.params()?.get(this.param()) ?? '');
+  /** 每個輸入框的文字。與網址同步，重新整理或上一頁時搜尋框內容保持一致 */
+  readonly terms = linkedSignal<string[]>(() => {
+    const text = this.params()?.get(this.param()) ?? '';
+    if (this.param() === 'q') return [text];
+    const lines = splitSignature(text);
+    return this.lines() === 2 ? lines : [lines.join('')];
+  });
+
+  protected setTerm(index: number, text: string): void {
+    this.terms.update((terms) => terms.map((term, i) => (i === index ? text : term)));
+  }
 
   onEnter(event: Event): void {
     const { isComposing, keyCode } = event as KeyboardEvent;
@@ -31,8 +46,9 @@ export class Search {
   }
 
   onSearch(): void {
+    const text = this.param() === 'q' ? this.terms()[0].trim() : joinSignature(this.terms());
     this.router.navigate([`/${ROUTE_URL.DICTIONARY}/${ROUTE_URL.CHARACTER}`], {
-      queryParams: { [this.param()]: this.searchTerm().trim() || null },
+      queryParams: { [this.param()]: text || null },
       queryParamsHandling: 'merge', // 正文與落款各自保留
     });
   }

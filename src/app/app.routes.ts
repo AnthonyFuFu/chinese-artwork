@@ -67,6 +67,10 @@ export const routes: Routes = [
 		        loadComponent: () => import('./pages/register/register').then(c => c.Register)
 	        },
 	        {
+		        path: ROUTE_URL.FORGOT_PASSWORD,
+		        loadComponent: () => import('./pages/forgot-password/forgot-password').then(c => c.ForgotPassword)
+	        },
+	        {
 		        path: ROUTE_URL.PROFILE,
 		        loadComponent: () => import('./pages/profile/profile').then(c => c.Profile)
 	        },

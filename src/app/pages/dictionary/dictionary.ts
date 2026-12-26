@@ -7,7 +7,8 @@ import { CharacterRow } from './../../components/character-row/character-row';
 import { LoadState } from '../../components/load-state/load-state';
 import { PoemGrid } from '../../components/poem-grid/poem-grid';
 import { FontSelection, GridSettings, WritingPart } from '../../common/models/item';
-import { hasSignature, paperLayout } from '../../common/paper';
+import { hasSignature, paperLayout, placeSignature } from '../../common/paper';
+import { signatureLengths } from '../../common/signature';
 import { AccountService } from '../../services/account.service';
 import { CharacterService } from '../../services/character.service';
 
@@ -36,6 +37,9 @@ export class Dictionary {
   readonly layout = computed(() => paperLayout(this.gridSettings()));
   readonly hasSignature = computed(() => hasSignature(this.gridSettings()));
 
+  /** 落款每一行的字數 */
+  readonly signatureLengths = computed(() => signatureLengths(this.signature.text(), this.gridSettings()));
+
   /** 正在編輯的部分；沒有落款時一定是正文 */
   readonly part = computed<WritingPart>(() => (this.hasSignature() ? this.characterService.part() : 'body'));
   private readonly current = computed(() => (this.part() === 'signature' ? this.signature : this.body));
@@ -61,8 +65,9 @@ export class Dictionary {
 
   /** 每一列在紙上的位置，例如「第 1 格」「上聯 第 1 字」「落款 第 1 字」 */
   readonly positions = computed(() => {
-    const { cells, signature } = this.layout();
-    return (this.part() === 'signature' ? signature : cells).map(({ label }) => label);
+    const layout = this.layout();
+    const cells = this.part() === 'signature' ? placeSignature(layout, this.signatureLengths()) : layout.cells;
+    return cells.map((cell) => cell?.label ?? null);
   });
 
   readonly selectedCount = computed(() => this.selections().filter(Boolean).length);

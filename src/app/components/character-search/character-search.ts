@@ -22,6 +22,8 @@ export class CharacterSearch {
 
   /** 有落款時，切換要輸入正文還是落款 */
   readonly hasSignature = input(false);
+  /** 落款的行數；二行時各有一個輸入框 */
+  readonly signatureLines = input<1 | 2>(1);
   readonly part = model<WritingPart>('body');
   protected readonly partOptions = PART_OPTIONS;
 

@@ -25,6 +25,15 @@
     <line class="center-line" [attr.x1]="line.x" [attr.x2]="line.x" [attr.y1]="line.y" [attr.y2]="line.y + line.height"/>
   }
 
+  <!-- 線遇到印章要斷開：把印章的形狀往外擴，用紙的顏色蓋住底下的線 -->
+  <filter id="seal-clearing" x="-50%" y="-50%" width="200%" height="200%" color-interpolation-filters="sRGB">
+    <feMorphology in="SourceAlpha" operator="dilate" [attr.radius]="clearance" result="area"/>
+    <feFlood class="clearing"/>
+    <feComposite in2="area" operator="in"/>
+  </filter>
+  @for (seal of seals(); track seal.kind) {
+    <image filter="url(#seal-clearing)" [attr.href]="sealImages()?.[seal.kind]" [attr.x]="seal.x" [attr.y]="seal.y" [attr.width]="seal.width" [attr.height]="seal.height"/>
+  }
   @for (seal of seals(); track seal.kind) {
     <image class="seal" [attr.href]="sealImages()?.[seal.kind]" [attr.x]="seal.x" [attr.y]="seal.y" [attr.width]="seal.width" [attr.height]="seal.height"/>
   }

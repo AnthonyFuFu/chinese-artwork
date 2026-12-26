@@ -1,8 +1,14 @@
-<div class="search-box">
-  <mat-icon aria-hidden="true">search</mat-icon>
-  <input type="text" [placeholder]="hint()" [attr.aria-label]="hint()"
-    class="search-input"
-    [(ngModel)]="searchTerm"
-    (keydown.enter)="onEnter($event)">
-  <button type="button" class="search-button" (click)="onSearch()">查字</button>
+<div class="search-boxes">
+  @for (hint of hints(); track $index) {
+    <div class="search-box">
+      <mat-icon aria-hidden="true">search</mat-icon>
+      <input type="text" [placeholder]="hint" [attr.aria-label]="hint"
+        class="search-input"
+        [ngModel]="terms()[$index]" (ngModelChange)="setTerm($index, $event)"
+        (keydown.enter)="onEnter($event)">
+      @if ($last) {
+        <button type="button" class="search-button" (click)="onSearch()">查字</button>
+      }
+    </div>
+  }
 </div>

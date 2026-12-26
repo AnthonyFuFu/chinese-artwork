@@ -46,6 +46,7 @@ describe('Login', () => {
     ['https://evil.example', '/profile'],
     ['//evil.example', '/profile'],
     ['/register', '/profile'],
+    ['/forgot-password?back=%2F', '/profile'],
   ])('should go back to %s after logging in', async (back, expected) => {
     const { fixture, component, go } = await open(back);
     component.form.setValue({ account: ' tester ', password: 'secret' });

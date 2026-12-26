@@ -34,8 +34,8 @@ export interface PaperLayout {
   height: number;
   sheets: PaperSheet[];
   cells: PaperCell[];
-  /** 落款的小字，順序即書寫順序；沒有開啟落款時為空陣列 */
-  signature: PaperCell[];
+  /** 落款每一行的小字位置，順序即書寫順序；沒有開啟落款時為空陣列 */
+  signature: PaperCell[][];
   /** 落款每一行的範圍，寬度為 0、位於中心 */
   signatureLines: Rect[];
   /** 還沒有開啟落款時，留給落款的空白格 */
@@ -69,6 +69,9 @@ const SEAL = 22;
 
 /** 引首章與壓角章常是長方形，最高到寬度的 1.5 倍 */
 const TALL_SEAL = SEAL * 1.5;
+
+/** 印章四周不畫線的距離；印章寬以 1.2 公分計，約 0.3 公分，落款兩方章之間也剛好不留線 */
+export const SEAL_CLEARANCE = SEAL / 4;
 
 /** 落款最後一個字到印章的距離 */
 const SEAL_MARGIN = 5;
@@ -128,17 +131,20 @@ function gridLayout(settings: GridSettings): PaperLayout {
   return layout;
 }
 
-/** 落款寫在空白行裡，由右至左；第二行的開頭比第一行低半個字 */
+/** 落款寫在空白行裡，由右至左；第二行的開頭比第一行低半個字，第一行則早一個字結束 */
 function addSignature(layout: PaperLayout, settings: GridSettings, area: Rect): void {
   const { signatureLines: lines, signatureCenterLine } = settings;
   for (let line = 0; line < lines; line++) {
     const center = area.x + area.width / 2 + LINE_PITCH * ((lines - 1) / 2 - line);
     const top = (SMALL / 2) * (line + 1);
-    const count = Math.max(0, Math.floor((area.height - top) / SMALL));
-    layout.signatureLines.push({ x: center, y: area.y + top, width: 0, height: area.height - top });
+    const height = Math.max(0, area.height - top - (line < lines - 1 ? SMALL : 0));
+    const count = Math.floor(height / SMALL);
+    const cells: PaperCell[] = [];
+    layout.signatureLines.push({ x: center, y: area.y + top, width: 0, height });
+    layout.signature.push(cells);
     for (let i = 0; i < count; i++) {
       const label = lines === 1 ? `落款 第 ${i + 1} 字` : `落款 第 ${line + 1} 行 第 ${i + 1} 字`;
-      layout.signature.push({ x: center - SMALL / 2, y: area.y + top + SMALL * i, width: SMALL, height: SMALL, label });
+      cells.push({ x: center - SMALL / 2, y: area.y + top + SMALL * i, width: SMALL, height: SMALL, label });
     }
     if (signatureCenterLine && count > 0) {
       layout.centerLines.push({ x: center, y: area.y + top, width: 0, height: SMALL * count });
@@ -146,12 +152,17 @@ function addSignature(layout: PaperLayout, settings: GridSettings, area: Rect): 
   }
 }
 
+/** 落款每個字的位置，依書寫順序；lengths 為每一行的字數，放不下的字為 null */
+export function placeSignature(layout: PaperLayout, lengths: number[]): (PaperCell | null)[] {
+  return lengths.flatMap((length, line) => Array.from({ length }, (_, i) => layout.signature[line]?.[i] ?? null));
+}
+
 /**
  * 印章的位置。引首章蓋在最右邊格線上、第 1 與第 2 格的交界，壓角章在倒數第 2 與第 3 格的交界；
  * 落款章與姓名章依序接在落款的字後面，相隔半方印章，這一行放不下就換到下一行。
- * available 為有圖片的印章，signed 為落款的字數；放不下的印章不會出現在結果裡。
+ * available 為有圖片的印章，lengths 為落款每一行的字數；放不下的印章不會出現在結果裡。
  */
-export function placeSeals(settings: GridSettings, layout: PaperLayout, available: SealKind[], signed: number): SealPlace[] {
+export function placeSeals(settings: GridSettings, layout: PaperLayout, available: SealKind[], lengths: number[]): SealPlace[] {
   if (settings.paper !== 'grid' || !settings.seals) return [];
   const places: SealPlace[] = [];
   const cellHeight = CELL * settings.ratio;
@@ -165,8 +176,9 @@ export function placeSeals(settings: GridSettings, layout: PaperLayout, availabl
   onEdge('corner', settings.rows - 2);
 
   const lines = layout.signatureLines;
-  if (lines.length === 0 || signed > layout.signature.length) return places;
-  const last = layout.signature[signed - 1];
+  const signed = placeSignature(layout, lengths);
+  if (lines.length === 0 || signed.includes(null)) return places;
+  const last = signed.at(-1);
   let line = last ? lines.findIndex(({ x }) => x === last.x + SMALL / 2) : 0;
   let y = last ? last.y + SMALL + SEAL_MARGIN : lines[0].y;
   for (const kind of ['studio', 'name'] as const) {

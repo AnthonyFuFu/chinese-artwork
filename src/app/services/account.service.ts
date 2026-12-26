@@ -118,6 +118,16 @@ export class AccountService extends ApiService {
     await this.post('verify/resend', { account, password });
   }
 
+  /** 忘記密碼：把驗證碼寄到註冊時的信箱 */
+  async forgotPassword(email: string): Promise<void> {
+    await this.post('password/forgot', { email });
+  }
+
+  /** 驗證碼正確就換成新密碼並登入 */
+  async resetPassword(email: string, code: string, password: string): Promise<void> {
+    this.keep(await this.post<Session>('password/reset', { email, code, password }));
+  }
+
   /** 前往 Google；完成後會回到註冊頁，網址帶著 ticket */
   async goToGoogle(back?: string): Promise<void> {
     const verifier = base64Url(crypto.getRandomValues(new Uint8Array(32)));
