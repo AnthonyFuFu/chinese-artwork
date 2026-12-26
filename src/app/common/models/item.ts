@@ -147,6 +147,19 @@ export interface DynastyItem {
   authors: PoetItem[];
 }
 
+export interface CoupletItem {
+  id: number;
+  /** 七言春聯、馬年春聯、橫批、吉語等 */
+  type: string;
+  /** 橫批與吉語為整句 */
+  upper: string;
+  /** 橫批與吉語沒有下聯 */
+  lower: string | null;
+  /** 原本搭配的橫批 */
+  banner: string | null;
+  note: string | null;
+}
+
 export interface RadicalItem {
   radical: string;
   /** 作偏旁時的變形，例如 水 → 氵；沒有則為空字串 */

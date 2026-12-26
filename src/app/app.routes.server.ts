@@ -24,6 +24,7 @@ export const serverRoutes: ServerRoute[] = [
     { path: `${ROUTE_URL.DICTIONARY}/${ROUTE_URL.CHARACTER}`, renderMode: RenderMode.Prerender },
     { path: `${ROUTE_URL.DICTIONARY}/${ROUTE_URL.RADICAL}`, renderMode: RenderMode.Prerender },
     { path: `${ROUTE_URL.DICTIONARY}/${ROUTE_URL.POETRY}`, renderMode: RenderMode.Prerender },
+    { path: `${ROUTE_URL.DICTIONARY}/${ROUTE_URL.COUPLET}`, renderMode: RenderMode.Prerender },
     { path: ROUTE_URL.SEARCH, renderMode: RenderMode.Prerender },
     {
         path: `${ROUTE_URL.NEWS}/:id`,

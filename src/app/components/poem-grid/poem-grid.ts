@@ -1,4 +1,5 @@
 import { Component, DestroyRef, DOCUMENT, ElementRef, afterNextRender, computed, effect, inject, input, model, signal, viewChild } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { MatIconModule } from '@angular/material/icon';
 import { PAPER_OPTIONS } from '../../common/constant';
 import { FontSelection, GridSettings, PaperKind } from '../../common/models/item';
@@ -19,7 +20,7 @@ const FIT_LIMITS = [0.3, 1.6] as const;
  */
 @Component({
   selector: 'app-poem-grid',
-  imports: [MatIconModule, GridOptions, Paper, Segmented],
+  imports: [RouterLink, MatIconModule, GridOptions, Paper, Segmented],
   templateUrl: './poem-grid.html',
   styleUrl: './poem-grid.css',
   host: { '(document:keydown.escape)': 'closeOnNarrow()' },

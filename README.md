@@ -33,6 +33,7 @@
 | ✍️ | **書法集字** | 在搜尋框輸入文字，每個字依序往下列出；為每列挑選書體（甲骨、金文、小篆…），第幾列就填入集字格或春聯的第幾個位置，重複的字也能各自選擇 |
 | 🔍 | **部首檢字** | 依筆畫瀏覽 214 部首或輸入一個字反查，收集要寫的字後一次帶到字典 |
 | 📜 | **詩詞選字** | 依朝代 → 作者瀏覽從《詩經》到清代的名詩（`/dictionary/poetry`），點一首就把整首的字帶到字典 |
+| 🏮 | **春聯選字** | 用關鍵字或類別查春聯、橫批與四字吉語（`/dictionary/couplet`），可另選橫批；點一副就換成合適的春聯紙，每個字再自己挑字形 |
 | 🔲 | **集字格** | 自訂列數、行數與空白行，可選十字格 / 九宮格 / 無框（可開關中心虛線）與 1:1、1:1.5、1:2 寬高比；寬螢幕停靠在右側（可拖曳調整寬度），窄螢幕平時只佔底部一條、不遮住字形，點開才看整張 |
 | 🧧 | **春聯** | 三聯式（七言上下聯＋4 或 7 字橫批）、二聯式（七言）、四字多幅；紅紙灑金、每個字有淡金圓光，天地各留半個字 |
 | 🖼️ | **藝術家 / 作品** | 與首頁同風格的展示頁，可依時期（`?period=`）或類別（`?category=`）篩選 |
@@ -43,7 +44,7 @@
 | 📄 | **說明頁** | 關於、聯繫、隱私與條款（`/about`、`/contact`、`/privacy`、`/terms`），文字在 `src/app/content/site_pages.json`；iOS 與 Android 各放一份相同的檔案，修改時要一起更新 |
 | 🧑 | **帳號** | 編輯個人資料與頭像（`/profile`）、色調與集字格預設值（`/settings`），目前存在瀏覽器 |
 
-> 字形圖片、部首、詩詞、藝術家、作品、最新消息與橫幅都來自 [ChineseArtwork](https://github.com/AnthonyFuFu/ChineseArtwork) 的 Web API；個人資料與偏好設定存在瀏覽器，客服視窗為模擬回覆。
+> 字形圖片、部首、詩詞、春聯、藝術家、作品、最新消息與橫幅都來自 [ChineseArtwork](https://github.com/AnthonyFuFu/ChineseArtwork) 的 Web API；個人資料與偏好設定存在瀏覽器，客服視窗為模擬回覆。
 
 ## 🧠 技術亮點
 
@@ -78,9 +79,9 @@ src/
 │   ├── common/                  # 路由常數、型別定義
 │   ├── content/                 # 說明頁文字（三個專案共用）
 │   ├── layout/                  # 版面：show（展示頁）、main（工作區）、header、footer、left-side-bar
-│   ├── pages/                   # 頁面：index、artist、artwork、search-results、dictionary、radical、poetry
+│   ├── pages/                   # 頁面：index、artist、artwork、search-results、dictionary、radical、poetry、couplet
 │   ├── components/              # banner、card、news、character-row、poem-grid（面板）、paper（畫紙）、grid-options、chat、search、user、breadcrumb
-│   └── services/                # api、character、content、poetry、account、menu、theme
+│   └── services/                # api、character、content、poetry、couplet、account、menu、theme
 ├── environments/                # 後端 API 位址
 ├── main.ts / main.server.ts     # 瀏覽器 / 伺服器進入點
 ├── server.ts                    # SSR Express 伺服器

@@ -1,0 +1,65 @@
+<div class="ui-page">
+  <header class="ws-head">
+    <div>
+      <h1 class="ws-title">春聯選字</h1>
+      <p class="ws-desc">找一副春聯，點一下就帶進春聯紙，每個字再自己挑字形。</p>
+    </div>
+  </header>
+
+  <div class="toolbar glass">
+    <label class="lookup">
+      <mat-icon aria-hidden="true">search</mat-icon>
+      <input type="search" placeholder="想寫的字，例如「春風」" aria-label="查春聯的文字"
+             [ngModel]="find()" (ngModelChange)="search($event)">
+    </label>
+    <nav class="chips" aria-label="類別">
+      <a class="chip" routerLink="." [queryParams]="{ kind: null }" queryParamsHandling="merge"
+         [class.active]="kind() === null" [attr.aria-current]="kind() === null ? 'true' : null">全部</a>
+      @for (item of kinds(); track item) {
+        <a class="chip" routerLink="." [queryParams]="{ kind: item }" queryParamsHandling="merge"
+           [class.active]="kind() === item" [attr.aria-current]="kind() === item ? 'true' : null">{{ item }}</a>
+      }
+    </nav>
+  </div>
+
+  <app-load-state [data]="data"></app-load-state>
+
+  @if (needsBanner() && banners().length > 0) {
+    <section class="banners" aria-labelledby="banner-label">
+      <h2 class="banners-label" id="banner-label">搭配橫批</h2>
+      <div class="chips">
+        <a class="chip" routerLink="." [queryParams]="{ banner: null }" queryParamsHandling="merge"
+           [class.active]="banner() === null" [attr.aria-current]="banner() === null ? 'true' : null">不指定</a>
+        @for (item of banners(); track item) {
+          <a class="chip chip--brush" routerLink="." [queryParams]="{ banner: item }" queryParamsHandling="merge"
+             [class.active]="banner() === item" [attr.aria-current]="banner() === item ? 'true' : null">{{ item }}</a>
+        }
+      </div>
+    </section>
+  }
+
+  @if (results().length > 0) {
+    <p class="count" role="status">{{ results().length }} 則</p>
+    <div class="couplets">
+      @for (item of results(); track item.id) {
+        <a class="couplet" routerLink="/dictionary/character" [queryParams]="{ q: item.text }" queryParamsHandling="merge"
+           (click)="usePaper(item, item.banner)">
+          <span class="kind">{{ item.type }}</span>
+          <span class="line">{{ item.upper }}</span>
+          @if (item.lower) {
+            <span class="line">{{ item.lower }}</span>
+          }
+          @if (item.banner) {
+            <span class="detail">橫批：{{ item.banner }}</span>
+          }
+          @if (item.note) {
+            <span class="detail">{{ item.note }}</span>
+          }
+          <span class="ui-link">帶到春聯<mat-icon aria-hidden="true">arrow_forward</mat-icon></span>
+        </a>
+      }
+    </div>
+  } @else if (!data.loading() && !data.failed()) {
+    <p class="missed" role="status">沒有符合的春聯，換個字或類別試試。</p>
+  }
+</div>

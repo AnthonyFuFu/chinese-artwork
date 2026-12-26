@@ -138,7 +138,7 @@
 
   .nav-item {
     min-height: 44px;
-    padding: 0 clamp(10px, 5vw - 6px, 18px); /* 320px 寬的手機也放得下三個 */
+    padding: 0 clamp(8px, 5vw - 8px, 18px); /* 320px 寬的手機也放得下四個 */
     border-radius: var(--radius-pill);
   }
 
@@ -147,6 +147,13 @@
   }
 
   .collapse-button {
+    display: none;
+  }
+}
+
+/* 最窄的手機放不下色調按鈕；帳號選單裡的「帳號設定」也能更換 */
+@media (max-width: 360px) {
+  .sidebar-tools {
     display: none;
   }
 }

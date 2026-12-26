@@ -32,6 +32,12 @@ export const RESPONSES: Record<string, (params: URLSearchParams) => unknown> = {
       { id: 2, name: '杜甫', courtesyName: '子美', pseudonymName: null, description: '詩聖', poems: [{ id: 2, title: '春望', content: '國破山河在', category: null }, { id: 3, title: '登高', content: '風急天高猿嘯哀', category: null }] },
     ] },
   ],
+  '/api/couplet': () => [
+    { id: 1, type: '七言春聯', upper: '天增歲月人增壽', lower: '春滿乾坤福滿門', banner: null, note: null },
+    { id: 2, type: '馬年春聯', upper: '黃鶯婉囀迎豐歲', lower: '金馬奔騰耀眾星', banner: '金曲金鐘金馬讚', note: '用來測試的備註' },
+    { id: 3, type: '橫批', upper: '三陽開泰', lower: null, banner: null, note: null },
+    { id: 4, type: '橫批', upper: '國泰民安', lower: null, banner: null, note: null },
+  ],
   '/api/dictionary/styles': () => ['甲骨', '小篆'],
   '/api/dictionary/characters': (params) =>
     [...(params.get('q') ?? '')]

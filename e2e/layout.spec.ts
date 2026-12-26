@@ -19,6 +19,7 @@ const WORKSPACE_PAGES = [
   '/dictionary/character?q=天地人',
   '/dictionary/radical?q=永',
   '/dictionary/poetry',
+  '/dictionary/couplet',
   '/profile',
   '/settings',
 ];
@@ -141,13 +142,13 @@ for (const { name, width, height } of SCREENS) {
         expectClose(content.center, crumb.center, '內容與麵包屑的中心');
         await expectNoSideScroll(page, '.main-content');
 
-        const sidebar = await edges(page.locator('.sidebar'));
+        const sidebar = await edges(page.locator('.sidebar-nav')); // 超出這一區就會被裁切
         for (const item of await page.locator('.sidebar .nav-item').all()) {
           const box = await edges(item);
           expect(box.left, '導覽項目被切掉').toBeGreaterThanOrEqual(sidebar.left);
           expect(box.right, '導覽項目被切掉').toBeLessThanOrEqual(sidebar.right);
         }
-        if (width <= 768) expectClose(sidebar.center, content.center, '底部導覽列與內容的中心');
+        if (width <= 768) expectClose((await edges(page.locator('.sidebar'))).center, content.center, '底部導覽列與內容的中心');
       });
     }
 

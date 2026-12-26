@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
 import { GridSettings } from '../../common/models/item';
 import { paperLayout } from '../../common/paper';
 import { DEFAULT_GRID } from '../../services/account.service';
@@ -26,6 +27,7 @@ describe('PoemGrid', () => {
   };
 
   beforeEach(async () => {
+    TestBed.configureTestingModule({ providers: [provideRouter([])] });
     fixture = TestBed.createComponent(PoemGrid);
     fixture.componentInstance.settings.subscribe((next) => (settings = next));
     fixture.componentRef.setInput('fonts', [{ character: '永', fontName: '楷書', imageUrl: 'data:,' }, null]);

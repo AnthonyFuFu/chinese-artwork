@@ -38,6 +38,12 @@ export class MenuService {
       link: '/dictionary/poetry', 
       description: '依朝代與作者選一首詩'
     },
+    { 
+      icon: 'auto_awesome_mosaic', 
+      label: '春聯', 
+      link: '/dictionary/couplet', 
+      description: '找一副春聯，帶進春聯紙'
+    },
     // { 
     //   icon: 'book', 
     //   label: '辭典', 

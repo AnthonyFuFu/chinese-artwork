@@ -9,6 +9,7 @@ export enum ROUTE_URL {
   CHARACTER = 'character',
   RADICAL = 'radical',
   POETRY = 'poetry',
+  COUPLET = 'couplet',
   SEARCH = 'search',
   NEWS = 'news',
   FEATURED = 'featured',
