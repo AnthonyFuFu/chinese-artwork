@@ -36,6 +36,6 @@ describe('Settings', () => {
     expect(fixture.nativeElement.querySelector('[role=switch]')).toBeTruthy();
 
     await press('九宮格');
-    expect(fixture.nativeElement.querySelector('[role=switch]')).toBeNull(); // 中心虛線只有無框才有
+    expect(fixture.nativeElement.textContent).not.toContain('中心虛線'); // 中心虛線只有無框才有
   });
 });

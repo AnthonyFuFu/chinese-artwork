@@ -104,4 +104,36 @@ describe('Dictionary', () => {
     const labels = Array.from(harness.routeNativeElement!.querySelectorAll('.character-index')).map((el) => el.textContent);
     expect([labels[0], labels[7]]).toEqual(['上聯 第 1 字', '下聯 第 1 字']);
   });
+
+  it('should write the signature separately from the text', async () => {
+    await search('天地');
+    await select(0, '小篆 1');
+    component.adjustGrid({ ...component.gridSettings(), signature: true });
+    await harness.fixture.whenStable();
+    expect(rows()).toEqual([]);
+    expect(harness.routeNativeElement!.querySelector<HTMLInputElement>('app-search input')!.placeholder).toBe('輸入落款的字');
+
+    component = await harness.navigateByUrl('/dictionary?q=天地&sign=人', Dictionary);
+    await harness.fixture.whenStable();
+    expect(rows()).toEqual(['人']);
+    expect(component.positions()[0]).toBe('落款 第 1 字');
+    await select(0, '甲骨 1');
+    const written = () => Array.from(harness.routeNativeElement!.querySelectorAll('app-paper image')).map((el) => el.getAttribute('aria-label'));
+    expect(written()).toEqual(['天 小篆 1', '人 甲骨 1']);
+
+    component.editPart('body');
+    await harness.fixture.whenStable();
+    expect(rows()).toEqual(['天', '地']);
+
+    component.adjustGrid({ ...component.gridSettings(), signature: false });
+    await harness.fixture.whenStable();
+    expect(written()).toEqual(['天 小篆 1']);
+  });
+
+  it('should show whichever text was brought in from another page', async () => {
+    component = await harness.navigateByUrl('/dictionary?q=天&sign=人', Dictionary);
+    component.adjustGrid({ ...component.gridSettings(), signature: true });
+    await search('地');
+    expect(component.part()).toBe('body');
+  });
 });

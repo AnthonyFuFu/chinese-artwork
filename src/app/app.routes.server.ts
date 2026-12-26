@@ -25,6 +25,7 @@ export const serverRoutes: ServerRoute[] = [
     { path: `${ROUTE_URL.DICTIONARY}/${ROUTE_URL.RADICAL}`, renderMode: RenderMode.Prerender },
     { path: `${ROUTE_URL.DICTIONARY}/${ROUTE_URL.POETRY}`, renderMode: RenderMode.Prerender },
     { path: `${ROUTE_URL.DICTIONARY}/${ROUTE_URL.COUPLET}`, renderMode: RenderMode.Prerender },
+    { path: `${ROUTE_URL.DICTIONARY}/${ROUTE_URL.MONTH_ALIAS}`, renderMode: RenderMode.Prerender },
     { path: ROUTE_URL.SEARCH, renderMode: RenderMode.Prerender },
     {
         path: `${ROUTE_URL.NEWS}/:id`,
@@ -36,6 +37,7 @@ export const serverRoutes: ServerRoute[] = [
         renderMode: RenderMode.Prerender,
         getPrerenderParams: getArticleParams
     },
+    { path: ROUTE_URL.LOGIN, renderMode: RenderMode.Prerender },
     { path: ROUTE_URL.PROFILE, renderMode: RenderMode.Prerender },
     { path: ROUTE_URL.SETTINGS, renderMode: RenderMode.Prerender },
     { path: ROUTE_URL.ABOUT, renderMode: RenderMode.Prerender },

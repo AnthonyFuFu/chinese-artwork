@@ -38,6 +38,16 @@ export const RESPONSES: Record<string, (params: URLSearchParams) => unknown> = {
     { id: 3, type: '橫批', upper: '三陽開泰', lower: null, banner: null, note: null },
     { id: 4, type: '橫批', upper: '國泰民安', lower: null, banner: null, note: null },
   ],
+  '/api/month-alias': () => [
+    { period: '一月', title: '一月', names: [{ name: '孟春', note: null }, { name: '元月', note: null }] },
+    { period: '一月', title: '一月節氣', names: [{ name: '立春', note: '國曆2月4、5日' }] },
+    { period: '八月', title: '八月十五', names: [{ name: '中秋', note: null }] },
+    { period: '季節', title: '春季', names: [{ name: '陽春', note: null }] },
+  ],
+  '/api/account': () => ({
+    kind: 'member', account: 'tester', name: '王小明', email: 'tester@example.com', canRename: true, avatarUrl: null,
+    seals: { opening: '/upload/images/account/a.png', corner: '/upload/images/account/b.png', studio: '/upload/images/account/c.png', name: null },
+  }),
   '/api/dictionary/styles': () => ['甲骨', '小篆'],
   '/api/dictionary/characters': (params) =>
     [...(params.get('q') ?? '')]

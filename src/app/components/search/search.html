@@ -1,6 +1,6 @@
 <div class="search-box">
   <mat-icon aria-hidden="true">search</mat-icon>
-  <input type="text" placeholder="輸入文字查字形" aria-label="輸入文字查字形"
+  <input type="text" [placeholder]="hint()" [attr.aria-label]="hint()"
     class="search-input"
     [(ngModel)]="searchTerm"
     (keydown.enter)="onEnter($event)">

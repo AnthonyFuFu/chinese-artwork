@@ -34,7 +34,9 @@
 | 🔍 | **部首檢字** | 依筆畫瀏覽 214 部首或輸入一個字反查，收集要寫的字後一次帶到字典 |
 | 📜 | **詩詞選字** | 依朝代 → 作者瀏覽從《詩經》到清代的名詩（`/dictionary/poetry`），點一首就把整首的字帶到字典 |
 | 🏮 | **春聯選字** | 用關鍵字或類別查春聯、橫批與四字吉語（`/dictionary/couplet`），可另選橫批；點一副就換成合適的春聯紙，每個字再自己挑字形 |
+| 📅 | **月份雅稱** | 農曆各月、節氣、每一天與季節的別稱（`/dictionary/month-alias`），依月份瀏覽或輸入文字查全部，點一個就帶到字典，適合寫落款 |
 | 🔲 | **集字格** | 自訂列數、行數與空白行，可選十字格 / 九宮格 / 無框（可開關中心虛線）與 1:1、1:1.5、1:2 寬高比；寬螢幕停靠在右側（可拖曳調整寬度），窄螢幕平時只佔底部一條、不遮住字形，點開才看整張 |
+| 🖋️ | **落款** | 集字格的設定，開啟後在空白行寫一行或二行小字（第二行低半個字），沒有格子、可開關中心虛線；字典上方以「正文／落款」切換，文字放在網址的 `?sign=`，從月份雅稱點選時會接在後面 |
 | 🧧 | **春聯** | 三聯式（七言上下聯＋4 或 7 字橫批）、二聯式（七言）、四字多幅；紅紙灑金、每個字有淡金圓光，天地各留半個字 |
 | 🖼️ | **藝術家 / 作品** | 與首頁同風格的展示頁，可依時期（`?period=`）或類別（`?category=`）篩選 |
 | 🔎 | **站內搜尋** | 頁首搜尋框可用姓名、作品、朝代、典藏地等關鍵字找藝術家與作品（`/search?q=`），以空白分隔多個關鍵字 |
@@ -42,9 +44,10 @@
 | 🎨 | **七種色調** | 橘、白、藍、紫、粉、石青石綠、暗色，於帳號設定點選即套用全站，記在 `localStorage` 且首次繪製前就套用 |
 | 📑 | **可收合側邊選單** | 依螢幕寬度自動收合，收合狀態一併保存；麵包屑隨路由自動更新 |
 | 📄 | **說明頁** | 關於、聯繫、隱私與條款（`/about`、`/contact`、`/privacy`、`/terms`），文字在 `src/app/content/site_pages.json`；iOS 與 Android 各放一份相同的檔案，修改時要一起更新 |
-| 🧑 | **帳號** | 編輯個人資料與頭像（`/profile`）、色調與集字格預設值（`/settings`），目前存在瀏覽器 |
+| 🧑 | **帳號** | 會員與藝術家都能登入（`/login`），編輯個人資料、頭像與印章（`/profile`）；色調與集字格預設值（`/settings`）存在瀏覽器 |
+| 🔴 | **印章** | 登入後把自己的印章蓋在集字格上：引首章、壓角章在最右邊的格線，落款章、姓名章接在落款的字後面 |
 
-> 字形圖片、部首、詩詞、春聯、藝術家、作品、最新消息與橫幅都來自 [ChineseArtwork](https://github.com/AnthonyFuFu/ChineseArtwork) 的 Web API；個人資料與偏好設定存在瀏覽器，客服視窗為模擬回覆。
+> 字形圖片、部首、詩詞、春聯、月份雅稱、藝術家、作品、最新消息與橫幅都來自 [ChineseArtwork](https://github.com/AnthonyFuFu/ChineseArtwork) 的 Web API；個人資料與印章也存在後端，偏好設定存在瀏覽器，客服視窗為模擬回覆。
 
 ## 🧠 技術亮點
 
@@ -79,9 +82,9 @@ src/
 │   ├── common/                  # 路由常數、型別定義
 │   ├── content/                 # 說明頁文字（三個專案共用）
 │   ├── layout/                  # 版面：show（展示頁）、main（工作區）、header、footer、left-side-bar
-│   ├── pages/                   # 頁面：index、artist、artwork、search-results、dictionary、radical、poetry、couplet
+│   ├── pages/                   # 頁面：index、artist、artwork、search-results、dictionary、radical、poetry、couplet、month-alias
 │   ├── components/              # banner、card、news、character-row、poem-grid（面板）、paper（畫紙）、grid-options、chat、search、user、breadcrumb
-│   └── services/                # api、character、content、poetry、couplet、account、menu、theme
+│   └── services/                # api、character、content、poetry、couplet、month-alias、account、menu、theme
 ├── environments/                # 後端 API 位址
 ├── main.ts / main.server.ts     # 瀏覽器 / 伺服器進入點
 ├── server.ts                    # SSR Express 伺服器

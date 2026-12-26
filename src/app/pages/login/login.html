@@ -1,0 +1,17 @@
+<div class="ui-page">
+  <header class="ws-head">
+    <div>
+      <h1 class="ws-title">登入</h1>
+      <p class="ws-desc">登入後可以使用自己的頭像，並把印章蓋在集字格上。</p>
+    </div>
+  </header>
+
+  <form class="login" [formGroup]="form" (ngSubmit)="submit()">
+    <label for="account">帳號</label>
+    <input id="account" type="text" formControlName="account" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="50">
+    <label for="password">密碼</label>
+    <input id="password" type="password" formControlName="password" autocomplete="current-password" maxlength="100">
+    <p class="error" role="alert">{{ message() }}</p>
+    <button type="submit" class="ui-button" [disabled]="isBusy()">{{ isBusy() ? '登入中…' : '登入' }}</button>
+  </form>
+</div>

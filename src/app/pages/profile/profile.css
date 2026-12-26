@@ -135,3 +135,92 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+.field input[readonly] {
+  color: var(--ink-3);
+}
+
+.note {
+  min-height: 1.5rem;
+  margin: 2px 0 6px;
+  color: var(--ink-3);
+  font-size: var(--text-xs);
+  line-height: 1.5rem;
+}
+
+.busy {
+  opacity: 0.5;
+}
+
+/* ---------- 印章 ---------- */
+.seals {
+  grid-column: 1 / -1;
+  padding-top: clamp(1.25rem, 3vw, 2rem);
+  border-top: 1px solid var(--hairline);
+}
+
+.seals h2 {
+  margin: 0;
+  font-size: var(--text-md);
+}
+
+.seals-desc {
+  margin: 4px 0 16px;
+  color: var(--ink-3);
+  font-size: var(--text-sm);
+}
+
+.seal-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(132px, 1fr));
+  gap: 20px 14px;
+}
+
+.seal {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.seal-image {
+  display: grid;
+  grid-template: 100% / 100%;
+  place-items: center;
+  width: 104px;
+  height: 104px;
+  padding: 10px;
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-md);
+  background: #fbf8f1; /* 與集字格的紙色相同 */
+  color: #b9b0a0;
+}
+
+.seal-image img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  mix-blend-mode: multiply;
+}
+
+.seal h3 {
+  margin: 10px 0 0;
+  font-size: var(--text-sm);
+}
+
+.seal p {
+  margin: 2px 0 0;
+  color: var(--ink-3);
+  font-size: var(--text-xs);
+}
+
+/* ---------- 尚未登入 ---------- */
+.guest {
+  padding: clamp(3rem, 12vh, 7rem) 1rem;
+  color: var(--ink-2);
+  text-align: center;
+}
+
+.guest .ui-button {
+  margin-top: 8px;
+}

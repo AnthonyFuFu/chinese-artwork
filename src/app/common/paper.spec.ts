@@ -1,6 +1,6 @@
 import { DEFAULT_GRID } from '../services/account.service';
-import { GridSettings } from './models/item';
-import { CELL, PaperLayout, paperLayout } from './paper';
+import { GridSettings, SealKind } from './models/item';
+import { CELL, PaperLayout, paperLayout, placeSeals } from './paper';
 
 const layout = (change: Partial<GridSettings>) => paperLayout({ ...DEFAULT_GRID, ...change });
 const couplet = (change: Partial<GridSettings>) => layout({ paper: 'couplet', ...change });
@@ -64,5 +64,82 @@ describe('paperLayout', () => {
     const flakes = () => couplet({}).sheets.map((sheet) => sheet.flakes);
     expect(flakes()).toEqual(flakes());
     expect(new Set(flakes()).size).toBe(3);
+  });
+
+  it('should write the signature in the blank cells, the second line on the left and half a character lower', () => {
+    const { signature, blanks, centerLines, cells } = layout({ signature: true, signatureLines: 2 });
+    const second = signature.findIndex(({ label }) => label === '落款 第 2 行 第 1 字');
+    const [first, next] = [signature[0], signature[second]];
+    expect(first.label).toBe('落款 第 1 行 第 1 字');
+    expect(next.x).toBeLessThan(first.x);
+    expect(next.y - first.y).toBe(first.height / 2);
+    expect(first.y).toBeGreaterThan(cells.at(-1)!.y + CELL);
+    expect(first.width).toBeLessThan(CELL / 2);
+    expect(blanks).toEqual([]); // 落款一定無格
+    expect(centerLines.length).toBe(2);
+  });
+
+  it.each([1, 2] as const)('should keep a signature of %i lines inside the blank cells', (signatureLines) => {
+    for (const ratio of [1, 1.5, 2]) for (const emptyRows of [0, 1, 4, 8]) {
+      const result = layout({ signature: true, signatureLines, signatureCenterLine: false, ratio, emptyRows });
+      expectInside({ ...result, cells: result.signature });
+      expect(result.signature.length > 0).toBe(emptyRows > 0);
+      expect(result.centerLines).toEqual([]);
+      for (const { y } of result.signature) expect(y).toBeGreaterThanOrEqual(12 + CELL * ratio * (8 - emptyRows));
+    }
+  });
+
+  describe('seals', () => {
+    const ALL = ['opening', 'corner', 'studio', 'name'] as const;
+    const place = (change: Partial<GridSettings>, signed: number, available: SealKind[] = [...ALL]) => {
+      const settings = { ...DEFAULT_GRID, ...change };
+      const layout = paperLayout(settings);
+      const seals = placeSeals(settings, layout, available, signed);
+      expectInside({ ...layout, cells: seals.map((seal) => ({ ...seal, label: seal.kind })) });
+      return { layout, seals, of: (kind: SealKind) => seals.find((seal) => seal.kind === kind)! };
+    };
+    const center = ({ x, y, width, height }: { x: number; y: number; width: number; height: number }) => [x + width / 2, y + height / 2];
+
+    it('should centre the opening and corner seals on the right edge between two cells', () => {
+      const { layout, of } = place({ ratio: 1.5 }, 0);
+      const [first, , , , , sixth] = layout.cells; // 8 行：倒數第 2 與第 3 格的交界是第 6 格的下緣
+      expect(center(of('opening'))).toEqual([first.x + CELL, first.y + first.height]);
+      expect(center(of('corner'))).toEqual([sixth.x + CELL, sixth.y + sixth.height]);
+    });
+
+    it('should not stack two seals on a short grid', () => {
+      expect(place({ rows: 3, emptyRows: 0 }, 0).seals.map(({ kind }) => kind)).toEqual(['opening']);
+      expect(place({ rows: 1, emptyRows: 0 }, 0).seals).toEqual([]);
+    });
+
+    it('should put the studio and name seals after the signature, half a seal apart', () => {
+      const { layout, of } = place({ signature: true }, 3);
+      const last = layout.signature[2];
+      expect(of('studio').y).toBeGreaterThan(last.y + last.height);
+      expect(of('name').y - of('studio').y).toBe(of('studio').height * 1.5);
+      expect(center(of('name'))[0]).toBe(last.x + last.width / 2);
+      expect(place({ signature: true }, 3, ['name']).of('name').y).toBe(of('studio').y); // 只有一方就接在字後面
+    });
+
+    it('should continue on the next line, and leave out what does not fit', () => {
+      const { layout, of } = place({ signature: true, signatureLines: 2 }, 9);
+      expect(center(of('studio'))[0]).toBe(layout.signatureLines[1].x);
+      expect(place({ signature: true }, 9).seals.map(({ kind }) => kind)).toEqual(['opening', 'corner']);
+    });
+
+    it('should keep seals on the paper without blank cells', () => {
+      expect(place({ signature: true, signatureLines: 2, emptyRows: 0 }, 0).seals.map(({ kind }) => kind)).toEqual(['opening', 'corner']);
+    });
+
+    it('should only stamp a grid with seals turned on', () => {
+      expect(place({ seals: false, signature: true }, 1).seals).toEqual([]);
+      expect(place({ paper: 'couplet' }, 0).seals).toEqual([]);
+      expect(place({}, 0).seals.length).toBe(2); // 沒有落款，就沒有落款章與姓名章
+    });
+  });
+
+  it('should only sign a grid', () => {
+    expect(layout({}).signature).toEqual([]);
+    expect(couplet({ signature: true }).signature).toEqual([]);
   });
 });

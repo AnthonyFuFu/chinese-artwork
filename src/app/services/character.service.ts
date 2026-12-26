@@ -1,5 +1,5 @@
 import { Injectable, Signal, computed, signal } from '@angular/core';
-import { CharacterItem, FontItem, FontSelection, GridSettings, RadicalItem } from '../common/models/item';
+import { CharacterItem, FontItem, FontSelection, GridSettings, RadicalItem, WritingPart } from '../common/models/item';
 import { ApiData, ApiService } from './api.service';
 
 /** 取出文字中的漢字，保留順序與重複；標點、空白與其他文字略過 */
@@ -16,6 +16,14 @@ export class CharacterService extends ApiService {
 
   /** 每一列選到的字形；放在 service 以便在字典與部首頁之間往返時保留 */
   readonly selections = signal<(FontSelection | null)[]>([]);
+
+  /** 落款每個字選到的字形 */
+  readonly signatureSelections = signal<(FontSelection | null)[]>([]);
+
+  /** 正在輸入正文還是落款；有開啟落款時才能切換 */
+  readonly part = signal<WritingPart>('body');
+  /** 上次在字典頁看到的文字，用來判斷是哪一部分換了字 */
+  shownTexts: Record<WritingPart, string> = { body: '', signature: '' };
 
   /** 在字典頁調整過的集字格；null 代表沿用帳號設定的預設值 */
   readonly adjustedGrid = signal<GridSettings | null>(null);

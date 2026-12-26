@@ -2,65 +2,101 @@
   <header class="ws-head">
     <div>
       <h1 class="ws-title">個人資料</h1>
-      <p class="ws-desc">顯示名稱與頭像會出現在工作區左側。</p>
+      <p class="ws-desc">頭像會出現在工作區，印章會蓋在集字格上。</p>
     </div>
   </header>
 
-  <form class="sheet" [formGroup]="form" (ngSubmit)="save()">
-    <div class="avatar-side">
-      <app-avatar [member]="form.getRawValue()"></app-avatar>
-      <label class="upload">
-        <input type="file" accept="image/*" (change)="onAvatarSelected($event)">
-        更換頭像
-      </label>
-      @if (form.controls.avatarUrl.value) {
-        <button type="button" class="remove" (click)="setAvatar('')">移除圖片</button>
-      }
-    </div>
+  @if (member(); as me) {
+    <form class="sheet" [formGroup]="form" (ngSubmit)="save()">
+      <div class="avatar-side" [class.busy]="busySlot() === 'avatar'">
+        <app-avatar [member]="me"></app-avatar>
+        <label class="upload">
+          <input type="file" accept="image/*" [disabled]="!!busySlot()" (change)="onImageSelected('avatar', $event)">
+          更換頭像
+        </label>
+        @if (me.avatarUrl) {
+          <button type="button" class="remove" [disabled]="!!busySlot()" (click)="removeImage('avatar')">移除圖片</button>
+        }
+      </div>
 
-    <div class="fields">
-      @let name = form.controls.displayName;
-      <div class="field">
-        <label for="displayName">顯示名稱</label>
-        <input id="displayName" type="text" formControlName="displayName" autocomplete="nickname"
-               [attr.aria-invalid]="name.touched && name.invalid" aria-describedby="displayName-error">
-        <p class="error" id="displayName-error">
-          @if (name.touched && name.invalid) {
-            {{ name.hasError('maxlength') ? '最多 20 個字' : '請輸入顯示名稱' }}
+      <div class="fields">
+        <div class="field">
+          <label for="account">帳號</label>
+          <input id="account" type="text" [value]="me.account" readonly aria-describedby="account-kind">
+          <p class="note" id="account-kind">{{ me.kind === 'artist' ? '藝術家' : '會員' }}</p>
+        </div>
+
+        @let name = form.controls.name;
+        <div class="field">
+          <label for="name">姓名</label>
+          <input id="name" type="text" formControlName="name" autocomplete="name" [readonly]="!me.canRename"
+                 [attr.aria-invalid]="name.touched && name.invalid" aria-describedby="name-note">
+          <p [class]="name.touched && name.invalid ? 'error' : 'note'" id="name-note">
+            @if (name.touched && name.invalid) {
+              {{ name.hasError('maxlength') ? '最多 45 個字' : '請輸入姓名' }}
+            } @else if (!me.canRename) {
+              貢獻以姓名統計，要改名請找管理者
+            }
+          </p>
+        </div>
+
+        @let email = form.controls.email;
+        <div class="field">
+          <label for="email">電子郵件</label>
+          <input id="email" type="email" formControlName="email" autocomplete="email"
+                 [attr.aria-invalid]="email.touched && email.invalid" aria-describedby="email-error">
+          <p class="error" id="email-error">
+            @if (email.touched && email.invalid) { 請輸入有效的電子郵件 }
+          </p>
+        </div>
+
+        <div class="actions">
+          <button type="submit" class="ui-button" [disabled]="isSaving()">儲存</button>
+          <button type="button" class="cancel" [disabled]="!form.dirty" (click)="cancel()">取消變更</button>
+          <span role="status" class="message" [class.is-error]="message()?.isError">
+            @if (message(); as result) {
+              @if (!result.isError) { <mat-icon aria-hidden="true">check</mat-icon> }
+              {{ result.text }}
+            }
+          </span>
+        </div>
+      </div>
+
+      <section class="seals" aria-labelledby="seals-title">
+        <h2 id="seals-title">印章</h2>
+        <p class="seals-desc">選好圖片就會儲存。請把圖片裁到只剩印章，白底或透明底都可以。</p>
+        <div class="seal-list">
+          @for (seal of seals; track seal.kind) {
+            <div class="seal" [class.busy]="busySlot() === seal.kind">
+              <div class="seal-image">
+                @if (me.seals[seal.kind]) {
+                  <img [src]="me.seals[seal.kind]" [alt]="'我的' + seal.label">
+                } @else {
+                  <mat-icon aria-hidden="true">add_photo_alternate</mat-icon>
+                }
+              </div>
+              <h3>{{ seal.label }}</h3>
+              <p>{{ seal.hint }}</p>
+              <label class="upload">
+                <input type="file" accept="image/*" [disabled]="!!busySlot()" [attr.aria-label]="(me.seals[seal.kind] ? '更換' : '上傳') + seal.label"
+                       (change)="onImageSelected(seal.kind, $event)">
+                {{ me.seals[seal.kind] ? '更換' : '上傳' }}
+              </label>
+              @if (me.seals[seal.kind]) {
+                <button type="button" class="remove" [disabled]="!!busySlot()" [attr.aria-label]="'移除' + seal.label" (click)="removeImage(seal.kind)">移除</button>
+              }
+            </div>
           }
-        </p>
-      </div>
-
-      @let fullName = form.controls.fullName;
-      <div class="field">
-        <label for="fullName">姓名</label>
-        <input id="fullName" type="text" formControlName="fullName" autocomplete="name"
-               [attr.aria-invalid]="fullName.touched && fullName.invalid" aria-describedby="fullName-error">
-        <p class="error" id="fullName-error">
-          @if (fullName.touched && fullName.invalid) { 最多 40 個字 }
-        </p>
-      </div>
-
-      @let email = form.controls.email;
-      <div class="field">
-        <label for="email">電子郵件</label>
-        <input id="email" type="email" formControlName="email" autocomplete="email"
-               [attr.aria-invalid]="email.touched && email.invalid" aria-describedby="email-error">
-        <p class="error" id="email-error">
-          @if (email.touched && email.invalid) { 請輸入有效的電子郵件 }
-        </p>
-      </div>
-
-      <div class="actions">
-        <button type="submit" class="ui-button">儲存</button>
-        <button type="button" class="cancel" [disabled]="!form.dirty" (click)="cancel()">取消變更</button>
-        <span role="status" class="message" [class.is-error]="message()?.isError">
-          @if (message(); as result) {
-            @if (!result.isError) { <mat-icon aria-hidden="true">check</mat-icon> }
-            {{ result.text }}
-          }
-        </span>
-      </div>
+        </div>
+        <p class="error" role="alert">{{ imageMessage() }}</p>
+      </section>
+    </form>
+  } @else if (restoring()) {
+    <p class="guest" role="status">載入中…</p>
+  } @else {
+    <div class="guest">
+      <p>登入後才能編輯個人資料與印章。</p>
+      <a class="ui-button" routerLink="/login" [queryParams]="{ back: '/profile' }">登入</a>
     </div>
-  </form>
+  }
 </div>

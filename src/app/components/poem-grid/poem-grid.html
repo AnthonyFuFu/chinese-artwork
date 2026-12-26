@@ -17,10 +17,19 @@
       還有 {{ overflowCount() }} 個字放不下{{ settings().paper === 'grid' ? '，請增加列數或行數。' : '。' }}
     </p>
   }
+  @if (signatureOverflowCount() > 0) {
+    <p class="overflow-hint" role="status">
+      落款還有 {{ signatureOverflowCount() }} 個字放不下，請增加空白行{{ settings().signatureLines === 1 ? '或改成二行' : '' }}。
+    </p>
+  }
+
+  @if (sealOverflow()) {
+    <p class="overflow-hint" role="status">落款後面放不下印章，請增加空白行。</p>
+  }
 
   <div class="body">
     <div class="desk" #desk (wheel)="onWheel($event)">
-      <app-paper [layout]="layout()" [fonts]="fonts()" [guide]="settings().guide" [isCouplet]="settings().paper === 'couplet'"
+      <app-paper [layout]="layout()" [fonts]="fonts()" [signature]="signature()" [seals]="seals()" [sealImages]="member()?.seals ?? null" [guide]="settings().guide" [isCouplet]="settings().paper === 'couplet'"
                  [style.width.px]="paperWidth()"></app-paper>
     </div>
 
@@ -37,6 +46,16 @@
       </div>
       @if (showOptions()) {
         <app-grid-options class="options" [(settings)]="settings"></app-grid-options>
+        @if (showsSignature()) {
+          <button type="button" class="ui-link" (click)="editSignature()">輸入落款的字<mat-icon aria-hidden="true">arrow_forward</mat-icon></button>
+        }
+        @if (needsSeals()) {
+          @if (member()) {
+            <a class="ui-link" routerLink="/profile">上傳我的印章<mat-icon aria-hidden="true">arrow_forward</mat-icon></a>
+          } @else {
+            <a class="ui-link" routerLink="/login" [queryParams]="{ back: router.url }">登入後蓋上我的印章<mat-icon aria-hidden="true">arrow_forward</mat-icon></a>
+          }
+        }
         @if (settings().paper === 'couplet') {
           <p class="order-hint">
             @switch (settings().couplet) {
@@ -63,7 +82,7 @@
         <img [src]="font.imageUrl" alt="">
       }
     </span>
-    <span class="bar-count">{{ filled().length }} / {{ layout().cells.length }}</span>
+    <span class="bar-count">{{ filled().length }} / {{ capacity() }}</span>
     <mat-icon aria-hidden="true">expand_less</mat-icon>
   </button>
 }

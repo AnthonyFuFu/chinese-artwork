@@ -1,16 +1,12 @@
 import { isPlatformBrowser } from '@angular/common';
-import { Injectable, PLATFORM_ID, inject, signal } from '@angular/core';
-import { GridSettings, MemberItem } from '../common/models/item';
+import { HttpClient, HttpErrorResponse } from '@angular/common/http';
+import { Injectable, PLATFORM_ID, afterNextRender, inject, signal } from '@angular/core';
+import { firstValueFrom } from 'rxjs';
+import { GridSettings, MemberItem, SealKind } from '../common/models/item';
+import { ApiService } from './api.service';
 
-const MEMBER_KEY = 'member';
+const TOKEN_KEY = 'token';
 const GRID_KEY = 'gridDefaults';
-
-const DEFAULT_MEMBER: MemberItem = {
-  displayName: '李小明',
-  fullName: '李小明',
-  email: 'xiaoming.li@example.com',
-  avatarUrl: '',
-};
 
 export const DEFAULT_GRID: GridSettings = {
   paper: 'grid',
@@ -20,27 +16,106 @@ export const DEFAULT_GRID: GridSettings = {
   guide: 'cross',
   centerLine: true,
   ratio: 1,
+  signature: false,
+  signatureLines: 1,
+  signatureCenterLine: true,
+  seals: true,
   couplet: 'triple',
   banner: 4,
   strips: 4,
 };
 
-/** 個人資料與偏好設定；目前存在瀏覽器（localStorage），之後改由 API 提供 */
-@Injectable({ providedIn: 'root' })
-export class AccountService {
-  private readonly isBrowser = isPlatformBrowser(inject(PLATFORM_ID));
+/** 後端回傳的帳號；圖片是相對路徑，沒有時為 null */
+type Profile = Omit<MemberItem, 'avatarUrl' | 'seals'> & { avatarUrl: string | null; seals: Record<SealKind, string | null> };
 
-  private readonly _member = signal(this.read(MEMBER_KEY, DEFAULT_MEMBER));
+/** 可以給使用者看的失敗原因 */
+export function reasonOf(error: unknown): string {
+  if (error instanceof HttpErrorResponse && error.status > 0) return error.error?.message ?? '發生問題，請稍後再試';
+  return '連不上伺服器，請稍後再試';
+}
+
+/** 登入中的帳號（會員或藝術家，存在後端）與偏好設定（存在這個瀏覽器） */
+@Injectable({ providedIn: 'root' })
+export class AccountService extends ApiService {
+  private readonly http = inject(HttpClient);
+  private readonly inBrowser = isPlatformBrowser(inject(PLATFORM_ID));
+
+  private readonly _member = signal<MemberItem | null>(null);
+  /** 沒有登入時為 null */
   readonly member = this._member.asReadonly();
+  /** 還在確認上次的登入是否有效 */
+  readonly restoring = signal(false);
 
   private readonly _gridDefaults = signal(this.read(GRID_KEY, DEFAULT_GRID));
   /** 進入字典時集字格的初始設定 */
   readonly gridDefaults = this._gridDefaults.asReadonly();
 
-  /** 儲存空間不足等原因失敗時會拋出例外，且不更新畫面上的資料 */
-  saveMember(member: MemberItem): void {
-    localStorage.setItem(MEMBER_KEY, JSON.stringify(member));
-    this._member.set(member);
+  constructor() {
+    super();
+    // 預渲染的頁面一律是未登入的樣子，等畫面接手後才換成登入的帳號
+    afterNextRender(() => {
+      localStorage.removeItem('member'); // 登入功能推出前的示範資料
+      if (this.token()) this.restore();
+    });
+  }
+
+  async login(account: string, password: string): Promise<void> {
+    const url = this.getBaseUrl('api/account/login');
+    const { token, profile } = await firstValueFrom(this.http.post<{ token: string; profile: Profile }>(url, { account, password }));
+    localStorage.setItem(TOKEN_KEY, token);
+    this.show(profile);
+  }
+
+  logout(): void {
+    localStorage.removeItem(TOKEN_KEY);
+    this._member.set(null);
+  }
+
+  saveProfile(name: string, email: string): Promise<void> {
+    return this.send('PUT', 'api/account', { name, email });
+  }
+
+  uploadImage(slot: SealKind | 'avatar', image: Blob): Promise<void> {
+    const form = new FormData();
+    form.append('file', image, image.type === 'image/png' ? 'image.png' : 'image.jpg');
+    return this.send('PUT', `api/account/images/${slot}`, form);
+  }
+
+  removeImage(slot: SealKind | 'avatar'): Promise<void> {
+    return this.send('DELETE', `api/account/images/${slot}`);
+  }
+
+  private async restore(): Promise<void> {
+    this.restoring.set(true);
+    // 連不上時保留 Token，下次再試；過期或換過密碼則在 send 裡登出
+    await this.send('GET', 'api/account').catch(() => {});
+    this.restoring.set(false);
+  }
+
+  private async send(method: string, endpoint: string, body?: unknown): Promise<void> {
+    const token = this.token();
+    try {
+      const headers = { Authorization: `Bearer ${token}` };
+      const profile = await firstValueFrom(this.http.request<Profile>(method, this.getBaseUrl(endpoint), { body, headers }));
+      if (this.token() === token) this.show(profile); // 等待期間可能已經登出
+    } catch (error) {
+      if (error instanceof HttpErrorResponse && error.status === 401 && this.token() === token) this.logout();
+      throw error;
+    }
+  }
+
+  private show(profile: Profile): void {
+    const url = (path: string | null) => this.imageUrl(path) ?? '';
+    const { opening, corner, studio, name } = profile.seals;
+    this._member.set({
+      ...profile,
+      avatarUrl: url(profile.avatarUrl),
+      seals: { opening: url(opening), corner: url(corner), studio: url(studio), name: url(name) },
+    });
+  }
+
+  private token(): string | null {
+    return localStorage.getItem(TOKEN_KEY);
   }
 
   saveGridDefaults(grid: GridSettings): void {
@@ -49,7 +124,7 @@ export class AccountService {
   }
 
   private read<T extends object>(key: string, fallback: T): T {
-    if (!this.isBrowser) return fallback;
+    if (!this.inBrowser) return fallback;
     try {
       return { ...fallback, ...JSON.parse(localStorage.getItem(key) ?? '{}') };
     } catch {

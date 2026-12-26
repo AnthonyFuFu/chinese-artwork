@@ -20,6 +20,8 @@ const WORKSPACE_PAGES = [
   '/dictionary/radical?q=永',
   '/dictionary/poetry',
   '/dictionary/couplet',
+  '/dictionary/month-alias',
+  '/login',
   '/profile',
   '/settings',
 ];
@@ -147,6 +149,7 @@ for (const { name, width, height } of SCREENS) {
           const box = await edges(item);
           expect(box.left, '導覽項目被切掉').toBeGreaterThanOrEqual(sidebar.left);
           expect(box.right, '導覽項目被切掉').toBeLessThanOrEqual(sidebar.right);
+          expect(await item.evaluate((el) => el.getBoundingClientRect().bottom - el.closest('.sidebar-nav')!.getBoundingClientRect().bottom), '導覽項目下緣被切掉').toBeLessThanOrEqual(TOLERANCE);
         }
         if (width <= 768) expectClose((await edges(page.locator('.sidebar'))).center, content.center, '底部導覽列與內容的中心');
       });
@@ -186,6 +189,32 @@ for (const { name, width, height } of SCREENS) {
       });
     }
 
+    test('開啟落款後，工具列與設定都在畫面內，放大字級也不超出外框', async ({ page }) => {
+      await page.addInitScript(() => localStorage.setItem('gridDefaults', JSON.stringify({ signature: true, signatureLines: 2 })));
+      await page.goto('/dictionary/character?q=天地人&sign=天地');
+      await page.waitForLoadState('networkidle');
+      await page.locator('.main-content').getByRole('button', { name: '落款', exact: true }).first().click();
+      await expect(page.locator('.character-index').first()).toHaveText('落款 第 1 行 第 1 字');
+      await expectNoSideScroll(page, '.main-content');
+      const toolbar = await edges(page.locator('.toolbar'));
+      for (const part of ['.part', '.search']) {
+        const box = await edges(page.locator(`.toolbar ${part}`));
+        expect(box.left).toBeGreaterThanOrEqual(toolbar.left);
+        expect(box.right).toBeLessThanOrEqual(toolbar.right);
+      }
+      await enlargeText(page, 1.6);
+      expect(await overflowingText(page)).toEqual([]);
+
+      const bar = page.locator('.bar[aria-controls="paper-panel"]');
+      if (await bar.isVisible()) await bar.click();
+      await page.locator('.panel').getByRole('button', { name: '設定', exact: true }).click();
+      await enlargeText(page, 1.6);
+      expect(await overflowingText(page)).toEqual([]);
+      const last = page.getByRole('button', { name: '輸入落款的字' });
+      await last.scrollIntoViewIfNeeded();
+      expect((await edges(last)).bottom, '最後一項設定').toBeLessThanOrEqual(height);
+    });
+
     test('展開的選單、集字格與客服視窗都在畫面內', async ({ page }) => {
       await page.goto('/');
       const menu = page.locator('.menu-btn');
@@ -210,8 +239,9 @@ for (const { name, width, height } of SCREENS) {
       await page.getByRole('button', { name: '收合', exact: true }).click();
       await expect(bar).toBeVisible();
 
+      await page.evaluate(() => localStorage.setItem('token', 'test')); // 登入後的選單項目最多
       await page.goto('/dictionary/poetry');
-      await page.locator('.user-avatar').click();
+      await page.getByRole('button', { name: '帳號選單：王小明' }).click();
       await expectInsideScreen(page, '.user-menu');
       await page.locator('.menu-item.logout').click({ trial: true }); // 沒有被其他按鈕蓋住
       await page.locator('.user-avatar').click();
@@ -221,3 +251,40 @@ for (const { name, width, height } of SCREENS) {
     });
   });
 }
+
+for (const { name, width, height } of SCREENS) {
+  test(`登入後的個人資料與集字格上的印章：${name}`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    await page.addInitScript(() => localStorage.setItem('token', 'test'));
+    await page.goto('/profile');
+    await expect(page.locator('.seal-list')).toBeVisible();
+    await expectNoSideScroll(page, '.main-content');
+    await enlargeText(page, 1.6);
+    expect(await overflowingText(page)).toEqual([]);
+
+    await page.goto('/dictionary/character?q=天地人');
+    await expect(page.locator('app-paper .seal')).toHaveCount(2); // 還沒有落款，只有引首章與壓角章
+  });
+}
+
+test('等待後端時打開的設定，資料到齊後不會自己收起來', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  let respond = () => {};
+  const waiting = new Promise<void>((resolve) => (respond = resolve));
+  await page.route('**/api/dictionary/characters*', async (route) => {
+    await waiting;
+    await route.fallback();
+  });
+  await page.goto('/dictionary/character?q=天地人');
+  const options = page.locator('.controls').getByRole('button', { name: '設定', exact: true });
+  await expect(async () => {
+    await page.locator('.bar[aria-controls="paper-panel"]').click({ timeout: 1000 });
+    await expect(options).toBeVisible({ timeout: 1000 });
+  }).toPass();
+  await options.click();
+  await expect(options).toHaveAttribute('aria-expanded', 'true');
+  respond();
+  await page.waitForLoadState('networkidle');
+  await page.waitForTimeout(500);
+  await expect(options).toHaveAttribute('aria-expanded', 'true');
+});

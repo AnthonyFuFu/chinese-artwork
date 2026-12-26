@@ -1,9 +1,9 @@
-import { Component, DestroyRef, DOCUMENT, ElementRef, afterNextRender, computed, effect, inject, input, model, signal, viewChild } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import { Component, DestroyRef, DOCUMENT, ElementRef, afterNextRender, computed, effect, inject, input, model, output, signal, viewChild } from '@angular/core';
+import { Router, RouterLink } from '@angular/router';
 import { MatIconModule } from '@angular/material/icon';
-import { PAPER_OPTIONS } from '../../common/constant';
-import { FontSelection, GridSettings, PaperKind } from '../../common/models/item';
-import { PaperLayout } from '../../common/paper';
+import { PAPER_OPTIONS, SEALS } from '../../common/constant';
+import { FontSelection, GridSettings, MemberItem, PaperKind, SealKind } from '../../common/models/item';
+import { PaperLayout, hasSignature, placeSeals } from '../../common/paper';
 import { GridOptions } from '../grid-options/grid-options';
 import { Paper } from '../paper/paper';
 import { Segmented } from '../segmented/segmented';
@@ -28,18 +28,51 @@ const FIT_LIMITS = [0.3, 1.6] as const;
 export class PoemGrid {
   /** 各格要顯示的字形，索引即書寫順序 */
   readonly fonts = input<(FontSelection | null)[]>([]);
+  /** 落款選到的字形；沒有開啟落款時不顯示 */
+  readonly signature = input<(FontSelection | null)[]>([]);
   readonly layout = input.required<PaperLayout>();
   readonly settings = model.required<GridSettings>();
+
+  /** 登入中的帳號，用它的印章；沒有登入時為 null */
+  readonly member = input<MemberItem | null>(null);
+
+  /** 要輸入落款的文字 */
+  readonly signatureEdit = output();
 
   protected readonly paperOptions = PAPER_OPTIONS;
   protected readonly title = computed(() => PAPER_OPTIONS.find(({ value }) => value === this.settings().paper)!.label);
 
+  protected readonly router = inject(Router);
+
   readonly isOpen = signal(false);
   protected readonly showOptions = signal(false);
 
-  protected readonly filled = computed(() => this.fonts().filter((font) => font !== null));
+  protected readonly showsSignature = computed(() => hasSignature(this.settings()));
+  protected readonly filled = computed(() =>
+    [...this.fonts(), ...(this.showsSignature() ? this.signature() : [])].filter((font) => font !== null),
+  );
+  protected readonly capacity = computed(() => this.layout().cells.length + this.layout().signature.length);
   /** 放不下的字數 */
   readonly overflowCount = computed(() => Math.max(0, this.fonts().length - this.layout().cells.length));
+  protected readonly signatureOverflowCount = computed(() =>
+    this.showsSignature() ? Math.max(0, this.signature().length - this.layout().signature.length) : 0,
+  );
+
+  private readonly availableSeals = computed<SealKind[]>(() => {
+    const images = this.member()?.seals;
+    return images ? SEALS.map(({ kind }) => kind).filter((kind) => images[kind]) : [];
+  });
+  protected readonly seals = computed(() =>
+    placeSeals(this.settings(), this.layout(), this.availableSeals(), this.showsSignature() ? this.signature().length : 0),
+  );
+  /** 落款後面放不下的印章 */
+  protected readonly sealOverflow = computed(() => {
+    if (!this.showsSignature() || !this.settings().seals || this.signatureOverflowCount() > 0) return false;
+    const placed = this.seals().map(({ kind }) => kind);
+    return (['studio', 'name'] as const).some((kind) => this.availableSeals().includes(kind) && !placed.includes(kind));
+  });
+  /** 開著印章卻還沒有圖片時，提示去登入或上傳 */
+  protected readonly needsSeals = computed(() => this.settings().paper === 'grid' && this.settings().seals && this.availableSeals().length === 0);
 
   protected readonly panelWidth = signal(312);
   protected readonly isResizing = signal(false);
@@ -89,6 +122,11 @@ export class PoemGrid {
 
   protected closeOnNarrow(): void {
     if (this.isOpen() && !isWide()) this.close();
+  }
+
+  protected editSignature(): void {
+    this.closeOnNarrow();
+    this.signatureEdit.emit();
   }
 
   protected changePaper(paper: PaperKind): void {

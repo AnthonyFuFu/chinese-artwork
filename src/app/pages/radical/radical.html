@@ -93,7 +93,7 @@
     </div>
     @if (picked().length > 0) {
       <button type="button" class="tray-clear" (click)="clear()">清空</button>
-      <a class="tray-go" routerLink="/dictionary/character" [queryParams]="{ q: pickedText() }">
+      <a class="tray-go" routerLink="/dictionary/character" [queryParams]="{ q: pickedText() }" queryParamsHandling="merge">
         查 {{ picked().length }} 個字<span class="tray-go-more">的字形</span>
       </a>
     }

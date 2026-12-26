@@ -1,4 +1,4 @@
-import { GridSettings } from './models/item';
+import { GridSettings, SealKind } from './models/item';
 
 /**
  * 紙張的版面：只算位置，不管怎麼畫。座標單位與螢幕無關，畫面依需要整張縮放。
@@ -24,14 +24,23 @@ export interface PaperSheet extends Rect {
   flakes: string;
 }
 
+/** 一方印章的外框；圖片依比例縮放，置中放在框裡 */
+export interface SealPlace extends Rect {
+  kind: SealKind;
+}
+
 export interface PaperLayout {
   width: number;
   height: number;
   sheets: PaperSheet[];
   cells: PaperCell[];
-  /** 落款用的空白格 */
+  /** 落款的小字，順序即書寫順序；沒有開啟落款時為空陣列 */
+  signature: PaperCell[];
+  /** 落款每一行的範圍，寬度為 0、位於中心 */
+  signatureLines: Rect[];
+  /** 還沒有開啟落款時，留給落款的空白格 */
   blanks: Rect[];
-  /** 無框時，每一列字的中心虛線 */
+  /** 無框的字與落款，每一行的中心虛線 */
   centerLines: Rect[];
 }
 
@@ -49,8 +58,26 @@ const MARGIN = CELL / 2;
 
 const GAP = 24;
 
+/** 落款一個字的大小；與正文、行與行之間以半個小字錯開 */
+const SMALL = 24;
+
+/** 落款兩行中心的距離，只比一個字寬一點 */
+const LINE_PITCH = 26;
+
+/** 印章的寬度；紙邊到格線是 12，蓋在格線上才不會超出紙張 */
+const SEAL = 22;
+
+/** 引首章與壓角章常是長方形，最高到寬度的 1.5 倍 */
+const TALL_SEAL = SEAL * 1.5;
+
+/** 落款最後一個字到印章的距離 */
+const SEAL_MARGIN = 5;
+
 /** 紙張名稱所佔的高度 */
 const CAPTION = 22;
+
+/** 春聯沒有落款 */
+export const hasSignature = ({ paper, signature }: GridSettings) => paper === 'grid' && signature;
 
 export function paperLayout(settings: GridSettings): PaperLayout {
   if (settings.paper === 'grid') return gridLayout(settings);
@@ -65,7 +92,8 @@ export function paperLayout(settings: GridSettings): PaperLayout {
 }
 
 /** 直書由右至左，最左一列的下方可留白 */
-function gridLayout({ columns, rows, emptyRows, ratio, guide, centerLine }: GridSettings): PaperLayout {
+function gridLayout(settings: GridSettings): PaperLayout {
+  const { columns, rows, emptyRows, ratio, guide, centerLine } = settings;
   const cellHeight = CELL * ratio;
   const width = columns * CELL + BORDER * 2;
   const height = rows * cellHeight + BORDER * 2;
@@ -74,6 +102,8 @@ function gridLayout({ columns, rows, emptyRows, ratio, guide, centerLine }: Grid
     height,
     sheets: [{ x: 0, y: 0, width, height, caption: '', flakes: '' }],
     cells: [],
+    signature: [],
+    signatureLines: [],
     blanks: [],
     centerLines: [],
   };
@@ -88,11 +118,68 @@ function gridLayout({ columns, rows, emptyRows, ratio, guide, centerLine }: Grid
       if (centerLine && filled > 0) {
         layout.centerLines.push({ x: x + CELL / 2, y: BORDER, width: 0, height: cellHeight * filled });
       }
-    } else if (filled < rows) {
+    } else if (filled < rows && !settings.signature) {
       layout.blanks.push({ x, y: BORDER + cellHeight * filled, width: CELL, height: cellHeight * (rows - filled) });
     }
   }
+  if (settings.signature) {
+    addSignature(layout, settings, { x: BORDER, y: height - BORDER - cellHeight * emptyRows, width: CELL, height: cellHeight * emptyRows });
+  }
   return layout;
+}
+
+/** 落款寫在空白行裡，由右至左；第二行的開頭比第一行低半個字 */
+function addSignature(layout: PaperLayout, settings: GridSettings, area: Rect): void {
+  const { signatureLines: lines, signatureCenterLine } = settings;
+  for (let line = 0; line < lines; line++) {
+    const center = area.x + area.width / 2 + LINE_PITCH * ((lines - 1) / 2 - line);
+    const top = (SMALL / 2) * (line + 1);
+    const count = Math.max(0, Math.floor((area.height - top) / SMALL));
+    layout.signatureLines.push({ x: center, y: area.y + top, width: 0, height: area.height - top });
+    for (let i = 0; i < count; i++) {
+      const label = lines === 1 ? `落款 第 ${i + 1} 字` : `落款 第 ${line + 1} 行 第 ${i + 1} 字`;
+      layout.signature.push({ x: center - SMALL / 2, y: area.y + top + SMALL * i, width: SMALL, height: SMALL, label });
+    }
+    if (signatureCenterLine && count > 0) {
+      layout.centerLines.push({ x: center, y: area.y + top, width: 0, height: SMALL * count });
+    }
+  }
+}
+
+/**
+ * 印章的位置。引首章蓋在最右邊格線上、第 1 與第 2 格的交界，壓角章在倒數第 2 與第 3 格的交界；
+ * 落款章與姓名章依序接在落款的字後面，相隔半方印章，這一行放不下就換到下一行。
+ * available 為有圖片的印章，signed 為落款的字數；放不下的印章不會出現在結果裡。
+ */
+export function placeSeals(settings: GridSettings, layout: PaperLayout, available: SealKind[], signed: number): SealPlace[] {
+  if (settings.paper !== 'grid' || !settings.seals) return [];
+  const places: SealPlace[] = [];
+  const cellHeight = CELL * settings.ratio;
+  const onEdge = (kind: SealKind, row: number) => {
+    if (!available.includes(kind) || row < 1 || row >= settings.rows) return;
+    const center = BORDER + cellHeight * row;
+    if (places.some(({ y, height }) => y + height / 2 === center)) return; // 只有三行時，兩方章會在同一點
+    places.push({ kind, x: layout.width - BORDER - SEAL / 2, y: center - TALL_SEAL / 2, width: SEAL, height: TALL_SEAL });
+  };
+  onEdge('opening', 1);
+  onEdge('corner', settings.rows - 2);
+
+  const lines = layout.signatureLines;
+  if (lines.length === 0 || signed > layout.signature.length) return places;
+  const last = layout.signature[signed - 1];
+  let line = last ? lines.findIndex(({ x }) => x === last.x + SMALL / 2) : 0;
+  let y = last ? last.y + SMALL + SEAL_MARGIN : lines[0].y;
+  for (const kind of ['studio', 'name'] as const) {
+    if (!available.includes(kind)) continue;
+    if (y + SEAL > lines[line].y + lines[line].height) {
+      const next = lines[++line];
+      if (!next || next.height < SEAL) break;
+      y = next.y;
+    }
+    places.push({ kind, x: lines[line].x - SEAL / 2, y, width: SEAL, height: SEAL });
+    y += SEAL * 1.5;
+  }
+  return places;
 }
 
 /** 並排的直幅，第一幅在最右邊 */
@@ -153,6 +240,8 @@ function coupletLayout(width: number, height: number, strips: Strip[]): PaperLay
     height,
     sheets: strips.map(({ sheet }, i) => ({ ...sheet, flakes: goldFlakes(sheet, i + 1) })),
     cells: strips.flatMap(({ cells }) => cells),
+    signature: [],
+    signatureLines: [],
     blanks: [],
     centerLines: [],
   };

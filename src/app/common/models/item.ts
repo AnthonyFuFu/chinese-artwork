@@ -64,11 +64,19 @@ export interface CardItem {
   linkText?: string;
 }
 
+/** 印章蓋的位置：引首章、壓角章、落款章（齋號、字號）、姓名章 */
+export type SealKind = 'opening' | 'corner' | 'studio' | 'name';
+
+/** 登入中的帳號；會員與藝術家共用，圖片都是完整網址，沒有時為空字串 */
 export interface MemberItem {
-    displayName: string;
-    fullName: string;
+    kind: 'member' | 'artist';
+    account: string;
+    name: string;
     email: string;
+    /** 藝術家的貢獻以姓名統計，不能自行改名 */
+    canRename: boolean;
     avatarUrl: string;
+    seals: Record<SealKind, string>;
 }
 
 export interface BannerItem {
@@ -160,6 +168,15 @@ export interface CoupletItem {
   note: string | null;
 }
 
+/** 指同一段時間的雅稱 */
+export interface AliasGroup {
+  /** 農曆月份（一月），或季節、其他 */
+  period: string;
+  /** 所指的時間：一月、一月節氣、一月初一、春季 */
+  title: string;
+  names: { name: string; note: string | null }[];
+}
+
 export interface RadicalItem {
   radical: string;
   /** 作偏旁時的變形，例如 水 → 氵；沒有則為空字串 */
@@ -177,6 +194,9 @@ export type GuideStyle = 'cross' | 'nine' | 'none';
 export type PaperKind = 'grid' | 'couplet';
 
 /** 春聯樣式：三聯式、二聯式（七言）、四字 */
+/** 正在編輯紙上的哪一部分 */
+export type WritingPart = 'body' | 'signature';
+
 export type CoupletKind = 'triple' | 'pair' | 'four';
 
 /** 集字格與春聯的設定 */
@@ -191,6 +211,15 @@ export interface GridSettings {
   centerLine: boolean;
   /** 格子高度相對於寬度的倍數 */
   ratio: number;
+
+  /** 在空白行寫落款的小字 */
+  signature: boolean;
+  /** 落款的行數 */
+  signatureLines: 1 | 2;
+  /** 落款沒有格子，只能選擇是否畫中心虛線 */
+  signatureCenterLine: boolean;
+  /** 蓋上登入帳號的印章 */
+  seals: boolean;
 
   couplet: CoupletKind;
   /** 橫批字數 */

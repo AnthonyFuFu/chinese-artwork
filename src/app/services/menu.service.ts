@@ -44,6 +44,12 @@ export class MenuService {
       link: '/dictionary/couplet', 
       description: '找一副春聯，帶進春聯紙'
     },
+    { 
+      icon: 'calendar_month', 
+      label: '雅稱', 
+      link: '/dictionary/month-alias', 
+      description: '月份、節氣與節日的別稱'
+    },
     // { 
     //   icon: 'book', 
     //   label: '辭典', 

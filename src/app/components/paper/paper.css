@@ -28,8 +28,9 @@ svg {
   stroke-dasharray: 5 4;
 }
 
-/* 字帖的白底以相乘融入紙張 */
-.glyph {
+/* 字帖與印章的白底以相乘融入紙張 */
+.glyph,
+.seal {
   mix-blend-mode: multiply;
   animation: ink-in 0.45s var(--ease-out);
 }

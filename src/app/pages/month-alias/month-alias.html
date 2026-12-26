@@ -1,0 +1,49 @@
+<div class="ui-page">
+  <header class="ws-head">
+    <div>
+      <h1 class="ws-title">月份雅稱</h1>
+      <p class="ws-desc">農曆月份、節氣與節日的別稱，適合寫在落款；{{ toSignature() ? '點一個就接在落款的文字後面。' : '點一個就帶到字典挑字形。' }}</p>
+    </div>
+  </header>
+
+  <div class="toolbar glass">
+    <label class="lookup">
+      <mat-icon aria-hidden="true">search</mat-icon>
+      <input type="search" placeholder="查雅稱，例如「中秋」" aria-label="查月份雅稱"
+             [ngModel]="find()" (ngModelChange)="search($event)">
+    </label>
+    <nav class="chips" aria-label="月份">
+      @for (item of periods(); track item) {
+        <a class="chip" routerLink="." [queryParams]="{ period: item, alias: null }" queryParamsHandling="merge"
+           [class.active]="period() === item" [attr.aria-current]="period() === item ? 'true' : null">{{ item }}</a>
+      }
+    </nav>
+  </div>
+
+  <app-load-state [data]="data"></app-load-state>
+
+  @if (count() > 0) {
+    <p class="count" role="status">{{ count() }} 個雅稱</p>
+    <div class="groups">
+      @for (group of results(); track group.title) {
+        <section class="group">
+          <h2 class="group-title">{{ group.title }}</h2>
+          <ul class="names">
+            @for (item of group.names; track item.name) {
+              <li>
+                <a class="name" routerLink="/dictionary/character" [queryParams]="textFor(item.name)" queryParamsHandling="merge"
+                   [title]="'把「' + item.name + '」帶到' + (toSignature() ? '落款' : '字典')">{{ item.name }}
+                  @if (item.note) {
+                    <small>{{ item.note }}</small>
+                  }
+                </a>
+              </li>
+            }
+          </ul>
+        </section>
+      }
+    </div>
+  } @else if (!data.loading() && !data.failed()) {
+    <p class="missed" role="status">沒有符合的雅稱，換個字或月份試試。</p>
+  }
+</div>

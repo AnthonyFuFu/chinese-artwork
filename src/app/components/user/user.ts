@@ -14,7 +14,8 @@ export class User {
   @Input() isCollapsed: boolean = false;
 
   private readonly router = inject(Router);
-  readonly member = inject(AccountService).member;
+  private readonly account = inject(AccountService);
+  readonly member = this.account.member;
   isUserMenuOpen: boolean = false;
 
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
@@ -33,6 +34,11 @@ export class User {
     this.isUserMenuOpen = !this.isUserMenuOpen;
   }
 
+  login(): void {
+    this.router.navigate([`/${ROUTE_URL.LOGIN}`], { queryParams: { back: this.router.url } });
+    this.isUserMenuOpen = false;
+  }
+
   editProfile(): void {
     this.router.navigate([`/${ROUTE_URL.PROFILE}`]);
     this.isUserMenuOpen = false;
@@ -44,9 +50,7 @@ export class User {
   }
 
   logout(): void {
-    // 實現登出邏輯，例如呼叫認證服務
-    console.log('logged out');
+    this.account.logout();
     this.isUserMenuOpen = false;
-    this.router.navigate(['/login']);
   }
 }

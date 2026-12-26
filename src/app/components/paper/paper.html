@@ -25,12 +25,14 @@
     <line class="center-line" [attr.x1]="line.x" [attr.x2]="line.x" [attr.y1]="line.y" [attr.y2]="line.y + line.height"/>
   }
 
+  @for (seal of seals(); track seal.kind) {
+    <image class="seal" [attr.href]="sealImages()?.[seal.kind]" [attr.x]="seal.x" [attr.y]="seal.y" [attr.width]="seal.width" [attr.height]="seal.height"/>
+  }
+
   <!-- 字寫在最上層 -->
-  @for (cell of layout().cells; track $index) {
-    @if (fonts()[$index]; as font) {
-      <image class="glyph" [attr.href]="font.imageUrl" [attr.aria-label]="font.character + ' ' + font.fontName"
-             [attr.x]="cell.x + cell.width * 0.05" [attr.y]="cell.y + cell.height * 0.05"
-             [attr.width]="cell.width * 0.9" [attr.height]="cell.height * 0.9"/>
-    }
+  @for (glyph of glyphs(); track glyph.cell.label) {
+    <image class="glyph" [attr.href]="glyph.font.imageUrl" [attr.aria-label]="glyph.font.character + ' ' + glyph.font.fontName"
+           [attr.x]="glyph.cell.x + glyph.cell.width * 0.05" [attr.y]="glyph.cell.y + glyph.cell.height * 0.05"
+           [attr.width]="glyph.cell.width * 0.9" [attr.height]="glyph.cell.height * 0.9"/>
   }
 </svg>

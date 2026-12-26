@@ -138,7 +138,7 @@
 
   .nav-item {
     min-height: 44px;
-    padding: 0 clamp(8px, 5vw - 8px, 18px); /* 320px 寬的手機也放得下四個 */
+    padding: 0 clamp(8px, 5vw - 12px, 18px);
     border-radius: var(--radius-pill);
   }
 
@@ -151,8 +151,12 @@
   }
 }
 
-/* 最窄的手機放不下色調按鈕；帳號選單裡的「帳號設定」也能更換 */
-@media (max-width: 360px) {
+/* 小手機放不下色調按鈕；帳號選單裡的「帳號設定」也能更換 */
+@media (max-width: 400px) {
+  .nav-item {
+    padding: 0 calc(10vw - 27px); /* 320px 寬也放得下五個 */
+  }
+
   .sidebar-tools {
     display: none;
   }
@@ -169,8 +173,13 @@
     padding-bottom: 8px;
   }
 
+  .sidebar-nav {
+    gap: 2px;
+  }
+
   .nav-item {
-    min-height: 40px;
+    min-height: 34px;
+    padding: 4px;
   }
 
   .sidebar-tools {

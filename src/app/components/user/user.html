@@ -1,27 +1,40 @@
 <div class="user-container">
+  @let me = member();
   <button type="button" class="user-avatar" (click)="toggleUserMenu()" [attr.aria-expanded]="isUserMenuOpen"
-          [attr.aria-label]="'帳號選單：' + member().displayName">
-    <app-avatar [member]="member()"></app-avatar>
+          [attr.aria-label]="me ? '帳號選單：' + me.name : '帳號選單：尚未登入'">
+    @if (me) {
+      <app-avatar [member]="me"></app-avatar>
+    } @else {
+      <i class="material-icons guest" aria-hidden="true">person</i>
+    }
     @if (!isCollapsed) {
-      <span class="user-name">{{ member().displayName }}</span>
+      <span class="user-name">{{ me ? me.name : '登入' }}</span>
     }
   </button>
 
   @if (isUserMenuOpen) {
     <div class="user-menu">
       <div class="user-info">
-        <span class="full-name">{{ member().fullName || member().displayName }}</span>
-        <span class="email">{{ member().email }}</span>
+        <span class="full-name">{{ me ? me.name : '尚未登入' }}</span>
+        <span class="email">{{ me ? me.email : '登入後可以使用自己的印章' }}</span>
       </div>
-      <button type="button" class="menu-item" (click)="editProfile()">
-        <i class="material-icons" aria-hidden="true">edit</i>編輯個人資料
-      </button>
+      @if (me) {
+        <button type="button" class="menu-item" (click)="editProfile()">
+          <i class="material-icons" aria-hidden="true">edit</i>個人資料與印章
+        </button>
+      } @else {
+        <button type="button" class="menu-item login" (click)="login()">
+          <i class="material-icons" aria-hidden="true">login</i>登入
+        </button>
+      }
       <button type="button" class="menu-item" (click)="settings()">
-        <i class="material-icons" aria-hidden="true">settings</i>帳號設定
+        <i class="material-icons" aria-hidden="true">settings</i>設定
       </button>
-      <button type="button" class="menu-item logout" (click)="logout()">
-        <i class="material-icons" aria-hidden="true">exit_to_app</i>登出
-      </button>
+      @if (me) {
+        <button type="button" class="menu-item logout" (click)="logout()">
+          <i class="material-icons" aria-hidden="true">exit_to_app</i>登出
+        </button>
+      }
     </div>
   }
 </div>

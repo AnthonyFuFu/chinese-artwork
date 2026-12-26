@@ -1,6 +1,7 @@
 import { Component, computed, model } from '@angular/core';
-import { BANNER_OPTIONS, COUPLET_OPTIONS, GRID_LIMITS, GUIDE_OPTIONS, RATIO_OPTIONS } from '../../common/constant';
+import { BANNER_OPTIONS, COUPLET_OPTIONS, GRID_LIMITS, GUIDE_OPTIONS, RATIO_OPTIONS, SIGNATURE_LINE_OPTIONS } from '../../common/constant';
 import { GridSettings } from '../../common/models/item';
+import { DEFAULT_GRID } from '../../services/account.service';
 import { Segmented } from '../segmented/segmented';
 import { Stepper } from '../stepper/stepper';
 
@@ -18,6 +19,7 @@ export class GridOptions {
   protected readonly ratioOptions = RATIO_OPTIONS;
   protected readonly coupletOptions = COUPLET_OPTIONS;
   protected readonly bannerOptions = BANNER_OPTIONS;
+  protected readonly signatureLineOptions = SIGNATURE_LINE_OPTIONS;
   protected readonly limits = GRID_LIMITS;
   protected readonly sizes = computed(() => {
     const { rows } = this.settings();
@@ -30,6 +32,12 @@ export class GridOptions {
 
   protected setSize(key: 'columns' | 'rows' | 'emptyRows', value: number): void {
     this.update({ [key]: value });
+  }
+
+  /** 落款寫在空白行；還沒有留空白時先留幾行 */
+  protected toggleSignature(): void {
+    const { signature, emptyRows } = this.settings();
+    this.update({ signature: !signature, emptyRows: signature ? emptyRows : emptyRows || DEFAULT_GRID.emptyRows });
   }
 
   update(change: Partial<GridSettings>): void {

@@ -1,4 +1,4 @@
-import { CoupletKind, GridSettings, GuideStyle, PaperKind } from './models/item';
+import { CoupletKind, GridSettings, GuideStyle, PaperKind, SealKind, WritingPart } from './models/item';
 
 /** 導覽時帶入 info，表示保留目前捲動位置（例如切換篩選條件） */
 export const KEEP_SCROLL = 'keep-scroll';
@@ -31,6 +31,24 @@ export const COUPLET_OPTIONS: { value: CoupletKind; label: string }[] = [
 export const BANNER_OPTIONS: { value: GridSettings['banner']; label: string }[] = [
   { value: 4, label: '4 字' },
   { value: 7, label: '7 字' },
+];
+
+export const SIGNATURE_LINE_OPTIONS: { value: GridSettings['signatureLines']; label: string }[] = [
+  { value: 1, label: '一行' },
+  { value: 2, label: '二行' },
+];
+
+/** 四種印章；順序即個人資料頁的順序 */
+export const SEALS: { kind: SealKind; label: string; hint: string }[] = [
+  { kind: 'opening', label: '引首章', hint: '第 1、2 格之間的右側' },
+  { kind: 'corner', label: '壓角章', hint: '倒數第 2、3 格之間的右側' },
+  { kind: 'studio', label: '落款章', hint: '齋號或字號，在落款的最後' },
+  { kind: 'name', label: '姓名章', hint: '在落款章的下方' },
+];
+
+export const PART_OPTIONS: { value: WritingPart; label: string }[] = [
+  { value: 'body', label: '正文' },
+  { value: 'signature', label: '落款' },
 ];
 
 /** 各項數量的範圍；空白行另外不可超過行數 */

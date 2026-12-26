@@ -1,5 +1,8 @@
 <div class="toolbar glass">
-  <app-search class="search"></app-search>
+  @if (hasSignature()) {
+    <app-segmented class="part" label="要寫的部分" [options]="partOptions" [(value)]="part"></app-segmented>
+  }
+  <app-search class="search" [param]="part() === 'signature' ? 'sign' : 'q'"></app-search>
   <!-- 字體分類篩選區 -->
   <div class="font-filter" role="group" aria-label="字體分類">
     @for (style of scriptStyles(); track style) {

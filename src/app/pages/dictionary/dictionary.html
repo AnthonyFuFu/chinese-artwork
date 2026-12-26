@@ -9,10 +9,10 @@
     }
   </header>
 
-  <app-character-search [(selected)]="categories"></app-character-search>
+  <app-character-search [(selected)]="categories" [hasSignature]="hasSignature()" [part]="part()" (partChange)="editPart($event)"></app-character-search>
 
-  @if (characters().length > 0 && (data.loading() || data.failed())) {
-    <app-load-state [data]="data"></app-load-state>
+  @if (characters().length > 0 && (data().loading() || data().failed())) {
+    <app-load-state [data]="data()"></app-load-state>
   } @else if (characters().length > 0) {
     <app-character-row
       [characters]="rows()"
@@ -20,20 +20,26 @@
       [positions]="positions()"
       [emptyText]="categories().length > 0 ? '沒有符合書體篩選的字形' : '字典還沒有收錄這個字'"
       (fontSelected)="onFontSelected($event)"></app-character-row>
+  } @else if (part() === 'signature') {
+    <div class="empty">
+      <p class="empty-title">{{ query() ? '「' + query() + '」裡沒有可查詢的漢字' : '落款要寫什麼？' }}</p>
+      <p class="empty-desc">在上方輸入日期、姓名等小字，會寫在集字格的空白行</p>
+      <a class="ui-link" routerLink="/dictionary/month-alias" queryParamsHandling="merge">找月份與節日的雅稱<mat-icon>arrow_forward</mat-icon></a>
+    </div>
   } @else {
     <div class="empty">
       <p class="empty-title">{{ query() ? '「' + query() + '」裡沒有可查詢的漢字' : '想寫哪些字？' }}</p>
       <p class="empty-desc">在上方輸入一句話，或從這些例子開始</p>
       <div class="examples">
         @for (example of examples; track example) {
-          <a class="example" routerLink="." [queryParams]="{ q: example }">{{ example }}</a>
+          <a class="example" routerLink="." [queryParams]="{ q: example }" queryParamsHandling="merge">{{ example }}</a>
         }
       </div>
-      <a class="ui-link" routerLink="/dictionary/radical">不會打的字，從部首找<mat-icon>arrow_forward</mat-icon></a>
-      <a class="ui-link" routerLink="/dictionary/couplet">想寫春聯，從現成的選<mat-icon>arrow_forward</mat-icon></a>
+      <a class="ui-link" routerLink="/dictionary/radical" queryParamsHandling="merge">不會打的字，從部首找<mat-icon>arrow_forward</mat-icon></a>
+      <a class="ui-link" routerLink="/dictionary/couplet" queryParamsHandling="merge">想寫春聯，從現成的選<mat-icon>arrow_forward</mat-icon></a>
     </div>
   }
 
-  <app-poem-grid [fonts]="selections()" [layout]="layout()" [settings]="gridSettings()"
-                 (settingsChange)="adjustGrid($event)"></app-poem-grid>
+  <app-poem-grid [fonts]="bodySelections()" [signature]="signatureSelections()" [layout]="layout()" [settings]="gridSettings()" [member]="member()"
+                 (settingsChange)="adjustGrid($event)" (signatureEdit)="editPart('signature')"></app-poem-grid>
 </div>

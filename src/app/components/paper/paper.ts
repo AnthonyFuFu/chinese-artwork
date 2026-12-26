@@ -1,6 +1,6 @@
 import { Component, computed, input } from '@angular/core';
-import { FontSelection, GuideStyle } from '../../common/models/item';
-import { PaperCell, PaperLayout } from '../../common/paper';
+import { FontSelection, GuideStyle, SealKind } from '../../common/models/item';
+import { PaperCell, PaperLayout, SealPlace } from '../../common/paper';
 
 /** 把版面畫成一張 SVG，寬度由外層決定 */
 @Component({
@@ -12,12 +12,23 @@ export class Paper {
   readonly layout = input.required<PaperLayout>();
   /** 索引即書寫順序，與 layout.cells 對應 */
   readonly fonts = input.required<(FontSelection | null)[]>();
+  readonly signature = input<(FontSelection | null)[]>([]);
+  /** 要蓋的印章與圖片 */
+  readonly seals = input<SealPlace[]>([]);
+  readonly sealImages = input<Record<SealKind, string> | null>(null);
   readonly guide = input.required<GuideStyle>();
   readonly isCouplet = input.required<boolean>();
 
   protected readonly label = computed(() => {
-    const filled = this.fonts().slice(0, this.layout().cells.length).filter(Boolean).length;
-    return `${this.isCouplet() ? '春聯' : '集字格'}，已填 ${filled} 個字`;
+    return `${this.isCouplet() ? '春聯' : '集字格'}，已填 ${this.glyphs().length} 個字`;
+  });
+
+  /** 選好字形、也放得下的字，包含落款 */
+  protected readonly glyphs = computed(() => {
+    const { cells, signature } = this.layout();
+    const place = (cells: PaperCell[], fonts: (FontSelection | null)[]) =>
+      cells.flatMap((cell, i) => (fonts[i] ? [{ cell, font: fonts[i] }] : []));
+    return [...place(cells, this.fonts()), ...place(signature, this.signature())];
   });
 
   /** 十字格一條、九宮格兩條，橫直相同 */

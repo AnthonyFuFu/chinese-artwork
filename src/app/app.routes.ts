@@ -59,6 +59,10 @@ export const routes: Routes = [
 		        loadChildren: () => import('./pages/dictionary/dictionary.routes').then(m => m.DICTIONARY_ROUTES), // 懶加載 Dictionary 模塊
 	        },
 	        {
+		        path: ROUTE_URL.LOGIN,
+		        loadComponent: () => import('./pages/login/login').then(c => c.Login)
+	        },
+	        {
 		        path: ROUTE_URL.PROFILE,
 		        loadComponent: () => import('./pages/profile/profile').then(c => c.Profile)
 	        },

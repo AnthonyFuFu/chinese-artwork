@@ -1,7 +1,7 @@
 <div class="ui-page">
   <header class="ws-head">
     <div>
-      <h1 class="ws-title">帳號設定</h1>
+      <h1 class="ws-title">設定</h1>
       <p class="ws-desc">變更會立即套用，並記在這個瀏覽器。</p>
     </div>
   </header>
@@ -44,14 +44,18 @@
 
     <section class="block" aria-labelledby="profile-title">
       <h2 class="block-title" id="profile-title">個人資料</h2>
-      <a class="profile" routerLink="/profile">
-        <app-avatar [member]="member()"></app-avatar>
-        <span class="profile-text">
-          <strong>{{ member().displayName }}</strong>
-          <span>{{ member().email }}</span>
-        </span>
-        <span class="ui-link">編輯<mat-icon>arrow_forward</mat-icon></span>
-      </a>
+      @if (member(); as me) {
+        <a class="profile" routerLink="/profile">
+          <app-avatar [member]="me"></app-avatar>
+          <span class="profile-text">
+            <strong>{{ me.name }}</strong>
+            <span>{{ me.email }}</span>
+          </span>
+          <span class="ui-link">編輯<mat-icon>arrow_forward</mat-icon></span>
+        </a>
+      } @else {
+        <a class="ui-link" routerLink="/login" [queryParams]="{ back: '/settings' }">登入後使用自己的頭像與印章<mat-icon>arrow_forward</mat-icon></a>
+      }
     </section>
   </div>
 </div>

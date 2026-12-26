@@ -8,7 +8,7 @@ import { MemberItem } from '../../common/models/item';
     @if (member().avatarUrl) {
       <img [src]="member().avatarUrl" alt="" />
     } @else {
-      <span aria-hidden="true">{{ member().displayName.charAt(0) }}</span>
+      <span aria-hidden="true">{{ member().name.charAt(0) }}</span>
     }
   `,
   styles: `
@@ -36,5 +36,5 @@ import { MemberItem } from '../../common/models/item';
   `,
 })
 export class Avatar {
-  readonly member = input.required<Pick<MemberItem, 'avatarUrl' | 'displayName'>>();
+  readonly member = input.required<Pick<MemberItem, 'avatarUrl' | 'name'>>();
 }

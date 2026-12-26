@@ -64,4 +64,22 @@ describe('PoemGrid', () => {
     await press('展開集字格');
     expect(page().querySelector('.bar')).toBeNull();
   });
+
+  it('should offer signature options and make room for it', async () => {
+    await apply({ ...DEFAULT_GRID, emptyRows: 0 });
+    await press('設定');
+    const toggle = Array.from(page().querySelectorAll('label')).find((label) => label.textContent!.trim() === '落款')!.querySelector('input')!;
+    toggle.click();
+    await fixture.whenStable();
+    await apply(settings);
+    expect(settings).toMatchObject({ signature: true, emptyRows: DEFAULT_GRID.emptyRows });
+    expect(page().querySelectorAll('.center-line').length).toBe(1);
+
+    await press('二行');
+    expect(page().querySelectorAll('.center-line').length).toBe(2);
+    await press('一行');
+    fixture.componentRef.setInput('signature', Array(12).fill(null));
+    await fixture.whenStable();
+    expect(page().querySelector('.overflow-hint')!.textContent).toContain('落款還有 3 個字放不下');
+  });
 });

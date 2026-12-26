@@ -23,6 +23,26 @@
     <app-segmented label="寬高比" [options]="ratioOptions" [value]="settings().ratio"
                    (valueChange)="update({ ratio: $event })"></app-segmented>
   </div>
+  <label class="row switch">
+    <span>落款</span>
+    <input type="checkbox" role="switch" [checked]="settings().signature" (change)="toggleSignature()">
+  </label>
+  @if (settings().signature) {
+    <div class="row">
+      <span>落款行數</span>
+      <app-segmented label="落款行數" [options]="signatureLineOptions" [value]="settings().signatureLines"
+                     (valueChange)="update({ signatureLines: $event })"></app-segmented>
+    </div>
+    <label class="row switch">
+      <span>落款虛線</span>
+      <input type="checkbox" role="switch" aria-label="落款的中心虛線" [checked]="settings().signatureCenterLine"
+             (change)="update({ signatureCenterLine: !settings().signatureCenterLine })">
+    </label>
+  }
+  <label class="row switch">
+    <span>印章</span>
+    <input type="checkbox" role="switch" [checked]="settings().seals" (change)="update({ seals: !settings().seals })">
+  </label>
 } @else {
   <div class="row">
     <span>樣式</span>
