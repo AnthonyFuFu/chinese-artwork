@@ -159,6 +159,16 @@ for (const { name, width, height } of SCREENS) {
       });
     }
 
+    test('每個字一開始就完整看到 3 個字形，沒有空白', async ({ page }) => {
+      await page.goto('/dictionary/character?q=天地人');
+      const row = page.locator('.character-row').first();
+      const tiles = row.locator('.font-item');
+      await expect(tiles).toHaveCount(3);
+      const carousel = await edges(row.locator('.carousel-wrap'));
+      const third = await edges(tiles.nth(2));
+      expect(third.right, '第 3 個字形超出畫面').toBeLessThanOrEqual(carousel.right);
+    });
+
     test('收合的集字格不擋住字形，也不超出畫面', async ({ page }) => {
       await page.goto('/dictionary/character?q=天地人');
       await page.waitForLoadState('networkidle');

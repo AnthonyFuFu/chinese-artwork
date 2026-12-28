@@ -16,9 +16,9 @@
         } @else {
         <!-- 整首詩可能有幾百列，捲到才建立輪播 -->
         @defer (on viewport) {
-          <owl-carousel-o [options]="carouselOptions">
+          <owl-carousel-o [options]="carouselOptions()">
             @for (font of charData.fonts; track font.fontName) {
-              <ng-template carouselSlide [width]="tileWidth">
+              <ng-template carouselSlide [width]="tileWidth()">
                 <div class="font-item"
                      role="button"
                      tabindex="0"
@@ -44,7 +44,7 @@
             }
           </owl-carousel-o>
         } @placeholder {
-          <div class="carousel-placeholder" aria-hidden="true"></div>
+          <div class="carousel-placeholder" [style.min-height.px]="tileWidth() + 33" aria-hidden="true"></div>
         }
         }
       </div>

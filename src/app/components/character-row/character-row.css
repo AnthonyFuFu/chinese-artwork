@@ -53,11 +53,6 @@
   min-width: 0;
 }
 
-/* 與字形卡片同高，建立輪播時列高不跳動 */
-.carousel-placeholder {
-  min-height: 149px;
-}
-
 /* 左右淡出遮罩，提示可水平滑動 */
 .carousel-wrap::after {
   content: "";
@@ -245,5 +240,10 @@ body[data-theme="dark"] .font-sample {
   .character-meta {
     align-items: flex-start;
     text-align: left;
+  }
+
+  /* 只蓋住露出一角的下一張，不蓋到第三張 */
+  .carousel-wrap::after {
+    width: 20px;
   }
 }
