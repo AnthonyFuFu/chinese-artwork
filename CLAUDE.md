@@ -2,6 +2,28 @@
 
 書畫網站前台：書法字典、集字格、春聯、藝術家與訊息。Angular 21（standalone、Signals）、SSR 預渲染，部署在 GitHub Pages。功能見 `README.md`，後端是 `ChineseArtwork` 專案。
 
+## 開發憲法
+
+- 版型決定位置，頁面組合內容，元件負責呈現，服務負責資料，`common/` 負責計算。一個檔案只做其中一件事。
+- 預設預渲染（SSG）；只有內容取決於網址參數或登入者時，才改在瀏覽器產生（CSR）。
+- 每個會讀取資料的畫面都要處理四種狀態：載入中、沒有資料、失敗、成功。四種都要實際看過。
+- 規範互相衝突時的順序：安全與資料正確、使用者能不能用（含無障礙）、效能、寫法一致。
+- 先用最簡單的做法。同樣的東西出現第二次才抽共用，真的有多種做法才用設計模式。
+- 新寫的程式必須符合規範。各份規範最後的「尚未達到」是舊程式的落差：改到那裡時提出來，由使用者決定要不要一起改；補好後刪掉那一行。
+
+各主題的規範，改到相關檔案時會自動載入；設計新功能前，先讀相關的幾份：
+
+- `.claude/rules/architecture.md`：系統設計：分層與資料流
+- `.claude/rules/components.md`：元件化與版型分離
+- `.claude/rules/rendering.md`：SPA 與 SSR、SSG、CSR
+- `.claude/rules/performance.md`：程式碼分割、懶載入與效能
+- `.claude/rules/state.md`：狀態管理
+- `.claude/rules/errors.md`：錯誤邊界與錯誤處理
+- `.claude/rules/responsive.md`：響應式設計與版面
+- `.claude/rules/accessibility.md`：無障礙設計
+- `.claude/rules/seo.md`：SEO 與 Meta 管理
+- `.claude/rules/testing.md`：測試
+
 ## 指令
 
 - 安裝：`npm ci`
@@ -17,19 +39,3 @@
 - **先問再做**：push 到 `master` 就會直接上線，每次都要使用者同意。
 - `npm start` 的 API 會轉送到**正式站**（`proxy.conf.json`）。本機測試註冊、訊息、意見回報會寫進正式資料；要測寫入，先把 `target` 換成本機後端。
 - 前端程式碼全部公開，不能放密碼或金鑰。
-
-## 版面
-
-- 頁面寬度只在 `src/styles/glass.css` 決定：展示頁的框用 `ui-frame`、展示頁內容用 `ui-container`、工作區用 `ui-page`。元件不自行設定頁面的 `max-width` 與置中。
-- 標題列與內容曾經因為捲軸寬度沒有對齊，不能再發生。檢查時要顯示捲軸；一般的無頭瀏覽器會隱藏捲軸，截圖看不出來。
-- 新增頁面時，把網址加進 `e2e/layout.spec.ts`。
-- 顏色只用 `src/styles/tokens.css` 的變數，網站有七種色調。介面不使用 emoji。
-
-## 程式慣例
-
-- 新增頁面要同時改 `common/routes-url.ts`、`app.routes.ts` 與 `app.routes.server.ts` 的渲染模式。
-- 預渲染時沒有 `window` 與 `localStorage`，使用前先用 `isPlatformBrowser` 判斷。
-- 讀取後端用 `ApiService.load`（只在瀏覽器查詢），建置不能依賴後端；登入後的請求用 `AccountService.request`。
-- 圖片路徑用 `imageUrl()` 補上網域。
-- 集字格、落款、春聯的計算是純函式，放在 `common/`，規則要與兩個 App 一致。
-- 測試的 API 回應集中在 `src/testing/responses.ts`，單元測試與版面檢查共用。
