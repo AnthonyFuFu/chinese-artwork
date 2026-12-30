@@ -13,7 +13,7 @@ const SCREENS = [
   { name: '大螢幕', width: 1920, height: 1080 },
 ];
 
-const SHOW_PAGES = ['/', '/artist', '/artist/resident?id=1', '/artwork', '/search?q=王羲之', '/news/1', '/featured/1', '/about', '/contact', '/privacy', '/terms'];
+const SHOW_PAGES = ['/', '/artist', '/artist/resident?id=1', '/artwork', '/search?q=王羲之', '/news/1', '/featured/1', '/about', '/contact', '/privacy', '/terms', '/no-such-page'];
 const WORKSPACE_PAGES = [
   '/dictionary/character',
   '/dictionary/character?q=天地人',
@@ -380,3 +380,23 @@ for (const { name, width, height } of SCREENS) {
     expect(await overflowingText(page)).toEqual([]);
   });
 }
+
+test('不存在的網址說明找不到，不會轉回首頁', async ({ page }) => {
+  await page.goto('/no-such-page');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('找不到這個頁面');
+  await expect(page).toHaveURL(/no-such-page/);
+});
+
+test('只用鍵盤可以跳到主要內容，換頁後焦點在新頁面的標題', async ({ page }) => {
+  await page.goto('/about');
+  await page.keyboard.press('Tab');
+  const skip = page.getByRole('button', { name: '跳到主要內容' });
+  await expect(skip).toBeFocused();
+  await expect(skip).toBeInViewport({ ratio: 1 });
+  await page.keyboard.press('Enter');
+  await expect(page.locator('main')).toBeFocused();
+
+  await page.locator('a[href="/privacy"]').first().click();
+  await expect(page.getByRole('heading', { level: 1 })).toBeFocused();
+  await expect(page).toHaveTitle('隱私政策｜墨山河');
+});

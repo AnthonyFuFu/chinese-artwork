@@ -49,5 +49,6 @@ export const serverRoutes: ServerRoute[] = [
     { path: ROUTE_URL.CONTACT, renderMode: RenderMode.Prerender },
     { path: ROUTE_URL.PRIVACY, renderMode: RenderMode.Prerender },
     { path: ROUTE_URL.TERMS, renderMode: RenderMode.Prerender },
-    { path: '**', renderMode: RenderMode.Prerender }
+    // 不存在的網址由 404.html 在瀏覽器端顯示
+    { path: '**', renderMode: RenderMode.Client }
 ];

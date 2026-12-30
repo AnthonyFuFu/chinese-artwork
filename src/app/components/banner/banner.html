@@ -11,9 +11,9 @@
               <div class="content-wrapper" [class]="bannerItem.alignment || 'left'">
                 <div class="slide-content">
                   @if (bannerItem.subtitle) {
-                    <h2 class="slide-subtitle">{{ bannerItem.subtitle }}</h2>
+                    <p class="slide-subtitle">{{ bannerItem.subtitle }}</p>
                   }
-                  <h1 class="slide-title">{{ bannerItem.title }}</h1>
+                  <h2 class="slide-title">{{ bannerItem.title }}</h2>
                   @if (bannerItem.description) {
                     <p class="slide-description">{{ bannerItem.description }}</p>
                   }

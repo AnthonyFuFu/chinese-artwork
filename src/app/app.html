@@ -1,1 +1,9 @@
+<button type="button" class="skip-link" (click)="focusMain()">跳到主要內容</button>
 <router-outlet />
+@if (errorNotice.visible()) {
+  <div class="error-notice" role="alert">
+    <span>畫面發生問題，部分功能可能無法使用。</span>
+    <button type="button" (click)="reload()">重新載入</button>
+    <button type="button" (click)="errorNotice.visible.set(false)">關閉</button>
+  </div>
+}
